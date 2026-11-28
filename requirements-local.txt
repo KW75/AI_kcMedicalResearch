@@ -33,6 +33,15 @@ scipy==1.13.1
 # openpyxl reads .xlsx for data_analysis (Session 53); pandas 3 needs >= 3.1.5
 openpyxl==3.1.5
 et-xmlfile==2.0.0
+# scikit-learn runs the random forest for data_analysis (Session 53, B6); the
+# four packages after it are what it pulls in, pinned so every install matches.
+# Prebuilt wheels checked (s53_look10): Windows, macOS 11+ Intel, macOS 12+
+# Apple Silicon (Apple Silicon already needed macOS 12 for scipy 1.13.1).
+scikit-learn==1.9.1
+joblib==1.6.0
+threadpoolctl==3.8.0
+cloudpickle==3.1.3
+narwhals==2.29.0
 matplotlib==3.9.2
 pillow==10.4.0
 

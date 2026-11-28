@@ -147,7 +147,7 @@ limit.
 | Folder | Content |
 |--------|---------|
 | input/data_analysis/ | data tables: .csv and Excel .xlsx |
-| reports/data_analysis/<run_id>/ | run.log (names, counts, group labels, per-group summaries (n only below 3 values), effect sizes and correlations (n, r or rho, CI, p); no single cell value) |
+| reports/data_analysis/<run_id>/ | run.log (names, counts, group labels, per-group summaries (n only below 3 values), effect sizes, correlations (n, r or rho, CI, p) and random forest scores and importances; no single cell value) |
 | output/data_analysis/<run_id>/ | report as .html, .md, .docx (planned, B7) |
 
 Flow:
@@ -157,7 +157,7 @@ Flow:
       -> load the table; each column categorical or continuous;
          missing values reported                                  (B2, built)
       -> submenus: Comparison (B3, built), Effect size (B4, built),
-         Correlation (B5, built), Random forest (B6)
+         Correlation (B5, built), Random forest (B6, built)
       -> report .html / .md / .docx                               (B7)
 
 Not in the first version: paired tests; models other than random forest.

@@ -13,9 +13,11 @@ groups of a categorical column. Group labels and summaries per group are
 printed; a single cell value never is.
 B4: 2 = Effect size (effect.py) for the test Comparison picks; a continuous
 group with fewer than 3 values shows only its n.
-B5 (this step): 3 = Correlation (correlate.py): Pearson r or Spearman rho
-between two numeric columns, with a 95% CI.
-Next: B6 adds Random forest; B7 writes the report.
+B5: 3 = Correlation (correlate.py): Pearson r or Spearman rho between two
+numeric columns, with a 95% CI.
+B6 (this step): 4 = Random forest (forest.py): one outcome, every other usable
+column a predictor; cross-validated scores and permutation importance.
+Next: B7 writes the report.
 """
 from __future__ import annotations
 
@@ -27,7 +29,7 @@ LOCAL_LINE = ("[LOCAL] No AI model is used: every number is computed by "
               "Python on this machine. Your data does not leave it.")
 XLS_HINT = " - old Excel format: open it in Excel and save it as .xlsx"
 MENU_PROMPT = ("Analysis (1 = Comparison, 2 = Effect size, 3 = Correlation, "
-               "Enter or 0 = stop): ")
+               "4 = Random forest, Enter or 0 = stop): ")
 
 
 def input_dir(base_dir) -> Path:
@@ -104,19 +106,35 @@ def pick_column(df, prompt, input_fn=input, say=print):
 
 
 def analysis_menu(df, input_fn=input, say=print) -> None:
-    """1 = Comparison, 2 = Effect size, 3 = Correlation (all repeatable); Enter or 0 = stop."""
-    from . import compare, correlate, effect
+    """1 = Comparison, 2 = Effect size, 3 = Correlation, 4 = Random forest (all
+    repeatable); Enter or 0 = stop."""
+    from . import compare, correlate, effect, forest
 
     while True:
         say("")
         answer = input_fn(MENU_PROMPT).strip()
         if answer in ("", "0"):
             return
-        if answer not in ("1", "2", "3"):
+        if answer not in ("1", "2", "3", "4"):
             say(f"Not a valid choice: {answer}.")
             continue
-        what = {"1": "Comparison", "2": "Effect size", "3": "Correlation"}[answer]
+        what = {"1": "Comparison", "2": "Effect size", "3": "Correlation",
+                "4": "Random forest"}[answer]
         say(f"{what}: choose the columns by their # in the table above.")
+        if answer == "4":
+            oi = pick_column(df, "Outcome column number: ", input_fn, say)
+            if oi is None:
+                continue
+            say(f"Running {forest.N_TREES} trees x {forest.FOLDS} folds; this can take a minute.")
+            try:
+                res = forest.forest(df, oi)
+            except compare.CompareError as e:
+                say(f"{what} not run: {e}")
+                continue
+            say("")
+            for line in res["lines"]:
+                say(line)
+            continue
         first, second = (("First column number: ", "Second column number: ") if answer == "3"
                          else ("Outcome column number: ",
                                "Group column number (categorical): "))
@@ -210,7 +228,7 @@ def run(base_dir, *, say=print, input_fn=input, now=None) -> list[str]:
         show(line)
     analysis_menu(df, input_fn, show)
     show("")
-    show("Random forest comes in the next update.")
+    show("The report files (.html, .md, .docx) come in the next update.")
     p = _write_log(run_dir, log)
     say(f"Run log: {p}")
     return usable
