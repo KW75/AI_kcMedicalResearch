@@ -9,11 +9,12 @@ why. It is not a user guide. To start a run: launcher menu 7, or main.py
 --mode data_analysis. The code is in SOURCE_CODE/pipelines/data_analysis/
 (cli.py = the steps and questions; table.py = reading the table, column
 types, missing values; compare.py = the Comparison tests; effect.py = the
-effect sizes; correlate.py = the correlation).
+effect sizes; correlate.py = the correlation; forest.py = the random
+forest).
 
 Status: being built (Session 53). Built so far: B1 (file list), B2 (read
 one table, column types, missing values), B3 (Comparison), B4 (Effect
-size) and B5 (Correlation). Planned: B6 Random forest, B7 report files.
+size), B5 (Correlation) and B6 (Random forest). Planned: B7 report files.
 
 Contents
   1. What this mode is, and what it is not
@@ -28,6 +29,7 @@ Contents
        3.7 Comparison
        3.8 Effect size
        3.9 Correlation
+       3.10 Random forest
   4. Honest limitations
 
 
@@ -38,7 +40,7 @@ Contents
 Data analysis mode reads one table of data (one row per participant or
 sample, one column per variable) and, step by step, will run standard
 statistical tests on it. Every number is computed by Python: pandas and
-scipy (scikit-learn for the random forest, from B6). No AI model is called,
+scipy (scikit-learn for the random forest, B6). No AI model is called,
 so the launcher asks no provider, model or time limit, and main.py runs no
 cloud gate.
 
@@ -62,9 +64,11 @@ design.
   still shown, and a median of an odd number of values is one real value,
   so check that labels and small groups do not identify anyone before
   sharing the output.
-- Pinned versions: requirements-local.txt pins pandas, numpy, scipy and
-  openpyxl. The code is tested on those pins (CI job test-local-pins) and on
-  newer versions (the development venv).
+- Pinned versions: requirements-local.txt pins pandas, numpy, scipy,
+  openpyxl and scikit-learn. The code is tested on those pins (CI job
+  test-local-pins) and on newer versions (the development venv). Prebuilt
+  wheels exist for Windows, macOS 11+ on Intel and macOS 12+ on Apple
+  Silicon (Python 3.11), so no package is built from source.
 - Show the decision: each column's type is printed with its reason.
 
 
@@ -210,6 +214,44 @@ CI is given. Only n and these summary numbers are shown: no scatter plot and
 nothing per row. Pearson, Spearman and the CIs gave the same numbers on
 scipy 1.17.1 and on the pinned 1.13.1 (s53_look7).
 
+3.10 Random forest
+
+Menu choice 4 asks for one outcome column; every other usable column is a
+predictor. A categorical outcome (2 to 10 values, each with at least 5
+rows) gets a random forest classifier; a continuous outcome gets a random
+forest regressor. Both use 500 trees and the fixed random seed 0, so the
+same table gives the same result.
+Predictors, by column type (3.4):
+- continuous: used as it is;
+- whole-number codes: used as numbers (a 1-5 grade keeps its order);
+- true/false: used as 0/1;
+- text with at most 10 values: one 0/1 column per value ("ward = A");
+- left out, with the reason printed: dates, empty columns, columns with the
+  same value in every row, text with more than 10 values, and whole numbers
+  that are all different (more than 10 values; likely an ID).
+Rows with the outcome or any predictor missing are left out and the number
+is printed; at least 30 rows must remain. Missing values are not filled in.
+How good the model is: 5-fold cross-validation (stratified for a
+categorical outcome). The model is trained on 4/5 of the rows and scored on
+the other 1/5, five times; each score is the mean and SD over the 5 folds.
+- classifier: accuracy, balanced accuracy (the mean of the accuracy within
+  each outcome value), and ROC AUC when the outcome has 2 values (the
+  second value in order is the one predicted). The share of the commonest
+  value is printed too: a model that always guesses it gets that accuracy.
+- regressor: R-squared (0 = no better than the mean) and RMSE, in the
+  outcome's units.
+Which predictors matter: permutation importance, measured on each fold's
+held-out rows (scikit-learn permutation_importance, 10 shuffles) and
+averaged over the folds: how much the score (accuracy, or R-squared) drops
+when one predictor's values are shuffled. The 10 largest are printed with
+their SD over the folds. A value near 0, or below 0, means the model did not
+use that predictor. Permutation importance is used instead of the built-in
+importance, which favours columns with many distinct values.
+Only column names, scores and importances are shown: no prediction for any
+row and no tree. scikit-learn 1.9.1 gave the same scores, importances and
+order on the development venv (pandas 3, numpy 2, scipy 1.17) and on the CI
+pins (s53_look8).
+
 
 ------------------------------------------------------------------------------
 4. Honest limitations
@@ -236,3 +278,8 @@ scipy 1.17.1 and on the pinned 1.13.1 (s53_look7).
   falling (Spearman) link only. It does not show cause, and one outlier
   can move Pearson r a lot; no scatter plot is drawn, so look at the data
   before trusting r.
+- The random forest is exploratory. Cross-validation on one table is not
+  external validation, importance does not show cause, and two related
+  predictors share their importance (with one shuffled, the model still
+  has the other). A text column gets one importance per value. The
+  settings (500 trees, other scikit-learn defaults) are not tuned.

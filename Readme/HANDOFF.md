@@ -48,8 +48,8 @@ so those catches happen at session open, not mid-work.
 
 | Component      | Status |
 |----------------|--------|
-| Tests | 2489 passed, 10 deselected (Session 53 (cont. 4), +20 tests/test_s53_data_analysis_correlate.py) |
-| Branch | main = 631c9dd (PR #130 merged 2026-11-29 05:21 local, Session 53 (cont. 3), data_analysis B4: Effect size; small groups show only n). Before it: PR #129 18d5c8c, PR #128 48b4e8e, PR #127 abf92ba |
+| Tests | 2509 passed, 10 deselected (Session 53 (cont. 5), +20 tests/test_s53_data_analysis_forest.py) |
+| Branch | main = ee7e030 (PR #131 merged 2026-11-29 05:45 local, Session 53 (cont. 4), data_analysis B5: Correlation (Pearson r / Spearman rho)). Before it: PR #130 631c9dd, PR #129 18d5c8c, PR #128 48b4e8e |
 | CI | PR #9: green (2 of 2) at every Session 41 commit checked and at 545af00, 678fadc, 265fe63 and fc3e79e and b56845d and 569fbb8 and b0cd52a, 86d9a9c, 38ea78a (Session 42), 9b5bc25, e6eb7f6, 359d307, 111178c, cc09801, 1f871ab, d318293, 48a306d, 77c0a4f, 62f3fc5, 6f10383, f38c39b, a573c99, 3055352, 6a84f95, 84e8a6b, 431b9cc, d60aa4a, f7fb082, 6d8fd1b, 4e6ec48, c76dc0e, b9b7204, 87f753e, da71fd5, 932b2f1, 8ed5b11, 40e0fce, 769c51b, 2868e90, 8dc7213, fdc59f7, 3c8c4fb, ad97ab8 (Sessions 43-46; 4487f13 failed CI and was reverted by 3055352). Earlier red at 6d61ed2 (CI .env default reached the SR provider check; fixed via ns.provider_explicit). main: green at d5cdb05 (PR #9, 44147187803), 109d971 (44147671111), 34f710f (PR #10, 44200691154), 8ecbdda (PR #11, 44207187118), b0061b8 (PR #12, 44217821419); earlier aa929ec (PR #8, 1282 passed, 10 deselected, both jobs). Runs only on push to main and PRs to main (ci.yml lines 4-7) |
 | Version | 3.0.0 (bumped Session 50 from 2.8.1 at the user's request: OCR -> Finance PR #94-#95, the OCR menu tweaks, and the author's signature 'Dr. Keith KW CHAN' + https://kw75.github.io/Credential/ (link in magenta) in the banners. Tag v3.0.0 on 3e32b98 (PR #96 merge); GitHub release 'v3.0.0 (Session 50)', Latest, published 2026-11-27 by D:\publish_v300.py after main showed VERSION 3.0.0. The user wrote '3.0'; 3.0.0 is the three-part form every version place uses. 2.8.1: tag v2.8.1 on 859834a, release 'v2.8.1 (Session 50)'.) |
 | SR docs | Readme/readme_sr_pipeline.txt = how the SR pipeline works and why (Appendix A worked example); no how-to. How-to = Readme/flashcard-help.html. study_overrides.yaml format = REVIEWER_GUIDE section 5; control-type subgroups = 5.2. docs/sr/REVIEWER_GUIDE.md = what reviewers check by hand (sections 2.2, 3.1, 3.5, 5, 6 are cited by code/tests/README, keep them; 2.2 item 5 covers the quote gate). Readme/RESOLVED_ISSUES.md and HANDOFF_archive_pre_S19.md removed in Session 41 (739b2ce): read with `git show 2923cc3:Readme/<name>`; local copy D:\AI_kcMedicalResearch_backups\2026-11-14\Readme\ |
@@ -4080,3 +4080,23 @@ printed. Script fixes carried over from B4: temp copy includes root .txt files; 
 code and docs before the focused tests.
 Tests: +20 tests/test_s53_data_analysis_correlate.py, all fail first on the old code.
 Next: B6 Random forest (scikit-learn).
+
+## Session 53 (cont. 5) - 2026-11-29
+
+Recorded: PR #131 (6347851, merge ee7e030, merged 2026-11-29 05:45 local; CI run 46193068454 green) - Data analysis B5: Correlation (Pearson r / Spearman rho)
+
+Data analysis B6: Random forest (menu 4). New SOURCE_CODE/pipelines/data_analysis/forest.py:
+one outcome; every other usable column a predictor (continuous, codes, true/false, text with
+<= 10 values as one 0/1 column per value; dates, empty, constant, text > 10 values and
+all-different whole numbers left out with the reason). Categorical outcome -> classifier
+(2-10 values, >= 5 rows each), continuous -> regressor; 500 trees, seed 0; >= 30 complete
+rows. 5-fold CV (stratified): accuracy, balanced accuracy, ROC AUC (2 values) / R-squared,
+RMSE; permutation importance on held-out rows, top 10 with SD. scikit-learn imported inside
+forest() (menu works without it). Pins: scikit-learn==1.9.1, joblib==1.6.0,
+threadpoolctl==3.8.0, cloudpickle==3.1.3, narwhals==2.29.0 (local); scikit-learn>=1.9.1
+(base). Identical numbers on dev venv and CI pins (s53_look8, 21 same). Wheels (s53_look10):
+Windows, macOS 11+ Intel, macOS 12+ Apple Silicon - no change, scipy 1.13.1 already needed
+macOS 12 on Apple Silicon. Tests use 50 trees / 3 shuffles; rules and rankings, not exact
+numbers. B5 end-message test renamed (end message now names the report files).
+Tests: +20 tests/test_s53_data_analysis_forest.py, all fail first on the old code.
+Next: B7 report files (.html / .md / .docx).

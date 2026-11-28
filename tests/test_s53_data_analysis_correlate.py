@@ -198,9 +198,9 @@ def test_menu_correlation_never_shows_a_single_cell(tmp_path):
         assert secret not in out and secret not in log
 
 
-def test_end_message_names_only_random_forest(tmp_path):
+def test_end_message_names_the_report_files(tmp_path):
     out, _, _ = _run_cli(tmp_path, _csv(), ["0"])
-    assert "Random forest comes in the next update." in out
+    assert "The report files (.html, .md, .docx) come in the next update." in out
 
 
 # --- readme -------------------------------------------------------------------------
