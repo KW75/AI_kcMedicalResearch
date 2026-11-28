@@ -10,11 +10,11 @@ why. It is not a user guide. To start a run: launcher menu 7, or main.py
 (cli.py = the steps and questions; table.py = reading the table, column
 types, missing values; compare.py = the Comparison tests; effect.py = the
 effect sizes; correlate.py = the correlation; forest.py = the random
-forest).
+forest; report.py = the report files).
 
-Status: being built (Session 53). Built so far: B1 (file list), B2 (read
-one table, column types, missing values), B3 (Comparison), B4 (Effect
-size), B5 (Correlation) and B6 (Random forest). Planned: B7 report files.
+Status: built (Session 53): B1 (file list), B2 (read one table, column
+types, missing values), B3 (Comparison), B4 (Effect size), B5
+(Correlation), B6 (Random forest) and B7 (report files).
 
 Contents
   1. What this mode is, and what it is not
@@ -30,6 +30,7 @@ Contents
        3.8 Effect size
        3.9 Correlation
        3.10 Random forest
+       3.11 Report files
   4. Honest limitations
 
 
@@ -252,6 +253,25 @@ row and no tree. scikit-learn 1.9.1 gave the same scores, importances and
 order on the development venv (pandas 3, numpy 2, scipy 1.17) and on the CI
 pins (s53_look8).
 
+3.11 Report files
+
+When the menu is closed (Enter or 0) and at least one analysis ran, the
+run is written to output/data_analysis/<run_id>/ as report.md, report.html
+and report.docx (report.py), and report.html opens in the browser (a local
+file: no server, nothing is sent). The report holds the run id and time,
+the file name (and sheet), the column table, every analysis of the run in
+the order it ran with the same lines as the screen and run.log, and the
+limitations, copied from section 4 of this readme when the report is
+written. The analysis lines keep their columns: a code block in the .md,
+<pre> in the .html and a fixed-width font (Consolas) in the .docx.
+The same privacy rules as the screen apply: no single cell value, no row
+of data, and a group with fewer than 3 values shows only its n. No folder
+path is written (on Windows it shows the user name). Characters that a
+Word file cannot hold (control characters in a column name) are left out
+of all three files. If the .docx cannot be written, the .md and .html are
+kept and the reason is printed. With no analysis run, no report is
+written and the run ends with run.log only.
+
 
 ------------------------------------------------------------------------------
 4. Honest limitations
@@ -283,3 +303,5 @@ pins (s53_look8).
   predictors share their importance (with one shuffled, the model still
   has the other). A text column gets one importance per value. The
   settings (500 trees, other scikit-learn defaults) are not tuned.
+- The report repeats the screen lines: no chart and no table of the data,
+  in English only. It is written only when at least one analysis ran.

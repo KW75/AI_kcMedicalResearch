@@ -15,9 +15,11 @@ B4: 2 = Effect size (effect.py) for the test Comparison picks; a continuous
 group with fewer than 3 values shows only its n.
 B5: 3 = Correlation (correlate.py): Pearson r or Spearman rho between two
 numeric columns, with a 95% CI.
-B6 (this step): 4 = Random forest (forest.py): one outcome, every other usable
-column a predictor; cross-validated scores and permutation importance.
-Next: B7 writes the report.
+B6: 4 = Random forest (forest.py): one outcome, every other usable column a
+predictor; cross-validated scores and permutation importance.
+B7 (this step): when the menu closes after at least one analysis, report.py
+writes output/data_analysis/<run_id>/report.md, .html (opened in the
+browser) and .docx with every analysis of the run.
 """
 from __future__ import annotations
 
@@ -30,6 +32,7 @@ LOCAL_LINE = ("[LOCAL] No AI model is used: every number is computed by "
 XLS_HINT = " - old Excel format: open it in Excel and save it as .xlsx"
 MENU_PROMPT = ("Analysis (1 = Comparison, 2 = Effect size, 3 = Correlation, "
                "4 = Random forest, Enter or 0 = stop): ")
+NO_REPORT = "No analysis was run, so no report was written."
 
 
 def input_dir(base_dir) -> Path:
@@ -38,6 +41,10 @@ def input_dir(base_dir) -> Path:
 
 def reports_dir(base_dir) -> Path:
     return Path(base_dir) / "reports" / "data_analysis"
+
+
+def output_dir(base_dir) -> Path:
+    return Path(base_dir) / "output" / "data_analysis"
 
 
 def new_run_id(now=None) -> str:
@@ -105,16 +112,18 @@ def pick_column(df, prompt, input_fn=input, say=print):
     return None
 
 
-def analysis_menu(df, input_fn=input, say=print) -> None:
+def analysis_menu(df, input_fn=input, say=print) -> list:
     """1 = Comparison, 2 = Effect size, 3 = Correlation, 4 = Random forest (all
-    repeatable); Enter or 0 = stop."""
+    repeatable); Enter or 0 = stop. Returns [(name, lines)], one per analysis
+    that ran, in order (B7: the report)."""
     from . import compare, correlate, effect, forest
 
+    blocks = []
     while True:
         say("")
         answer = input_fn(MENU_PROMPT).strip()
         if answer in ("", "0"):
-            return
+            return blocks
         if answer not in ("1", "2", "3", "4"):
             say(f"Not a valid choice: {answer}.")
             continue
@@ -134,6 +143,7 @@ def analysis_menu(df, input_fn=input, say=print) -> None:
             say("")
             for line in res["lines"]:
                 say(line)
+            blocks.append((what, list(res["lines"])))
             continue
         first, second = (("First column number: ", "Second column number: ") if answer == "3"
                          else ("Outcome column number: ",
@@ -161,6 +171,7 @@ def analysis_menu(df, input_fn=input, say=print) -> None:
         say("")
         for line in res["lines"]:
             say(line)
+        blocks.append((what, list(res["lines"])))
 
 
 def _write_log(run_dir: Path, lines) -> Path:
@@ -169,6 +180,23 @@ def _write_log(run_dir: Path, lines) -> Path:
     with open(p, "w", encoding="utf-8", newline="\n") as f:
         f.write("\n".join(lines) + "\n")
     return p
+
+
+def write_report_step(base_dir, run_id, source, table_lines, blocks, show) -> None:
+    """B7: report.md, .html and .docx in output/data_analysis/<run_id>/; the
+    .html is opened in the browser. An error is printed; run.log is kept."""
+    from . import report
+
+    out_dir = output_dir(base_dir) / run_id
+    try:
+        paths = report.write_report(out_dir, run_id, source, table_lines, blocks,
+                                    log=show)
+    except Exception as e:  # noqa: BLE001
+        show(f"Report not written ({e}); the results are in run.log.")
+        return
+    show(f"Report: output/data_analysis/{run_id}/report.html (also .md"
+         + (", .docx)" if paths["docx"] else ")"))
+    report.open_browser(paths["html"], show)
 
 
 def run(base_dir, *, say=print, input_fn=input, now=None) -> list[str]:
@@ -211,7 +239,8 @@ def run(base_dir, *, say=print, input_fn=input, now=None) -> list[str]:
 
     path = folder / name
     sheet = None
-    run_dir = reports_dir(base_dir) / new_run_id(now)
+    run_id = new_run_id(now)
+    run_dir = reports_dir(base_dir) / run_id
     try:
         if path.suffix.lower() == ".xlsx":
             sheet = choose_sheet(table.sheet_names(path), input_fn, show)
@@ -224,11 +253,16 @@ def run(base_dir, *, say=print, input_fn=input, now=None) -> list[str]:
         return usable
 
     show("")
-    for line in table.report_lines(name, df, sheet):
+    table_lines = list(table.report_lines(name, df, sheet))
+    for line in table_lines:
         show(line)
-    analysis_menu(df, input_fn, show)
+    blocks = analysis_menu(df, input_fn, show)
     show("")
-    show("The report files (.html, .md, .docx) come in the next update.")
+    if blocks:
+        source = name if sheet is None else f"{name}, sheet {sheet}"
+        write_report_step(base_dir, run_id, source, table_lines, blocks, show)
+    else:
+        show(NO_REPORT)
     p = _write_log(run_dir, log)
     say(f"Run log: {p}")
     return usable
