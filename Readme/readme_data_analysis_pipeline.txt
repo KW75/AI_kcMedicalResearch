@@ -9,11 +9,11 @@ why. It is not a user guide. To start a run: launcher menu 7, or main.py
 --mode data_analysis. The code is in SOURCE_CODE/pipelines/data_analysis/
 (cli.py = the steps and questions; table.py = reading the table, column
 types, missing values; compare.py = the Comparison tests; effect.py = the
-effect sizes).
+effect sizes; correlate.py = the correlation).
 
 Status: being built (Session 53). Built so far: B1 (file list), B2 (read
-one table, column types, missing values), B3 (Comparison) and B4 (Effect
-size). Planned: B5 Correlation, B6 Random forest, B7 report files.
+one table, column types, missing values), B3 (Comparison), B4 (Effect
+size) and B5 (Correlation). Planned: B6 Random forest, B7 report files.
 
 Contents
   1. What this mode is, and what it is not
@@ -27,6 +27,7 @@ Contents
        3.6 Run log
        3.7 Comparison
        3.8 Effect size
+       3.9 Correlation
   4. Honest limitations
 
 
@@ -189,6 +190,26 @@ The formulas are written out in effect.py, not taken from scipy's
 odds_ratio, which gives 0 and no upper limit when a cell is 0. They gave the
 same numbers on scipy 1.17.1 and on the pinned 1.13.1 (s53_look6).
 
+3.9 Correlation
+
+Menu choice 3 asks for two columns by their # in the column table. Both
+must be numeric: continuous, or whole-number codes (such as a 1-5 grade).
+Text, true/false, date and empty columns are refused with the reason. Only
+rows with both values present are used, and the number left out is printed;
+at least 5 pairs are needed. A column with the same value in every pair is
+refused, because there is nothing to correlate.
+- Both columns continuous and both look normal (Shapiro-Wilk p >= 0.05,
+  check_normal() as in 3.7): Pearson r.
+- Otherwise (a column of codes, or a column that does not look normal):
+  Spearman rho, which works on ranks.
+The result gives the test, the reason it was chosen, the coefficient, its
+95% CI and the p value. The CI uses the Fisher z transformation; for
+Spearman rho the standard error is sqrt(1.06 / (n - 3)) (Fieller, Hartley
+and Pearson), so that CI is approximate. When the coefficient is 1 or -1 no
+CI is given. Only n and these summary numbers are shown: no scatter plot and
+nothing per row. Pearson, Spearman and the CIs gave the same numbers on
+scipy 1.17.1 and on the pinned 1.13.1 (s53_look7).
+
 
 ------------------------------------------------------------------------------
 4. Honest limitations
@@ -211,3 +232,7 @@ same numbers on scipy 1.17.1 and on the pinned 1.13.1 (s53_look6).
 - Effect sizes come with no label such as small, medium or large; such
   cut points depend on the field. The CIs for Hedges' g and the risk
   difference are approximations and can be poor in small samples.
+- A correlation measures a straight-line (Pearson) or a steadily rising or
+  falling (Spearman) link only. It does not show cause, and one outlier
+  can move Pearson r a lot; no scatter plot is drawn, so look at the data
+  before trusting r.

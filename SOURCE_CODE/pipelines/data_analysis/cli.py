@@ -11,9 +11,11 @@ reports/data_analysis/<run_id>/.
 B3: analysis menu, 1 = Comparison (compare.py): an outcome column across the
 groups of a categorical column. Group labels and summaries per group are
 printed; a single cell value never is.
-B4 (this step): 2 = Effect size (effect.py) for the test Comparison picks; a
-continuous group with fewer than 3 values shows only its n.
-Next: B5-B6 add Correlation and Random forest; B7 writes the report.
+B4: 2 = Effect size (effect.py) for the test Comparison picks; a continuous
+group with fewer than 3 values shows only its n.
+B5 (this step): 3 = Correlation (correlate.py): Pearson r or Spearman rho
+between two numeric columns, with a 95% CI.
+Next: B6 adds Random forest; B7 writes the report.
 """
 from __future__ import annotations
 
@@ -24,7 +26,8 @@ INPUT_EXT = {".csv", ".xlsx"}
 LOCAL_LINE = ("[LOCAL] No AI model is used: every number is computed by "
               "Python on this machine. Your data does not leave it.")
 XLS_HINT = " - old Excel format: open it in Excel and save it as .xlsx"
-MENU_PROMPT = "Analysis (1 = Comparison, 2 = Effect size, Enter or 0 = stop): "
+MENU_PROMPT = ("Analysis (1 = Comparison, 2 = Effect size, 3 = Correlation, "
+               "Enter or 0 = stop): ")
 
 
 def input_dir(base_dir) -> Path:
@@ -101,33 +104,39 @@ def pick_column(df, prompt, input_fn=input, say=print):
 
 
 def analysis_menu(df, input_fn=input, say=print) -> None:
-    """1 = Comparison, 2 = Effect size (both repeatable); Enter or 0 = stop."""
-    from . import compare, effect
+    """1 = Comparison, 2 = Effect size, 3 = Correlation (all repeatable); Enter or 0 = stop."""
+    from . import compare, correlate, effect
 
     while True:
         say("")
         answer = input_fn(MENU_PROMPT).strip()
         if answer in ("", "0"):
             return
-        if answer not in ("1", "2"):
+        if answer not in ("1", "2", "3"):
             say(f"Not a valid choice: {answer}.")
             continue
-        what = "Comparison" if answer == "1" else "Effect size"
+        what = {"1": "Comparison", "2": "Effect size", "3": "Correlation"}[answer]
         say(f"{what}: choose the columns by their # in the table above.")
-        oi = pick_column(df, "Outcome column number: ", input_fn, say)
+        first, second = (("First column number: ", "Second column number: ") if answer == "3"
+                         else ("Outcome column number: ",
+                               "Group column number (categorical): "))
+        oi = pick_column(df, first, input_fn, say)
         if oi is None:
             continue
-        gi = pick_column(df, "Group column number (categorical): ", input_fn, say)
+        gi = pick_column(df, second, input_fn, say)
         if gi is None:
             continue
         if oi == gi:
-            say("Outcome and group must be different columns.")
+            say("The two columns must be different." if answer == "3"
+                else "Outcome and group must be different columns.")
             continue
         try:
             if answer == "1":
                 res = compare.compare(df.iloc[:, oi], df.iloc[:, gi])
-            else:
+            elif answer == "2":
                 res = effect.effect(df.iloc[:, oi], df.iloc[:, gi])
+            else:
+                res = correlate.correlate(df.iloc[:, oi], df.iloc[:, gi])
         except compare.CompareError as e:
             say(f"{what} not run: {e}")
             continue
@@ -201,7 +210,7 @@ def run(base_dir, *, say=print, input_fn=input, now=None) -> list[str]:
         show(line)
     analysis_menu(df, input_fn, show)
     show("")
-    show("Correlation and Random forest come in the next updates.")
+    show("Random forest comes in the next update.")
     p = _write_log(run_dir, log)
     say(f"Run log: {p}")
     return usable
