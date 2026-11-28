@@ -8,11 +8,12 @@ B1: list the .csv and .xlsx files in input/data_analysis/.
 B2: pick one file (and sheet), read it, show each column's type with the
 reason and its missing values (table.py); save run.log in
 reports/data_analysis/<run_id>/.
-B3 (this step): analysis menu, 1 = Comparison (compare.py): an outcome column
-across the groups of a categorical column. Group labels and summaries per
-group are printed; a single cell value never is.
-Next: B4-B6 add Effect size, Correlation and Random forest; B7 writes the
-report.
+B3: analysis menu, 1 = Comparison (compare.py): an outcome column across the
+groups of a categorical column. Group labels and summaries per group are
+printed; a single cell value never is.
+B4 (this step): 2 = Effect size (effect.py) for the test Comparison picks; a
+continuous group with fewer than 3 values shows only its n.
+Next: B5-B6 add Correlation and Random forest; B7 writes the report.
 """
 from __future__ import annotations
 
@@ -23,7 +24,7 @@ INPUT_EXT = {".csv", ".xlsx"}
 LOCAL_LINE = ("[LOCAL] No AI model is used: every number is computed by "
               "Python on this machine. Your data does not leave it.")
 XLS_HINT = " - old Excel format: open it in Excel and save it as .xlsx"
-MENU_PROMPT = "Analysis (1 = Comparison, Enter or 0 = stop): "
+MENU_PROMPT = "Analysis (1 = Comparison, 2 = Effect size, Enter or 0 = stop): "
 
 
 def input_dir(base_dir) -> Path:
@@ -100,18 +101,19 @@ def pick_column(df, prompt, input_fn=input, say=print):
 
 
 def analysis_menu(df, input_fn=input, say=print) -> None:
-    """1 = Comparison (repeatable); Enter or 0 = stop."""
-    from . import compare
+    """1 = Comparison, 2 = Effect size (both repeatable); Enter or 0 = stop."""
+    from . import compare, effect
 
     while True:
         say("")
         answer = input_fn(MENU_PROMPT).strip()
         if answer in ("", "0"):
             return
-        if answer != "1":
+        if answer not in ("1", "2"):
             say(f"Not a valid choice: {answer}.")
             continue
-        say("Comparison: choose the columns by their # in the table above.")
+        what = "Comparison" if answer == "1" else "Effect size"
+        say(f"{what}: choose the columns by their # in the table above.")
         oi = pick_column(df, "Outcome column number: ", input_fn, say)
         if oi is None:
             continue
@@ -122,9 +124,12 @@ def analysis_menu(df, input_fn=input, say=print) -> None:
             say("Outcome and group must be different columns.")
             continue
         try:
-            res = compare.compare(df.iloc[:, oi], df.iloc[:, gi])
+            if answer == "1":
+                res = compare.compare(df.iloc[:, oi], df.iloc[:, gi])
+            else:
+                res = effect.effect(df.iloc[:, oi], df.iloc[:, gi])
         except compare.CompareError as e:
-            say(f"Comparison not run: {e}")
+            say(f"{what} not run: {e}")
             continue
         say("")
         for line in res["lines"]:
@@ -196,7 +201,7 @@ def run(base_dir, *, say=print, input_fn=input, now=None) -> list[str]:
         show(line)
     analysis_menu(df, input_fn, show)
     show("")
-    show("Effect size, Correlation and Random forest come in the next updates.")
+    show("Correlation and Random forest come in the next updates.")
     p = _write_log(run_dir, log)
     say(f"Run log: {p}")
     return usable

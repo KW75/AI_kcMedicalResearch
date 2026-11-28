@@ -48,8 +48,8 @@ so those catches happen at session open, not mid-work.
 
 | Component      | Status |
 |----------------|--------|
-| Tests | 2448 passed, 10 deselected (Session 53 (cont. 2), +31 tests/test_s53_data_analysis_compare.py) |
-| Branch | main = 48b4e8e (PR #128 merged 2026-11-28 19:22 local, Session 53 (cont. 1), data_analysis B2: load CSV/XLSX, column types, missing values). Before it: PR #127 abf92ba, PR #126 5b6a8d4, PR #125 cc7bbf4 |
+| Tests | 2469 passed, 10 deselected (Session 53 (cont. 3), +21 tests/test_s53_data_analysis_effect.py) |
+| Branch | main = 18d5c8c (PR #129 merged 2026-11-28 20:19 local, Session 53 (cont. 2), data_analysis B3: Comparison submenu; data_analysis needs no API key). Before it: PR #128 48b4e8e, PR #127 abf92ba, PR #126 5b6a8d4 |
 | CI | PR #9: green (2 of 2) at every Session 41 commit checked and at 545af00, 678fadc, 265fe63 and fc3e79e and b56845d and 569fbb8 and b0cd52a, 86d9a9c, 38ea78a (Session 42), 9b5bc25, e6eb7f6, 359d307, 111178c, cc09801, 1f871ab, d318293, 48a306d, 77c0a4f, 62f3fc5, 6f10383, f38c39b, a573c99, 3055352, 6a84f95, 84e8a6b, 431b9cc, d60aa4a, f7fb082, 6d8fd1b, 4e6ec48, c76dc0e, b9b7204, 87f753e, da71fd5, 932b2f1, 8ed5b11, 40e0fce, 769c51b, 2868e90, 8dc7213, fdc59f7, 3c8c4fb, ad97ab8 (Sessions 43-46; 4487f13 failed CI and was reverted by 3055352). Earlier red at 6d61ed2 (CI .env default reached the SR provider check; fixed via ns.provider_explicit). main: green at d5cdb05 (PR #9, 44147187803), 109d971 (44147671111), 34f710f (PR #10, 44200691154), 8ecbdda (PR #11, 44207187118), b0061b8 (PR #12, 44217821419); earlier aa929ec (PR #8, 1282 passed, 10 deselected, both jobs). Runs only on push to main and PRs to main (ci.yml lines 4-7) |
 | Version | 3.0.0 (bumped Session 50 from 2.8.1 at the user's request: OCR -> Finance PR #94-#95, the OCR menu tweaks, and the author's signature 'Dr. Keith KW CHAN' + https://kw75.github.io/Credential/ (link in magenta) in the banners. Tag v3.0.0 on 3e32b98 (PR #96 merge); GitHub release 'v3.0.0 (Session 50)', Latest, published 2026-11-27 by D:\publish_v300.py after main showed VERSION 3.0.0. The user wrote '3.0'; 3.0.0 is the three-part form every version place uses. 2.8.1: tag v2.8.1 on 859834a, release 'v2.8.1 (Session 50)'.) |
 | SR docs | Readme/readme_sr_pipeline.txt = how the SR pipeline works and why (Appendix A worked example); no how-to. How-to = Readme/flashcard-help.html. study_overrides.yaml format = REVIEWER_GUIDE section 5; control-type subgroups = 5.2. docs/sr/REVIEWER_GUIDE.md = what reviewers check by hand (sections 2.2, 3.1, 3.5, 5, 6 are cited by code/tests/README, keep them; 2.2 item 5 covers the quote gate). Readme/RESOLVED_ISSUES.md and HANDOFF_archive_pre_S19.md removed in Session 41 (739b2ce): read with `git show 2923cc3:Readme/<name>`; local copy D:\AI_kcMedicalResearch_backups\2026-11-14\Readme\ |
@@ -4050,3 +4050,18 @@ row. Next: one full SaMD run on the three files.
 - Docs: Readme/readme_data_analysis_pipeline.txt (3.7 Comparison, privacy principle, limits); architecture.md (B3 built).
 - Tests: 31 new in tests/test_s53_data_analysis_compare.py (all fail first). tests/test_s53_data_analysis_load.py: _run answers 0 at the analysis menu; count unchanged. Suite 2448 passed, 10 deselected.
 - Next: B4 Effect size submenu (Cohen's d / Hedges' g, rank-biserial r, eta squared; Cramer's V, odds ratio with 95% CI).
+
+## Session 53 (cont. 3) - 2026-11-28
+
+Recorded: PR #129 (31a07e6, merge 18d5c8c, merged 2026-11-28 20:19 local; CI run 46143911018 green) - Data analysis B3: Comparison submenu; data_analysis needs no API key
+
+Data analysis B4: Effect size (menu 2). New SOURCE_CODE/pipelines/data_analysis/effect.py:
+effect() runs compare() first, so the effect size belongs to the test picked: Welch t ->
+Hedges' g (95% CI), Mann-Whitney U -> rank-biserial r, ANOVA -> eta-squared,
+Kruskal-Wallis -> epsilon-squared, 2 x 2 -> odds ratio (Woolf CI; 0.5 added to every cell
+when a cell is 0) and risk difference (Wald CI), larger tables -> Cramer's V. Formulas
+written out (scipy odds_ratio gives 0 and no upper limit with a zero cell); identical on
+scipy 1.17.1 and 1.13.1 (s53_look6, 22 same). Two groups: first group = reference.
+Privacy: a continuous group with fewer than 3 values (compare.MIN_SUMMARY_N) shows only n.
+Tests: +21 tests/test_s53_data_analysis_effect.py, all fail first on the old code.
+Next: B5 Correlation.

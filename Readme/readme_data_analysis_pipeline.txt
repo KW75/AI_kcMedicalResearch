@@ -8,11 +8,12 @@ table from the moment it is chosen, which method is used at each step, and
 why. It is not a user guide. To start a run: launcher menu 7, or main.py
 --mode data_analysis. The code is in SOURCE_CODE/pipelines/data_analysis/
 (cli.py = the steps and questions; table.py = reading the table, column
-types, missing values; compare.py = the Comparison tests).
+types, missing values; compare.py = the Comparison tests; effect.py = the
+effect sizes).
 
 Status: being built (Session 53). Built so far: B1 (file list), B2 (read
-one table, column types, missing values) and B3 (Comparison). Planned: B4
-Effect size, B5 Correlation, B6 Random forest, B7 report files.
+one table, column types, missing values), B3 (Comparison) and B4 (Effect
+size). Planned: B5 Correlation, B6 Random forest, B7 report files.
 
 Contents
   1. What this mode is, and what it is not
@@ -25,6 +26,7 @@ Contents
        3.5 Notes on a column
        3.6 Run log
        3.7 Comparison
+       3.8 Effect size
   4. Honest limitations
 
 
@@ -53,8 +55,12 @@ design.
 - The screen and run.log never show a single cell value. They show column
   names and counts; a comparison (B3) also shows group labels (only from
   columns with at most 10 groups) and summaries per group (n, mean, SD,
-  median, IQR, counts and percentages). Check that labels and small groups
-  do not identify anyone before sharing the output.
+  median, IQR, counts and percentages). A group with fewer than 3 values
+  shows only its n: "hidden (n < 3)" (B4), because the mean and SD of one
+  or two values give the values away. Counts in a categorical table are
+  still shown, and a median of an odd number of values is one real value,
+  so check that labels and small groups do not identify anyone before
+  sharing the output.
 - Pinned versions: requirements-local.txt pins pandas, numpy, scipy and
   openpyxl. The code is tested on those pins (CI job test-local-pins) and on
   newer versions (the development venv).
@@ -157,7 +163,31 @@ values by groups; each cell is printed as n (% of the group).
 
 The result gives the test, the reason it was chosen, the statistic, the
 degrees of freedom where the test has them, and the p value; format_p()
-prints p below 0.001 as "< 0.001". Effect sizes come in B4.
+prints p below 0.001 as "< 0.001".
+
+3.8 Effect size
+
+Menu choice 2 asks for the same two columns and runs the Comparison rules
+first (effect() calls compare()), so the effect size always belongs to the
+test that was picked. It prints the test, the rows used and the effect size;
+the group table is not repeated. With two groups the first group in order
+is the reference, and a positive value means the second group is higher.
+- Welch t test: Hedges' g = difference in means / pooled SD, times the
+  small-sample correction 1 - 3 / (4 (n1 + n2) - 9); 95% CI by the normal
+  approximation.
+- Mann-Whitney U: rank-biserial r = 1 - 2 U / (n1 n2), from -1 to 1.
+- One-way ANOVA: eta-squared = between-group / total sum of squares.
+- Kruskal-Wallis: epsilon-squared = H / (n - 1).
+- 2 x 2 table (Fisher's exact or chi-square): the second outcome value in
+  order is the outcome counted (1 for 0/1 codes). Odds ratio with the Woolf
+  95% CI, and risk difference in percentage points with the Wald 95% CI. If
+  any cell is 0, 0.5 is added to every cell for the odds ratio only; the
+  risk difference uses the counts as they are.
+- Larger table: Cramer's V, from the chi-square without continuity
+  correction; 0 = no association, 1 = complete.
+The formulas are written out in effect.py, not taken from scipy's
+odds_ratio, which gives 0 and no upper limit when a cell is 0. They gave the
+same numbers on scipy 1.17.1 and on the pinned 1.13.1 (s53_look6).
 
 
 ------------------------------------------------------------------------------
@@ -178,3 +208,6 @@ prints p below 0.001 as "< 0.001". Effect sizes come in B4.
   offered.
 - Shapiro-Wilk rarely flags small groups and flags small departures in
   large groups; the normality decision is a rule, not a judgement.
+- Effect sizes come with no label such as small, medium or large; such
+  cut points depend on the field. The CIs for Hedges' g and the risk
+  difference are approximations and can be poor in small samples.

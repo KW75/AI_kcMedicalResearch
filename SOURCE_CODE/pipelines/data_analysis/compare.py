@@ -3,7 +3,8 @@
 Every number comes from scipy / numpy; no AI model is used. The test is picked
 by fixed rules (Readme/readme_data_analysis_pipeline.txt, section 3.7).
 Printed: group labels (only from columns with at most CATEGORICAL_MAX_LEVELS
-groups) and summaries per group; never a single cell value.
+groups) and summaries per group (only n for a group with fewer than
+MIN_SUMMARY_N values, B4); never a single cell value.
 Works on scipy 1.13.1 (CI pins) and newer (s53_look4): Shapiro-Wilk is only
 called with 3 or more values that are not all equal (1.13.1 raises below 3),
 and Fisher's exact test only on 2 x 2 tables (1.13.1 has no larger tables).
@@ -22,6 +23,7 @@ from .table import CATEGORICAL_MAX_LEVELS, describe_column
 ALPHA = 0.05        # Shapiro-Wilk: p below this = does not look normal
 MIN_EXPECTED = 5    # chi-square: expected counts below this are small
 LABEL_WIDTH = 20
+MIN_SUMMARY_N = 3   # a group with fewer values shows only its n (B4, privacy)
 
 
 class CompareError(Exception):
@@ -136,14 +138,22 @@ def _continuous(y, g, levels) -> dict:
            else "at least one group does not look normal")
     rows = []
     for (lv, x), (ok, reason) in zip(data, checks):
+        normal = ("yes" if ok else "no") + f" ({reason})"
+        if len(x) < MIN_SUMMARY_N:
+            rows.append([label(lv), str(len(x)), f"hidden (n < {MIN_SUMMARY_N})",
+                         "-", "-", "-", normal])
+            continue
         q1, med, q3 = (float(v) for v in np.percentile(x, [25, 50, 75]))
         rows.append([label(lv), str(len(x)), fmt(x.mean()), fmt(x.std(ddof=1)), fmt(med),
-                     f"{fmt(q1)} - {fmt(q3)}", ("yes" if ok else "no") + f" ({reason})"])
+                     f"{fmt(q1)} - {fmt(q3)}", normal])
     lines = _grid(["Group", "n", "Mean", "SD", "Median", "IQR (Q1 - Q3)", "Normal?"],
                   rows, left=(0, 6))
+    if any(len(x) < MIN_SUMMARY_N for x in xs):
+        lines.append(f"  Groups with fewer than {MIN_SUMMARY_N} values show only n, "
+                     "so no single value can be worked out.")
     lines += ["", f"Test: {test} - {why}", "Result: " + _result(sname, stat, df, p)]
     return {"test": test, "why": why, "stat_name": sname, "stat": stat, "df": df,
-            "p": p, "warning": None, "lines": lines}
+            "p": p, "warning": None, "lines": lines, "samples": xs}
 
 
 def _categorical(y, g, levels, yname) -> dict:
@@ -185,7 +195,8 @@ def _categorical(y, g, levels, yname) -> dict:
     if warning:
         lines.append(warning)
     return {"test": test, "why": why, "stat_name": sname, "stat": stat, "df": df,
-            "p": p, "warning": warning, "lines": lines}
+            "p": p, "warning": warning, "lines": lines,
+            "table": table, "outcomes": outs}
 
 
 def compare(y: pd.Series, g: pd.Series) -> dict:
