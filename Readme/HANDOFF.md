@@ -48,8 +48,8 @@ so those catches happen at session open, not mid-work.
 
 | Component      | Status |
 |----------------|--------|
-| Tests | 2469 passed, 10 deselected (Session 53 (cont. 3), +21 tests/test_s53_data_analysis_effect.py) |
-| Branch | main = 18d5c8c (PR #129 merged 2026-11-28 20:19 local, Session 53 (cont. 2), data_analysis B3: Comparison submenu; data_analysis needs no API key). Before it: PR #128 48b4e8e, PR #127 abf92ba, PR #126 5b6a8d4 |
+| Tests | 2489 passed, 10 deselected (Session 53 (cont. 4), +20 tests/test_s53_data_analysis_correlate.py) |
+| Branch | main = 631c9dd (PR #130 merged 2026-11-29 05:21 local, Session 53 (cont. 3), data_analysis B4: Effect size; small groups show only n). Before it: PR #129 18d5c8c, PR #128 48b4e8e, PR #127 abf92ba |
 | CI | PR #9: green (2 of 2) at every Session 41 commit checked and at 545af00, 678fadc, 265fe63 and fc3e79e and b56845d and 569fbb8 and b0cd52a, 86d9a9c, 38ea78a (Session 42), 9b5bc25, e6eb7f6, 359d307, 111178c, cc09801, 1f871ab, d318293, 48a306d, 77c0a4f, 62f3fc5, 6f10383, f38c39b, a573c99, 3055352, 6a84f95, 84e8a6b, 431b9cc, d60aa4a, f7fb082, 6d8fd1b, 4e6ec48, c76dc0e, b9b7204, 87f753e, da71fd5, 932b2f1, 8ed5b11, 40e0fce, 769c51b, 2868e90, 8dc7213, fdc59f7, 3c8c4fb, ad97ab8 (Sessions 43-46; 4487f13 failed CI and was reverted by 3055352). Earlier red at 6d61ed2 (CI .env default reached the SR provider check; fixed via ns.provider_explicit). main: green at d5cdb05 (PR #9, 44147187803), 109d971 (44147671111), 34f710f (PR #10, 44200691154), 8ecbdda (PR #11, 44207187118), b0061b8 (PR #12, 44217821419); earlier aa929ec (PR #8, 1282 passed, 10 deselected, both jobs). Runs only on push to main and PRs to main (ci.yml lines 4-7) |
 | Version | 3.0.0 (bumped Session 50 from 2.8.1 at the user's request: OCR -> Finance PR #94-#95, the OCR menu tweaks, and the author's signature 'Dr. Keith KW CHAN' + https://kw75.github.io/Credential/ (link in magenta) in the banners. Tag v3.0.0 on 3e32b98 (PR #96 merge); GitHub release 'v3.0.0 (Session 50)', Latest, published 2026-11-27 by D:\publish_v300.py after main showed VERSION 3.0.0. The user wrote '3.0'; 3.0.0 is the three-part form every version place uses. 2.8.1: tag v2.8.1 on 859834a, release 'v2.8.1 (Session 50)'.) |
 | SR docs | Readme/readme_sr_pipeline.txt = how the SR pipeline works and why (Appendix A worked example); no how-to. How-to = Readme/flashcard-help.html. study_overrides.yaml format = REVIEWER_GUIDE section 5; control-type subgroups = 5.2. docs/sr/REVIEWER_GUIDE.md = what reviewers check by hand (sections 2.2, 3.1, 3.5, 5, 6 are cited by code/tests/README, keep them; 2.2 item 5 covers the quote gate). Readme/RESOLVED_ISSUES.md and HANDOFF_archive_pre_S19.md removed in Session 41 (739b2ce): read with `git show 2923cc3:Readme/<name>`; local copy D:\AI_kcMedicalResearch_backups\2026-11-14\Readme\ |
@@ -4065,3 +4065,18 @@ scipy 1.17.1 and 1.13.1 (s53_look6, 22 same). Two groups: first group = referenc
 Privacy: a continuous group with fewer than 3 values (compare.MIN_SUMMARY_N) shows only n.
 Tests: +21 tests/test_s53_data_analysis_effect.py, all fail first on the old code.
 Next: B5 Correlation.
+
+## Session 53 (cont. 4) - 2026-11-29
+
+Recorded: PR #130 (fbc9951, merge 631c9dd, merged 2026-11-29 05:21 local; CI run 46190994057 green) - Data analysis B4: Effect size; small groups show only n
+
+Data analysis B5: Correlation (menu 3). New SOURCE_CODE/pipelines/data_analysis/correlate.py:
+two numeric columns (continuous or whole-number codes; text, true/false, date and empty
+refused); rows with both values, at least 5 pairs; constant column refused before scipy.
+Pearson r if both continuous and both Shapiro-Wilk normal, else Spearman rho; reason printed.
+95% CI by Fisher z (Spearman: SE sqrt(1.06 / (n - 3)), approximate); no CI at 1 or -1.
+Identical on scipy 1.17.1 and 1.13.1 (s53_look7, 24 same). Only n, coefficient, CI and p
+printed. Script fixes carried over from B4: temp copy includes root .txt files; step 5 writes
+code and docs before the focused tests.
+Tests: +20 tests/test_s53_data_analysis_correlate.py, all fail first on the old code.
+Next: B6 Random forest (scikit-learn).
