@@ -138,7 +138,7 @@ Provider: Ollama by default (vision model from the shared picker); Qwen or
 OpenAI only after the cloud gate. The cloud banner says clinical images and
 case text leave the machine and asks the user to de-identify them.
 
-## Data Analysis Mode (Session 53, being built)
+## Data Analysis Mode (Session 53)
 Statistics on a table of data. Every number is computed by Python (pandas,
 scipy; scikit-learn for the random forest). No AI model is called, so the data
 never leaves the machine and the launcher asks no provider, model or time
@@ -148,7 +148,7 @@ limit.
 |--------|---------|
 | input/data_analysis/ | data tables: .csv and Excel .xlsx |
 | reports/data_analysis/<run_id>/ | run.log (names, counts, group labels, per-group summaries (n only below 3 values), effect sizes, correlations (n, r or rho, CI, p) and random forest scores and importances; no single cell value) |
-| output/data_analysis/<run_id>/ | report as .html, .md, .docx (planned, B7) |
+| output/data_analysis/<run_id>/ | report.md, report.html (opened in the browser), report.docx: the run, the column table and every analysis of the run (B7); no single cell value, no folder path |
 
 Flow:
 
@@ -158,7 +158,7 @@ Flow:
          missing values reported                                  (B2, built)
       -> submenus: Comparison (B3, built), Effect size (B4, built),
          Correlation (B5, built), Random forest (B6, built)
-      -> report .html / .md / .docx                               (B7)
+      -> report .html / .md / .docx                               (B7, built)
 
 Not in the first version: paired tests; models other than random forest.
 
