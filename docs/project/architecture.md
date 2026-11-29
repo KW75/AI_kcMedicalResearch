@@ -43,7 +43,8 @@ only after the cloud gate: the job lists every destination and needs a typed
     |   +-- sr_cbt_fibromyalgia/  <- SR reference set and reviewer-checked values
     +-- assets/                <- icon files (.ico, .png) for desktop shortcuts:
     |                             app, input, output, reports
-    +-- Readme/                <- HANDOFF.md, flashcard-help.html (launcher H),
+    +-- HANDOFF.md             <- developer log: session notes, one entry per PR
+    +-- Readme/                <- user readmes, flashcard-help.html (launcher H),
     |                             readme_sr_pipeline.txt, readme_SaMD_pipeline.txt,
     |                             readme_data_analysis_pipeline.txt
     +-- input/<mode>/          <- user files (gitignored, except

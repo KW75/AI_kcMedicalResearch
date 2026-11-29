@@ -3,7 +3,7 @@
 Pinned:
 - requirements.txt is the only requirements file in the project.
 - Every package line is an exact pin (==), so every install matches.
-- No file names the removed requirements files (Readme/HANDOFF.md keeps the
+- No file names the removed requirements files (HANDOFF.md keeps the
   history).
 - CI has one job; it installs requirements.txt like the launchers, checks the
   installed packages agree, runs the suite and the coverage report.
