@@ -9,9 +9,9 @@ Pinned:
   column per value); dates, empty, constant, text > 10 values and all-different
   whole numbers (IDs) are left out with the reason.
 - At least 30 rows; each outcome value at least 5 rows.
-- Rules and rankings are tested, not exact numbers (base requirements allow a
-  newer scikit-learn). Tests use 50 trees and 3 shuffles for speed.
-- scikit-learn 1.9.1 pinned in requirements-local.txt, floor in base.
+- Rules and rankings are tested, not exact numbers (the development venv may
+  run a newer scikit-learn). Tests use 50 trees and 3 shuffles for speed.
+- scikit-learn 1.9.1 pinned in requirements.txt.
 - No cell value is printed.
 """
 from datetime import datetime
@@ -241,12 +241,10 @@ def test_menu_random_forest_never_shows_a_single_cell(tmp_path):
 # --- pins and readme -------------------------------------------------------------
 
 def test_scikit_learn_pinned():
-    local = (ROOT / "requirements-local.txt").read_text(encoding="utf-8").split()
-    base = (ROOT / "requirements-base.txt").read_text(encoding="utf-8").split()
+    pins = (ROOT / "requirements.txt").read_text(encoding="utf-8").split()
     for pin in ("scikit-learn==1.9.1", "joblib==1.6.0", "threadpoolctl==3.8.0",
                 "cloudpickle==3.1.3", "narwhals==2.29.0"):
-        assert pin in local, pin
-    assert "scikit-learn>=1.9.1" in base
+        assert pin in pins, pin
 
 
 def test_readme_describes_the_random_forest():

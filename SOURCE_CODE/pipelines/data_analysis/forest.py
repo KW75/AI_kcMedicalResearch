@@ -32,7 +32,7 @@ N_JOBS = -1         # trees in parallel threads; the trees do not depend on it
 MIN_ROWS = 30
 MIN_PER_CLASS = 5
 TOP = 10
-INSTALL_HINT = "python -m pip install -r requirements-local.txt"
+INSTALL_HINT = "python -m pip install -r requirements.txt"
 
 
 def f3(x) -> str:

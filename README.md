@@ -4,7 +4,7 @@ A multi-mode AI assistant for medical research, critical appraisal, systematic r
 
 
     Version: 3.0.0
-    Tests: 2531 passed, 10 deselected
+    Tests: 2534 passed, 10 deselected
            (reproduce with `python -m pytest -m "not live" --tb=short -q`)
     CI: GitHub Actions - Green
     GitHub: https://github.com/KW75/AI_kcMedicalResearch
@@ -18,7 +18,7 @@ locally with `--provider ollama` (see Providers).
 
 Local install (python.org Python 3.11 + venv, Windows and macOS): see
 Local Setup below. Full instructions, including the pinned local install
-(requirements-local.txt): `Readme/Setup_Instructions_for_Users.txt`
+(requirements.txt): `Readme/Setup_Instructions_for_Users.txt`
 
 ## Local Setup (Windows and macOS)
 
@@ -51,7 +51,7 @@ targets an old OS and forces source builds that fail, see #19).
                    bash scripts/macos/Mac_kcMedicalResearch_CLI.sh
 
    The launcher builds `.venv`, installs the pinned dependencies from
-   `requirements-local.txt`, and opens the menu. First run takes a few
+   `requirements.txt`, and opens the menu. First run takes a few
    minutes; the screen may look frozen while packages download - this is
    normal, do not close the window. If a compatible Python 3.11 is not
    found, the launcher shows a short message with the download link and

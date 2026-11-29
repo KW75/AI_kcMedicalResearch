@@ -15,7 +15,7 @@ one of text/png is set:
   HTML-only body is turned into text. PDF and image attachments become
   extra pages. A .txt file that starts with email headers is read the same.
 A file with no text raises ValueError, so the engine lists it as failed.
-Uses pymupdf (fitz), pillow and python-docx, all in requirements-local.txt.
+Uses pymupdf (fitz), pillow and python-docx, all in requirements.txt.
 """
 from __future__ import annotations
 

@@ -5,7 +5,7 @@ the interpreter that created the venv. After the project folder is moved
 or renamed they fail ("Fatal error in launcher"). So the launchers must:
   A. call pip as `python -m pip`, never through the stub;
   B. detect a moved folder via the `command` line in .venv/pyvenv.cfg and
-     offer to rebuild .venv from requirements-local.txt, keeping the old
+     offer to rebuild .venv from requirements.txt, keeping the old
      tree as .venv.old until the new one is installed.
 """
 import re
@@ -56,8 +56,8 @@ def test_no_pip_stub_call(name):
 
 @pytest.mark.parametrize("name", NAMES)
 def test_requirements_installed_with_python_m_pip(name):
-    assert re.search(r"-m pip install -r requirements-local\.txt", _text(name)), (
-        f"{name} launcher must install with `python -m pip install -r requirements-local.txt`"
+    assert re.search(r"-m pip install -r requirements\.txt", _text(name)), (
+        f"{name} launcher must install with `python -m pip install -r requirements.txt`"
     )
 
 

@@ -1,12 +1,10 @@
-"""Pin httpx in requirements-local.txt (the file the launchers install).
+"""Pin httpx in requirements.txt (the one file the launchers and CI install).
 
-requirements-local.txt pins old SDKs (openai==1.43.0, anthropic==0.34.2)
-for colleagues. Those versions pass `proxies=` to httpx.Client, which
-httpx 0.28 removed, so every OpenAI-compatible and Anthropic call crashed
-on a fresh install ("unexpected keyword argument 'proxies'"). CI and dev
-installs use requirements-base.txt with the newest SDKs, so nothing else
-catches this. Session 34: 89 errors/failures on a fresh install,
-0 after pinning httpx==0.27.2.
+requirements.txt pins old SDKs (openai==1.43.0, anthropic==0.34.2) for
+colleagues. Those versions pass `proxies=` to httpx.Client, which httpx 0.28
+removed, so every OpenAI-compatible and Anthropic call crashed on a fresh
+install ("unexpected keyword argument 'proxies'"). Session 34: 89
+errors/failures on a fresh install, 0 after pinning httpx==0.27.2.
 """
 import re
 from pathlib import Path
@@ -14,12 +12,12 @@ from pathlib import Path
 
 def _repo_root() -> Path:
     for parent in Path(__file__).resolve().parents:
-        if (parent / "requirements-local.txt").exists():
+        if (parent / "requirements.txt").exists():
             return parent
-    raise RuntimeError("repo root with requirements-local.txt not found")
+    raise RuntimeError("repo root with requirements.txt not found")
 
 
-REQ = _repo_root() / "requirements-local.txt"
+REQ = _repo_root() / "requirements.txt"
 
 
 def _pins() -> dict:
@@ -36,13 +34,13 @@ def _pins() -> dict:
 
 def test_httpx_is_pinned_exactly():
     line = _pins().get("httpx")
-    assert line is not None, "requirements-local.txt must pin httpx (unpinned gets 0.28+)"
+    assert line is not None, "requirements.txt must pin httpx (unpinned gets 0.28+)"
     assert re.fullmatch(r"httpx==\d+\.\d+\.\d+", line), f"httpx must be pinned with ==, got {line!r}"
 
 
 def test_httpx_pin_is_below_0_28():
     line = _pins().get("httpx")
-    assert line is not None, "requirements-local.txt must pin httpx (unpinned gets 0.28+)"
+    assert line is not None, "requirements.txt must pin httpx (unpinned gets 0.28+)"
     major, minor, _ = (int(p) for p in line.split("==", 1)[1].split("."))
     assert (major, minor) < (0, 28), (
         f"{line!r}: httpx 0.28 removed `proxies`, which openai 1.43.0 / anthropic 0.34.2 still pass"

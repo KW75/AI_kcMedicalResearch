@@ -1,8 +1,9 @@
 """CI must install exactly what the launchers install.
 
-Session 34: requirements-local.txt (the file both launchers install) pinned
-openai/anthropic but not httpx; pip pulled httpx 0.28 and every cloud call
-crashed. CI installed requirements-ci.txt, so it never saw that file.
+Session 34: the file both launchers installed pinned openai/anthropic but not
+httpx; pip pulled httpx 0.28 and every cloud call crashed, and CI, which
+installed a different file, never saw it. Since Session 53 there is one file,
+requirements.txt, for the launchers and CI alike.
 These tests fail if CI and the launchers drift apart again.
 """
 import re
@@ -16,7 +17,7 @@ LAUNCHERS = [
     ROOT / "scripts" / "macos" / "Mac_kcMedicalResearch_CLI.sh",
 ]
 CI_FILE = ROOT / ".github" / "workflows" / "ci.yml"
-# [\w.-]+\.txt, not \S+: the macOS line ends "requirements-local.txt; then".
+# [\w.-]+\.txt, not \S+: the macOS line ends "requirements.txt; then".
 INSTALL_RE = re.compile(r"-m pip install -r ([\w.-]+\.txt)")
 
 
@@ -46,7 +47,7 @@ def _job_installing(wanted):
 
 
 def test_launchers_install_one_requirements_file():
-    assert _launcher_files() == {"requirements-local.txt"}
+    assert _launcher_files() == {"requirements.txt"}
 
 
 def test_a_ci_job_installs_what_the_launchers_install():

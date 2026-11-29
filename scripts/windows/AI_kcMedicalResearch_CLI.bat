@@ -101,7 +101,7 @@ if not exist "!PY!" (
     echo   The screen may look frozen. That is normal - do NOT close this window.
     echo.
     "!PY!" -m pip install --upgrade pip
-    "!PY!" -m pip install -r requirements-local.txt
+    "!PY!" -m pip install -r requirements.txt
     if !errorlevel! neq 0 (
         call :box_error "Could not install the app's components."
         call :install_message

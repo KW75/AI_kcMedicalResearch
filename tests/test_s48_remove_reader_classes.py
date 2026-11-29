@@ -42,5 +42,5 @@ def test_main_has_no_ragutils_comment():
 
 
 def test_requirements_do_not_point_to_removed_file():
-    for name in ("requirements.txt", "requirements-ocr.txt"):
+    for name in ("requirements.txt",):
         assert "document_reader.py" not in (ROOT / name).read_text(encoding="utf-8")

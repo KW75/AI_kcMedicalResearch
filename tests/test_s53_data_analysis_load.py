@@ -9,7 +9,7 @@ Pinned:
   openpyxl; several sheets -> the user picks one.
 - One file is used without a question; several -> number, Enter = 1, 0 = stop.
 - Screen and run.log show names and counts only, never a cell value.
-- openpyxl pinned in requirements-local.txt, floor in requirements-base.txt.
+- openpyxl pinned in requirements.txt.
 """
 import ast
 import re
@@ -271,7 +271,5 @@ def test_readme_function_names_exist():
 
 
 def test_openpyxl_pinned():
-    local = (ROOT / "requirements-local.txt").read_text(encoding="utf-8").split()
-    base = (ROOT / "requirements-base.txt").read_text(encoding="utf-8").split()
-    assert "openpyxl==3.1.5" in local
-    assert "openpyxl>=3.1.5" in base
+    pins = (ROOT / "requirements.txt").read_text(encoding="utf-8").split()
+    assert "openpyxl==3.1.5" in pins and "et-xmlfile==2.0.0" in pins
