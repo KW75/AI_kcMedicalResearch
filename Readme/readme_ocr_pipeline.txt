@@ -167,23 +167,38 @@ How to run it:
   2. Launcher menu 8 (OCR), then 3 Finance. Type a name for the run (the
      header of the output files) and choose the vision model.
   3. Each invoice is read ([1/N], [2/N] ...).
-  4. The exchange rates of only the currencies used are listed with the
-     date each was set, or "no rate". Type CODE RATE (e.g. USD 7.82) to
-     change one, as often as needed; Enter = use these rates. Changes are
-     saved to the rates file with the day's date. Nothing is written
-     before this step; Ctrl+C here writes no table.
+  4. The default exchange rates of only the currencies used are listed
+     with the date each was set, or "no rate". Type CODE RATE (e.g. USD
+     7.82) to use another rate for this run only, as often as needed;
+     Enter = use these rates. A rate typed here is not saved: change the
+     defaults in launcher 10 Setup -> 5 Set default exchange rate. Nothing
+     is written before this step; Ctrl+C here writes no table.
   5. CHECK lines name every row that needs a look, then the total.
 
 Exchange rates
-  - Rates come only from reference/ocr_finance/Reference_exchange_rates.txt
-    (kept out of git, and skipped by check_no_bom, as Notepad may save it
-    with a BOM). "local,HKD" or "Local Currency: HKD" names the currency
-    of the totals. One rate per line, as the local currency for 1 unit:
+  - Default rates come only from docs/OCR/default_exchange_rates.txt
+    (kept out of git, so each user keeps their own; skipped by
+    check_no_bom, as Notepad may save it with a BOM).
+  - Set them in launcher 10 Setup -> 5 Set default exchange rate. The
+    screen shows the local currency (the currency of the totals) and the
+    rate of each major currency - USD, EUR, GBP, JPY, CNY, HKD, AUD, CAD,
+    CHF and SGD, leaving out the local one - as the local currency for
+    1 unit, with the date each was set. 1 asks the major currencies one
+    by one (Enter keeps a rate, "-" removes it), 2 adds or changes any
+    other 3-letter code, 3 changes the local currency (this clears the
+    saved rates, so it asks first).
+  - The file can also be edited by hand: "local,HKD" or "Local Currency:
+    HKD" names the local currency; one rate per line, e.g.
     "USD,7.80,2026-11-26" (the date is optional), "USD 7.80" or
     "* 1 USD = 7.80 HKD" (an approximately-equal sign also works). Lines
     starting with # are ignored.
-  - If the file is missing, an old input/ocr/finance_rates.csv is copied
-    once, or a template is written.
+  - If the file is missing, the rates in the old
+    reference/ocr_finance/Reference_exchange_rates.txt (or an old
+    input/ocr/finance_rates.csv) are copied once; otherwise a template is
+    written. The old files are not read again.
+  - A rate typed at the Finance prompt is used for this run only, shown
+    as "(this run only)" in the "Exchange rates used" table, and never
+    saved.
   - Rates are never guessed and never looked up online. An invoice whose
     currency still has no rate is shown but kept out of the total.
 

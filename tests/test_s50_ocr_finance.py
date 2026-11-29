@@ -217,6 +217,6 @@ def test_html_escapes_text(tmp_path):
 def test_readme_describes_finance():
     text = " ".join((ROOT / "Readme" / "readme_ocr_pipeline.txt")
                     .read_text(encoding="utf-8").split())
-    for phrase in ("8. Finance", "Reference_exchange_rates.txt", "rounded half up",
+    for phrase in ("8. Finance", "default_exchange_rates.txt", "rounded half up",
                    "not in total"):
         assert phrase in text, phrase

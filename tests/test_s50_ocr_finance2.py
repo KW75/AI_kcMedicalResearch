@@ -96,8 +96,9 @@ def _listed(logs):
     return {m.group(1) for m in found if m}
 
 
-def test_rates_file_lives_in_reference(tmp_path):
-    assert fin.RATES_REL.as_posix() == "reference/ocr_finance/Reference_exchange_rates.txt"
+def test_rates_file_lives_in_docs_ocr(tmp_path):
+    # Session 53 (cont. 10): defaults set in launcher 10 Setup -> 5 live in docs/OCR
+    assert fin.RATES_REL.as_posix() == "docs/OCR/default_exchange_rates.txt"
     inp = tmp_path / "input" / "ocr"
     inp.mkdir(parents=True)
     assert fin.default_rates_path(inp) == tmp_path.resolve() / fin.RATES_REL
@@ -140,13 +141,12 @@ def test_prompt_lists_only_currencies_used(tmp_path):
     assert _listed(logs) == {"USD"}
 
 
-def test_changed_rate_used_and_saved(tmp_path):
+def test_changed_rate_used_for_this_run_only(tmp_path):
+    # Session 53 (cont. 10): a rate typed at the prompt is not saved
     res, logs, rp = _go(tmp_path, BASE, answers=["USD 8", ""])
     assert _row(res, "a.txt")["local"] == Decimal("9876.00")
-    assert res["totals"]["total"] == Decimal("10176.00")
-    text = rp.read_text(encoding="utf-8")
-    assert "USD,8,2026-11-26" in text and "USD,7.80" not in text
-    assert "EUR,8.50" in text and "GBP,9.90" in text
+    assert rp.read_bytes() == RATES.encode("utf-8")
+    assert any("not saved" in line for line in logs)
 
 
 def test_missing_rate_typed_at_prompt(tmp_path):
@@ -154,7 +154,7 @@ def test_missing_rate_typed_at_prompt(tmp_path):
     row = _row(res, "c.txt")
     assert row["included"] and row["local"] == Decimal("250.00")
     assert res["totals"]["total"] == Decimal("10179.10")
-    assert "JPY,0.05,2026-11-26" in rp.read_text(encoding="utf-8")
+    assert "JPY" not in rp.read_text(encoding="utf-8")  # Session 53: not saved
 
 
 def test_bad_answers_ask_again(tmp_path):
@@ -247,7 +247,7 @@ def test_cancel_at_rates_writes_nothing(tmp_path):
 def test_readme_describes_rates_and_eml():
     text = " ".join((ROOT / "Readme" / "readme_ocr_pipeline.txt")
                     .read_text(encoding="utf-8").split())
-    for phrase in ("reference/ocr_finance/Reference_exchange_rates.txt",
+    for phrase in ("docs/OCR/default_exchange_rates.txt",
                    "Enter = use these rates", ".eml", "not a real calendar date"):
         assert phrase in text, phrase
 

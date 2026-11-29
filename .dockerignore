@@ -42,6 +42,7 @@ README.md
 HANDOFF.md
 *.md
 !docs/
+docs/OCR/
 
 # Batch files (not needed in Docker)
 *.bat

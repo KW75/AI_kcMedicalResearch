@@ -18,6 +18,7 @@ only after the cloud gate: the job lists every destination and needs a typed
     |   +-- streaming.py       <- streamed replies
     |   +-- ollama_models.py   <- local model list, capabilities, shared vision picker (stdlib only)
     |   +-- cloud_models.py    <- Setup -> 4 Cloud AI models (stdlib only)
+    |   +-- exchange_rates.py  <- Setup -> 5 default exchange rates for OCR Finance (stdlib only; docs/OCR/, git-ignored)
     |   +-- time_limits.py     <- --time-limit 15/30/60/none (stdlib only)
     |   +-- pipelines/
     |   |   +-- coding/        <- Builder -> Reviewer -> Tester loop
