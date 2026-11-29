@@ -1,10 +1,10 @@
 # AI kcMedical Research
 
-A multi-mode AI assistant for medical research, critical appraisal, systematic review, coding, and writing. Local-first: uses Ollama on your own machine by default, so input stays local. Cloud providers (DeepSeek, Qwen, OpenAI, Anthropic, Groq) are available when you choose one for a job.
+A multi-mode assistant for medical research: coding, writing, critical appraisal, literature and RCT search, systematic review, data analysis (no AI), OCR and SaMD decision support. Local-first: uses Ollama on your own machine by default, so input stays local. Cloud providers (DeepSeek, Qwen, OpenAI, Anthropic, Groq) are available when you choose one for a job.
 
 
     Version: 3.0.0
-    Tests: 2582 passed, 10 deselected
+    Tests: 2587 passed, 10 deselected
            (reproduce with `python -m pytest -m "not live" --tb=short -q`)
     CI: GitHub Actions - Green
     GitHub: https://github.com/KW75/AI_kcMedicalResearch
@@ -56,8 +56,6 @@ targets an old OS and forces source builds that fail, see #19).
    normal, do not close the window. If a compatible Python 3.11 is not
    found, the launcher shows a short message with the download link and
    stops (it never hangs).
-
-Use the UI launchers (`..._UI.bat` / `Mac_..._UI.sh`) for the web interface.
 
 ### Step 2 - Choose an AI engine (pick ONE)
 
@@ -113,14 +111,21 @@ The launcher asks for it after the model (Enter = 15 minutes).
 
 ## Modes
 
-| Mode       | Flag                | Roles                                |
-|------------|---------------------|--------------------------------------|
-| Coding     | `--mode coding`     | Builder, Reviewer, Tester            |
-| Writing    | `--mode writing`    | Writer, Editor, Reviewer (one AI call; tracks: Topic, Article, Report, Synopsis) |
-| RCT Search | `--mode rct_search` | Formulator, Searcher, Validator      |
-| Search     | `--mode search`     | Researcher                           |
-| Appraisal  | `--mode appraisal`  | Appraiser, Methodologist, Summariser |
-| SR         | `--mode sr`         | SR Methodologist                     |
+| Menu | Mode          | Flag                   | Roles / what it does |
+|------|---------------|------------------------|----------------------|
+| 1    | Coding        | `--mode coding`        | Builder, Reviewer, Tester |
+| 2    | Writing       | `--mode writing`       | Writer, Editor, Reviewer (one AI call; tracks: Topic, Article, Report, Synopsis) |
+| 3    | Appraisal     | `--mode appraisal`     | Appraiser, Methodologist, Summariser |
+| 4    | Search        | `--mode search`        | Researcher (1 Topic Search, 2 Article Search) |
+| 5    | RCT Search    | `--mode rct_search`    | Formulator, Searcher, Validator |
+| 6    | SR            | `--mode sr`            | SR Methodologist; reads page images (vision model) |
+| 7    | Data Analysis | `--mode data_analysis` | No AI: statistics in Python on .csv / .xlsx files; nothing leaves this computer |
+| 8    | OCR           | `--mode ocr`           | Vision model reads PDFs and page images (1 Papers, 2 Synopsis, 3 Finance) |
+| 9    | SaMD          | `--mode samd`          | Decision support for a clinician; not a certified medical device |
+
+Launcher menu 10 is Setup: API keys, local and cloud AI models, the Help page
+(`Readme/flashcard-help.html`) and default exchange rates. Each mode has its
+own readme in `Readme/`.
 
 Input files for Writing and Appraisal: Word `.docx` tables are read (each
 row as `cell | cell | cell`, in document order); save old `.doc` files as
@@ -157,7 +162,7 @@ Auth errors (401, 403) never fall back.
 only provider that keeps input on your own machine.
 
 Qwen and vision: `QWEN_MODEL` (default `qwen-plus-latest`) is text-only. SR
-automatically uses `QWEN_VISION_MODEL` ((default `qwen3-vl-plus`); no `--model`
+automatically uses `QWEN_VISION_MODEL` (default `qwen3-vl-plus`); no `--model`
 flag needed.
 
 ## Streaming
