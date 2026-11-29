@@ -1,12 +1,15 @@
 #!/usr/bin/env python3
 """
-Strip UTF-8 BOMs from source files under the repository root.
+Strip UTF-8 BOMs from the source files check_no_bom.py checks.
 
-Uses the same scan-root and ignore rules as check_no_bom.py. See Known
-Issue #60.
+Uses the same file list and ignore rules as check_no_bom.py: files git would
+commit (tracked plus new, not git-ignored), or every file when git is not
+available. Git-ignored files such as test data in reference/ are never
+changed (Session 53). See Known Issue #60.
 """
 from __future__ import annotations
 
+import subprocess
 import sys
 from pathlib import Path
 
@@ -56,20 +59,56 @@ CHECK_NAMES = {
 
 BOM = b"\xef\xbb\xbf"
 
+# Session 53: tracked files plus new files that are not git-ignored.
+GIT_LS_FILES = ["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard"]
+
 
 def is_ignored(path: Path) -> bool:
     return any(part in IGNORE_DIRS for part in path.parts)
 
 
-def strip(root: Path) -> list[Path]:
-    stripped: list[Path] = []
-    for path in root.rglob("*"):
+def git_files(root: Path) -> list[Path] | None:
+    """Files git would commit under root (tracked plus new files that are
+    not git-ignored), or None when git cannot tell (no .git, git missing)."""
+    if not (root / ".git").exists():
+        return None
+    try:
+        proc = subprocess.run(GIT_LS_FILES, cwd=str(root), capture_output=True)
+    except OSError:
+        return None
+    if proc.returncode != 0:
+        return None
+    names = proc.stdout.decode("utf-8", errors="replace").split("\0")
+    return [root / name for name in names if name]
+
+
+def files_to_check(root: Path) -> list[Path]:
+    """Source files to check: git's list when available, else every file.
+    Must match in check_no_bom.py and strip_bom.py (tests check this)."""
+    listed = git_files(root)
+    candidates = sorted(listed) if listed is not None else root.rglob("*")
+    out: list[Path] = []
+    for path in candidates:
         if not path.is_file():
             continue
         if is_ignored(path.relative_to(root)):
             continue
         if path.suffix.lower() not in CHECK_SUFFIXES and path.name not in CHECK_NAMES:
             continue
+        out.append(path)
+    return out
+
+
+def scan_mode(root: Path) -> str:
+    """One line for the output: which files were checked."""
+    if git_files(root) is None:
+        return "all files; git not available"
+    return "files git would commit; git-ignored files skipped"
+
+
+def strip(root: Path) -> list[Path]:
+    stripped: list[Path] = []
+    for path in files_to_check(root):
         try:
             with path.open("rb") as fh:
                 data = fh.read()
