@@ -4,7 +4,7 @@ A multi-mode AI assistant for medical research, critical appraisal, systematic r
 
 
     Version: 3.0.0
-    Tests: 2575 passed, 10 deselected
+    Tests: 2582 passed, 10 deselected
            (reproduce with `python -m pytest -m "not live" --tb=short -q`)
     CI: GitHub Actions - Green
     GitHub: https://github.com/KW75/AI_kcMedicalResearch
@@ -204,7 +204,8 @@ revoke a key.
     python -m pytest -m live -v                           # live provider smoke tests
 
 `scripts/check_no_bom.py` runs in CI before pytest and fails on any UTF-8 BOM
-in source files. `scripts/strip_bom.py` removes them.
+in source files git would commit; git-ignored files (such as test data in
+`reference/`) are not checked. `scripts/strip_bom.py` removes them.
 
 ## SR Pipeline
 
