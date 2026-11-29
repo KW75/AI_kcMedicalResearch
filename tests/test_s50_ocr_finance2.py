@@ -253,5 +253,6 @@ def test_readme_describes_rates_and_eml():
 
 
 def test_rates_folder_ignored_by_git():
+    # Session 53 (cont. 8): one reference/* rule covers ocr_finance/ too
     lines = (ROOT / ".gitignore").read_text(encoding="utf-8").splitlines()
-    assert "reference/ocr_finance/" in [line.strip() for line in lines]
+    assert "reference/*" in [line.strip() for line in lines]

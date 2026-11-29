@@ -39,7 +39,7 @@ only after the cloud gate: the job lists every destination and needs a typed
     +-- docs/                  <- mode guidelines injected into prompts
     |   +-- project/           <- architecture.md, decision-log.md, PRD.md
     |   +-- sr/                <- REVIEWER_GUIDE.md (what reviewers check by hand)
-    +-- reference/             <- reference material developers use for standardisation
+    +-- reference/             <- standardisation and test data, git-ignored except the SR example
     |   +-- sr_cbt_fibromyalgia/  <- SR reference set and reviewer-checked values
     +-- assets/                <- icon files (.ico, .png) for desktop shortcuts:
     |                             app, input, output, reports
