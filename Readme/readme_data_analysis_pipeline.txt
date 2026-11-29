@@ -65,9 +65,9 @@ design.
   still shown, and a median of an odd number of values is one real value,
   so check that labels and small groups do not identify anyone before
   sharing the output.
-- Pinned versions: requirements-local.txt pins pandas, numpy, scipy,
-  openpyxl and scikit-learn. The code is tested on those pins (CI job
-  test-local-pins) and on newer versions (the development venv). Prebuilt
+- Pinned versions: requirements.txt pins pandas, numpy, scipy, openpyxl
+  and scikit-learn. CI installs exactly that file and runs every test on
+  it; the development venv runs newer versions. Prebuilt
   wheels exist for Windows, macOS 11+ on Intel and macOS 12+ on Apple
   Silicon (Python 3.11), so no package is built from source.
 - Show the decision: each column's type is printed with its reason.

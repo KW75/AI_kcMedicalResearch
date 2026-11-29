@@ -2,7 +2,7 @@
 
 No code imports easyocr or cv2 since utils/document_reader.py was removed
 (PR #32). easyocr pulled in PyTorch (~2 GB), so both were dropped from
-requirements-ocr.txt.
+the OCR requirements file (merged into requirements.txt, Session 53).
 """
 import ast
 import re
@@ -19,9 +19,7 @@ DROPPED = {
 
 
 def _req_files():
-    files = sorted(ROOT.glob("requirements*.txt"))
-    files.append(ROOT / "SOURCE_CODE" / "pipelines" / "sr" / "requirements.txt")
-    return files
+    return sorted(ROOT.glob("requirements*.txt"))
 
 
 def _names(path):
@@ -38,7 +36,7 @@ def _names(path):
 
 def test_easyocr_and_opencv_not_listed():
     files = _req_files()
-    assert len(files) >= 6
+    assert [f.name for f in files] == ["requirements.txt"]
     listed = {f.name: sorted(_names(f) & DROPPED) for f in files}
     assert {k: v for k, v in listed.items() if v} == {}
 

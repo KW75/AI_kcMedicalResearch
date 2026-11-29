@@ -29,11 +29,7 @@ GONE = [
 ]
 
 REQUIREMENTS = [
-    "requirements.txt",
-    "requirements-base.txt",
-    "requirements-local.txt",
-    "requirements-ci.txt",
-    "SOURCE_CODE/pipelines/sr/requirements.txt",
+    "requirements.txt",  # the one requirements file (Session 53)
 ]
 
 

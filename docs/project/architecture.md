@@ -53,7 +53,7 @@ only after the cloud gate: the job lists every destination and needs a typed
     +-- tests/                 <- pytest suite (count: README line 7)
     +-- .env                   <- keys and model settings (never committed)
     +-- .env.example           <- template for .env
-    +-- requirements*.txt
+    +-- requirements.txt
     +-- README.md
 
 ## Core Components

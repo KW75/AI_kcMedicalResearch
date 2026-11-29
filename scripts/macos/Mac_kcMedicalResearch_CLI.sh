@@ -127,7 +127,7 @@ if [ ! -x "$PY" ]; then
     echo "  The screen may look frozen. That is normal - do NOT close this window."
     echo ""
     "$PY" -m pip install --upgrade pip
-    if ! "$PY" -m pip install -r requirements-local.txt; then
+    if ! "$PY" -m pip install -r requirements.txt; then
         echo ""
         echo "  [ERROR] Could not install the app's components."
         restore_old_venv
