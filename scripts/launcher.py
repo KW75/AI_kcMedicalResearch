@@ -37,6 +37,7 @@ from ollama_models import (  # noqa: E402
 from time_limits import CHOICES as TIME_CHOICES, DEFAULT as TIME_DEFAULT, LABELS as TIME_LABELS  # noqa: E402
 import env_file  # noqa: E402
 import cloud_models  # noqa: E402
+import exchange_rates  # noqa: E402
 
 
 def _project_meta() -> tuple[str, str]:
@@ -1038,11 +1039,145 @@ def cloud_models_menu() -> None:
     print()
     safe_input(f'  {INFO}Press Enter to return to menu...{RESET}')
 
+
+# -----------------------------------------------------------------------------
+#  Setup -> Set default exchange rate  (Session 53)
+# -----------------------------------------------------------------------------
+# docs/OCR/default_exchange_rates.txt (git-ignored): OCR Finance (menu 8 -> 3)
+# uses these rates as defaults; a rate typed at the Finance prompt is for that
+# run only. A missing file is copied once from the old reference file.
+RATES_FILE = BASE / exchange_rates.REL
+RATES_SEEDS = [BASE / exchange_rates.OLD_REL,
+               BASE / 'input' / 'ocr' / exchange_rates.LEGACY_NAME]
+
+
+def _rates_book() -> dict:
+    return exchange_rates.load(RATES_FILE, log=lambda m: print(f'  {INFO}{m}{RESET}'),
+                               seeds=RATES_SEEDS)
+
+
+def _save_rates(book: dict, what: str) -> str:
+    """Save; returns the line to show after the screen is redrawn."""
+    try:
+        exchange_rates.save(RATES_FILE, book)
+    except OSError as e:
+        return (f'{ERR}Could not save {RATES_FILE} '
+                f'({e.strerror or type(e).__name__}). Nothing was changed.{RESET}')
+    return f'{ACCENT}Saved {what}.{RESET}'
+
+
+def _show_rates(book: dict) -> None:
+    local = book['local']
+    print()
+    print(f'  {TEXT}Local currency (totals are shown in it): {ACCENT}{local}{RESET}')
+    print(f'  {INFO}Each rate = {local} for 1 unit. OCR Finance uses these as defaults;{RESET}')
+    print(f'  {INFO}a rate typed at the Finance prompt is for that run only.{RESET}')
+    print()
+    for code in exchange_rates.listed_codes(book):
+        rate = book['rates'].get(code)
+        if rate is None:
+            print(f'    {INFO}1 {code} = (no default){RESET}')
+            continue
+        when = book['dates'].get(code, '')
+        note = f'   set {when}' if when else ''
+        print(f'    {TEXT}1 {code} = {exchange_rates.fmt(rate)} {local}{RESET}{INFO}{note}{RESET}')
+
+
+def _ask_one_rate(book: dict, code: str, today: str) -> int:
+    """Ask '1 CODE = ? LOCAL' until understood; 1 if changed, else 0."""
+    local = book['local']
+    current = book['rates'].get(code)
+    shown = exchange_rates.fmt(current) if current is not None else 'none'
+    while True:
+        answer = exchange_rates.parse_answer(safe_input(
+            f'  {ACCENT}>> 1 {code} = ? {local}  [{shown}]: {RESET}', default=''))
+        if answer == 'keep':
+            return 0
+        if answer == 'remove':
+            if current is None:
+                return 0
+            exchange_rates.remove_rate(book, code)
+            return 1
+        if answer is None:
+            print(f'  {ERR}Not understood - type a number above 0 (e.g. 7.8), '
+                  f'Enter = keep, - = remove.{RESET}')
+            continue
+        exchange_rates.set_rate(book, code, answer, today)
+        return 1
+
+
+def exchange_rates_menu() -> None:
+    try:
+        book = _rates_book()
+    except OSError as e:
+        print(f'  {ERR}Could not open {RATES_FILE} ({e.strerror or type(e).__name__}).{RESET}')
+        safe_input(f'  {INFO}Press Enter to return to menu...{RESET}')
+        return
+    notice = ''
+    while True:
+        clear()
+        section_header('SETUP - DEFAULT EXCHANGE RATES')
+        _show_rates(book)
+        print()
+        print(f'  {INFO}File: {RATES_FILE} (never committed){RESET}')
+        if notice:
+            print(f'  {notice}')
+            notice = ''
+        print()
+        print(f'  {ACCENT}1{RESET}  {TEXT}Change rates (major currencies, one by one){RESET}')
+        print(f'  {ACCENT}2{RESET}  {TEXT}Add or change another currency{RESET}')
+        print(f'  {ACCENT}3{RESET}  {TEXT}Change local currency{RESET}')
+        print(f'  {ACCENT}0{RESET}  {TEXT}Back{RESET}')
+        print()
+        choice = (safe_input(f'  {ACCENT}>> Enter choice [0-3]: {RESET}', default='0') or '').strip()
+        if choice in ('0', ''):
+            return
+        today = exchange_rates.today()
+        if choice == '1':
+            print()
+            print(f'  {INFO}Enter = keep,  - = remove. Saved when the last currency is done.{RESET}')
+            changed = sum(_ask_one_rate(book, c, today)
+                          for c in exchange_rates.major_for(book['local']))
+            notice = (_save_rates(book, f'{changed} change(s)') if changed
+                      else f'{INFO}No change.{RESET}')
+        elif choice == '2':
+            code = (safe_input(f'  {ACCENT}>> Currency code (3 letters, e.g. NZD; '
+                               f'Enter = cancel): {RESET}', default='') or '').strip().upper()
+            if not code:
+                continue
+            if not exchange_rates.is_code(code) or code == book['local']:
+                notice = f'{ERR}{code!r} is not a 3-letter code other than {book["local"]}.{RESET}'
+                continue
+            notice = (_save_rates(book, code) if _ask_one_rate(book, code, today)
+                      else f'{INFO}No change.{RESET}')
+        elif choice == '3':
+            new = (safe_input(f'  {ACCENT}>> New local currency (3 letters, e.g. HKD; '
+                              f'Enter = cancel): {RESET}', default='') or '').strip().upper()
+            if not new or new == book['local']:
+                continue
+            if not exchange_rates.is_code(new):
+                notice = f'{ERR}{new!r} is not a 3-letter currency code.{RESET}'
+                continue
+            others = [c for c in book['rates'] if c != book['local']]
+            if others:
+                ans = (safe_input(f'  {WARN}>> The {len(others)} saved rate(s) are in '
+                                  f'{book["local"]} and will be cleared. Change to {new}? '
+                                  f'[y/N]: {RESET}', default='') or '').strip().lower()
+                if ans not in ('y', 'yes'):
+                    notice = f'{INFO}Not changed.{RESET}'
+                    continue
+            exchange_rates.set_local(book, new)
+            notice = _save_rates(book, f'local currency {new}')
+        else:
+            notice = f'{ERR}Invalid choice - please enter 0-3.{RESET}'
+
+
 SETUP_ITEMS = [
     ('1', 'API keys',          'saved to .env, typed hidden'),
     ('2', 'Local AI (Ollama)', 'check install, default model, pull models'),
     ('3', 'Open Help',         'help page in your browser'),
     ('4', 'Cloud AI models',   'check model names with each provider'),
+    ('5', 'Set default exchange rate', 'local currency + rates for OCR Finance'),
 ]
 
 
@@ -1053,10 +1188,10 @@ def setup_menu() -> None:
         section_header('SETUP')
         print()
         for key, label, desc in SETUP_ITEMS:
-            print(f'  {ACCENT}{key}{RESET}  {TEXT}{label:<20}{RESET}  {INFO}{desc}{RESET}')
+            print(f'  {ACCENT}{key}{RESET}  {TEXT}{label:<25}{RESET}  {INFO}{desc}{RESET}')
         print(f'  {ACCENT}0{RESET}  {TEXT}Back to main menu{RESET}')
         print()
-        choice = safe_input(f'  {ACCENT}>> Enter choice [0-4]: {RESET}', default='0')
+        choice = safe_input(f'  {ACCENT}>> Enter choice [0-5]: {RESET}', default='0')
         if choice in ('0', ''):
             return
         if choice == '1':
@@ -1067,8 +1202,10 @@ def setup_menu() -> None:
             open_help()
         elif choice == '4':
             cloud_models_menu()
+        elif choice == '5':
+            exchange_rates_menu()
         else:
-            print(f'\n  {ERR}Invalid choice - please enter 0-4.{RESET}')
+            print(f'\n  {ERR}Invalid choice - please enter 0-5.{RESET}')
             safe_input(f'  {INFO}Press Enter to try again...{RESET}')
 
 

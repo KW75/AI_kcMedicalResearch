@@ -38,3 +38,6 @@ reference/sr_cbt_fibromyalgia/*
 !reference/sr_cbt_fibromyalgia/prisma_criteria.yaml
 !reference/sr_cbt_fibromyalgia/pico_sample.json
 !reference/sr_cbt_fibromyalgia/study_overrides.yaml
+# Session 53 (cont. 10): default exchange rates (launcher 10 Setup -> 5) are
+# each user's own settings, never committed
+docs/OCR/

@@ -7,11 +7,12 @@ local currency, a subtotal per category and the total, written as
 
 The AI reads each invoice (the OCR step, as in Synopsis; .eml receipts are
 read as text) and returns its fields as JSON; it does no arithmetic.
-Session 50 cont. 11: exchange rates come only from
-reference/ocr_finance/Reference_exchange_rates.txt. After all invoices are
-read, the rates of only the currencies they use are listed and can be
-changed before anything is written; changes are saved back with the day's
-date. Rates are never guessed or looked up online. The program converts and
+Session 53 (cont. 10): default exchange rates come only from
+docs/OCR/default_exchange_rates.txt, set in launcher 10 Setup -> 5 Set
+default exchange rate. After all invoices are read, the rates of only the
+currencies they use are listed; a rate typed there is used for that run
+only and is never saved. Rates are never guessed or looked up online. The
+program converts and
 adds up with Decimal, rounded half up to 2 places. A row whose amount is not
 found in the invoice text, or that has no amount, currency or rate, is shown
 but kept out of the totals.
@@ -28,7 +29,14 @@ from pathlib import Path
 
 from . import engine, output, reader
 
-RATES_REL = Path("reference") / "ocr_finance" / "Reference_exchange_rates.txt"
+try:
+    import exchange_rates  # SOURCE_CODE/exchange_rates.py (Session 53)
+except ImportError:  # SOURCE_CODE not on sys.path
+    import sys as _sys
+    _sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+    import exchange_rates
+
+RATES_REL = exchange_rates.REL  # Session 53 (cont. 10): docs/OCR
 RATES_FILE = RATES_REL.name
 OLD_RATES_FILE = "finance_rates.csv"  # first version, in input/ocr; copied once
 DEFAULT_LOCAL = "HKD"
@@ -39,15 +47,10 @@ CATEGORIES = ("Travel", "Accommodation", "Meals", "Conference/registration",
               "Parking Fees", "Petrol", "Car_maintenance", "Other")
 CENT = Decimal("0.01")
 MAX_PDF_PAGES = 500
-RATES_TEMPLATE = (
-    "# Exchange rates for OCR -> Finance (launcher menu 8, option 3).\n"
-    "# local = the currency the totals are shown in.\n"
-    "# Other lines: code,rate,date - rate = local currency for 1 unit, date =\n"
-    "# when it was set (optional), e.g. USD,7.80,2026-11-26 means 1 USD = 7.80 HKD.\n"
-    "# Lines starting with # are ignored. Rates changed at the Finance prompt\n"
-    "# are saved here with the day's date.\n"
-    "local,HKD\n"
-)
+RATES_TEMPLATE = exchange_rates.TEMPLATE
+RUN_ONLY_NOTE = ("A rate typed here is used for this run only and is not "
+                 "saved. To change the defaults: launcher 10 Setup -> 5 Set "
+                 "default exchange rate.")
 FINANCE_PROMPT = (
     "Below is the text of one invoice or receipt. Reply with ONE JSON object "
     "and nothing else, with these keys:\n"
@@ -73,99 +76,21 @@ _CSS = ("body{font-family:Arial,sans-serif;font-size:9pt}"
 
 
 def default_rates_path(folder) -> Path:
-    """reference/ocr_finance/Reference_exchange_rates.txt of the project whose
-    input/ocr folder is `folder`."""
+    """docs/OCR/default_exchange_rates.txt of the project whose input/ocr
+    folder is `folder` (set in launcher 10 Setup -> 5, Session 53)."""
     return Path(folder).resolve().parents[1] / RATES_REL
 
 
-def _parse_rate_line(line):
-    """None (blank/comment), "bad", ("LOCAL", code, None) or (code, rate, date).
-    Accepts 'USD,7.80,2026-11-26', 'USD 7.80', 'USD = 7.80', '1 USD = 7.80 HKD'."""
-    s = line.split("#", 1)[0].strip().lstrip("*-\u2022 \t").strip()
-    if not s:
-        return None
-    s = re.sub(r"(?i)^local\s+currency\b", "local", s)
-    toks = [t for t in re.split(r"[,\s=:\u2248~]+", s) if t]
-    if toks and toks[0] == "1":
-        toks = toks[1:]
-    if len(toks) < 2:
-        return "bad"
-    key = toks[0].upper()
-    if key == "LOCAL":
-        if re.fullmatch(r"[A-Za-z]{3}", toks[1]):
-            return ("LOCAL", toks[1].upper(), None)
-        return "bad"
-    if not re.fullmatch(r"[A-Z]{3}", key):
-        return "bad"
-    try:
-        rate = Decimal(toks[1])
-    except InvalidOperation:
-        return "bad"
-    if not rate.is_finite() or rate <= 0:
-        return "bad"
-    when = next((t for t in toks[2:] if _ISO_DATE.fullmatch(t)), "")
-    return (key, rate, when)
-
-
 def load_rates(path, log=print, legacy=None) -> dict:
-    """{"local", "rates", "dates"} from the rates file. A missing file is
-    copied from an old input/ocr/finance_rates.csv (legacy) or gets the
-    template. The local currency always has rate 1."""
-    path = Path(path)
-    if not path.exists():
-        path.parent.mkdir(parents=True, exist_ok=True)
-        if legacy is not None and Path(legacy).exists():
-            text = Path(legacy).read_bytes().decode("utf-8-sig", errors="replace")
-            path.write_bytes(text.encode("utf-8"))
-            log(f"Exchange rates copied from {legacy} to {path} "
-                f"(the old file is no longer read).")
-        else:
-            path.write_bytes(RATES_TEMPLATE.encode("utf-8"))
-            log(f"No exchange-rate file: template written to {path}. Type "
-                f"rates at the prompt or add them to the file.")
-    local, rates, dates = DEFAULT_LOCAL, {}, {}
-    text = path.read_bytes().decode("utf-8-sig", errors="replace")
-    for n, line in enumerate(text.splitlines(), 1):
-        p = _parse_rate_line(line)
-        if p is None:
-            continue
-        if p == "bad":
-            log(f"    WARNING: {path.name} line {n} skipped: {line.strip()}")
-            continue
-        key, value, when = p
-        if key == "LOCAL":
-            local = value
-            continue
-        rates[key], dates[key] = value, when
-    rates[local] = Decimal("1")
-    dates.pop(local, None)
-    return {"local": local, "rates": rates, "dates": dates}
+    """{"local", "rates", "dates"} from the defaults file. A missing file is
+    copied once from `legacy` if given, else gets the template."""
+    return exchange_rates.load(path, log, seeds=[legacy] if legacy else [])
 
 
 def read_rates(path, log=print, legacy=None):
     """(local currency, {code: rate}) from the rates file."""
     book = load_rates(path, log, legacy)
     return book["local"], book["rates"]
-
-
-def save_rates(path, changes, today) -> None:
-    """Write changed rates back as code,rate,date; other lines are kept."""
-    path = Path(path)
-    if path.exists():
-        lines = path.read_bytes().decode("utf-8-sig", errors="replace").splitlines()
-    else:
-        lines = RATES_TEMPLATE.splitlines()
-    done = set()
-    for i, line in enumerate(lines):
-        p = _parse_rate_line(line)
-        if isinstance(p, tuple) and p[0] in changes:
-            lines[i] = f"{p[0]},{_rate(changes[p[0]])},{today}"
-            done.add(p[0])
-    for code in sorted(changes):
-        if code not in done:
-            lines.append(f"{code},{_rate(changes[code])},{today}")
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_bytes(("\n".join(lines) + "\n").encode("utf-8"))
 
 
 def _rate_line(code, rate, when):
@@ -175,24 +100,26 @@ def _rate_line(code, rate, when):
 
 
 def ask_rates(used, book, input_fn, log, path):
-    """List the rates of only the currencies used; CODE RATE changes one.
-    Returns {code: rate} changes, or None when cancelled (Ctrl+C)."""
+    """List the default rates of only the currencies used; CODE RATE uses
+    another rate for this run only (Session 53: never saved). Returns
+    {code: rate}, or None when cancelled (Ctrl+C)."""
     local = book["local"]
     if not used:
         log(f"All amounts are in {local}: no exchange rate needed.")
         return {}
-    log(f"Exchange rates ({local} for 1 unit) of the currencies in these "
+    log(f"Default exchange rates ({local} for 1 unit) of the currencies in these "
         f"invoices, from {path}:")
     for code in used:
         log(_rate_line(code, book["rates"].get(code), book["dates"].get(code, "")))
     if input_fn is None:
         log("  (no prompt: rates used as listed)")
         return {}
+    log(f"  {RUN_ONLY_NOTE}")
     changes = {}
     while True:
         try:
-            answer = input_fn("Change a rate as CODE RATE (e.g. USD 7.82); "
-                              "Enter = use these rates: ").strip()
+            answer = input_fn("Another rate for this run only as CODE RATE (e.g. "
+                              "USD 7.82); Enter = use these rates: ").strip()
         except EOFError:
             log("No keyboard: rates used as listed.")
             return changes
@@ -216,7 +143,7 @@ def ask_rates(used, book, input_fn, log, path):
             continue
         code = toks[0].upper()
         changes[code] = rate
-        log(f"  {code} = {_rate(rate)} {local} (will be saved)")
+        log(f"  {code} = {_rate(rate)} {local} for this run only (not saved)")
 
 
 def convert(amount, rate):
@@ -404,10 +331,11 @@ def rate_rows(tot):
 
 def _note(tot, model):
     text = (output.ai_note(model) + " Dates, particulars, currencies, amounts and "
-            "categories were read by AI; exchange rates come from "
-            + RATES_REL.as_posix() + " (shown for checking before this file was "
-            "written); every sum was computed by the program. Rows marked 'not in "
-            "total' need checking against the invoice.")
+            "categories were read by AI; exchange rates are the defaults in "
+            + RATES_REL.as_posix() + " (launcher 10 Setup -> 5) or a rate typed "
+            "for this run only, shown for checking before this file was written; "
+            "every sum was computed by the program. Rows marked 'not in total' "
+            "need checking against the invoice.")
     if tot["excluded"]:
         text += " Not in total: " + ", ".join(tot["excluded"]) + "."
     return text
@@ -538,7 +466,8 @@ def run_finance(folder, out_dir, name, model, call=None, now=None, log=print,
     call = call or engine.ollama_call(model)
     rates_path = Path(rates_path) if rates_path else default_rates_path(folder)
     today = today or _date.today().isoformat()
-    book = load_rates(rates_path, log, legacy=folder / OLD_RATES_FILE)
+    book = exchange_rates.load(rates_path, log, seeds=[
+        folder.resolve().parents[1] / exchange_rates.OLD_REL, folder / OLD_RATES_FILE])
     local = book["local"]
     header = engine.unique_header(name, out_dir, records_root, now)
     rec_dir = engine._rec_dir(records_root, header) or Path(out_dir) / "records" / header
@@ -566,11 +495,11 @@ def run_finance(folder, out_dir, name, model, call=None, now=None, log=print,
         log(f"Cancelled: no finance table written. OCR text and AI replies: {rec_dir}")
         result["cancelled"] = True
         return result
-    if changes:
+    if changes:  # Session 53 (cont. 10): this run only, never saved
         book["rates"].update(changes)
-        book["dates"].update({c: today for c in changes})
-        save_rates(rates_path, changes, today)
-        log(f"Saved {len(changes)} rate(s) to {rates_path}")
+        book["dates"].update({c: f"{today} (this run only)" for c in changes})
+        log(f"{len(changes)} rate(s) used for this run only; not saved. Defaults: "
+            f"launcher 10 Setup -> 5 Set default exchange rate.")
     for row in result["rows"]:
         apply_rate(row, book["rates"])
         row["included"] = included(row)

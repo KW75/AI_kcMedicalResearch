@@ -4,7 +4,7 @@ A multi-mode AI assistant for medical research, critical appraisal, systematic r
 
 
     Version: 3.0.0
-    Tests: 2542 passed, 10 deselected
+    Tests: 2562 passed, 10 deselected
            (reproduce with `python -m pytest -m "not live" --tb=short -q`)
     CI: GitHub Actions - Green
     GitHub: https://github.com/KW75/AI_kcMedicalResearch
@@ -129,6 +129,11 @@ row as `cell | cell | cell`, in document order); save old `.doc` files as
 Session 48). For a table whose numbers matter, take a screenshot of it,
 run it through OCR (menu 8, qwen3-vl), put the record next to the paper,
 and check the key numbers against the PDF.
+
+OCR Finance (menu 8, option 3) converts invoices with your default
+exchange rates: set them in launcher 10 Setup -> 5 Set default exchange
+rate (saved in `docs/OCR/default_exchange_rates.txt`, never committed). A
+rate typed at the Finance prompt is used for that run only.
 
 ## Providers
 

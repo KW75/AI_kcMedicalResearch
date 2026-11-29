@@ -151,6 +151,10 @@ You have two choices. Pick whichever suits you.
       It checks your model names with each service and
       offers the name from the new .env.example.
 
+      OCR Finance exchange rates: in the launcher choose
+      10 Setup -> 5 Set default exchange rate (your local currency and
+      the rates of major currencies; saved in docs/OCR/, never committed).
+
   - For cloud providers, make sure the API account has
     enough tokens (credit) left. Log in to the
     provider's website to check.
