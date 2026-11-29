@@ -4,7 +4,7 @@ A multi-mode assistant for medical research: coding, writing, critical appraisal
 
 
     Version: 3.0.0
-    Tests: 2587 passed, 10 deselected
+    Tests: 2596 passed, 10 deselected
            (reproduce with `python -m pytest -m "not live" --tb=short -q`)
     CI: GitHub Actions - Green
     GitHub: https://github.com/KW75/AI_kcMedicalResearch
@@ -212,6 +212,10 @@ revoke a key.
 in source files git would commit; git-ignored files (such as test data in
 `reference/`) are not checked. `scripts/strip_bom.py` removes them.
 
+The GitHub Download ZIP (and `git archive`) leaves out `tests/`,
+`reference/`, `HANDOFF.md` and other developer files (`export-ignore`
+in `.gitattributes`); use `git clone` to run the tests.
+
 ## SR Pipeline
 
 **READ `docs/sr/REVIEWER_GUIDE.md` BEFORE USING SR OUTPUT IN A REVIEW.**
@@ -365,47 +369,3 @@ again. Neither switches to a newer model on its own.
 4. Run tests: `python -m pytest -m "not live" --tb=short -q`
 5. Commit and push
 6. Create a pull request
-
----
-
-## Session 29 - 2026-10-22 - branch v2.5-major-updates
-
-Goal for v2.5: local-first for confidentiality. Ollama is the default;
-cloud is chosen per job with a warning; nothing ever switches from local
-to cloud automatically.
-
-On main before branching:
-- `d20cae8`: Ollama fallback default llama3.2 -> `OLLAMA_DEFAULT_MODEL`
-  (qwen2.5:14b-instruct) in providers.py. New test pins README and
-  .env.example `OLLAMA_MODEL=` lines to the constant.
-- Verified by reading the code: Ollama never falls back to cloud, on the
-  streaming route (stream_ai -> _stream_ollama only) or the batch route
-  (call_ai_with_fallback chain = [ollama]). The 2026-09-02 macOS note
-  "app fell back and completed" cannot have been Ollama falling back to
-  cloud; that run must have used another provider.
-
-On branch:
-- SR screening could send article text to DeepSeek.
-  `RelevanceScreener.screen_by_pdf_path` used
-  `provider_urls.get(provider, provider_urls["deepseek"])`, so
-  provider="anthropic" or an unknown name POSTed the text to
-  api.deepseek.com. The normal pipeline never reached it: for Anthropic,
-  Stage 1 uploads every PDF (an upload failure stops the run) and
-  screen_batch routes by file_id. So no past run leaked. The route is now
-  refused with an error. Pinned by
-  `tests/test_screener_provider_routing.py`, which failed before the fix.
-
-Noted, not fixed:
-- rob2_tool.py reads `OLLAMA_URL`; the rest of the app reads `OLLAMA_HOST`.
-  FIXED (Session 40, v2.11): rob2_tool.py reads `OLLAMA_HOST` too; SR
-  screening and RoB2 on Ollama go through call_ollama_provider (num_ctx set).
-- An Ollama SR run screens locally, then fails at extraction (no vision).
-  FIXED (Session 40, v2.11): SR extraction runs on Ollama; a model without
-  'vision' stops the run before any AI call.
-  Since commit 3b the launcher then offers qwen or openai (API key set,
-  [CLOUD] banner + typed y); a direct run of pipelines/sr/main.py stops.
-- main.call_ai swallows streaming errors (`except Exception: pass`), so an
-  Ollama failure waits through two timeouts. Revisit with time limits.
-- RelevanceScreener defaults to provider="anthropic",
-  model="claude-opus-5-5"; rct_search and main.py functions default to
-  provider="deepseek".

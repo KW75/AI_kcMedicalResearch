@@ -33,3 +33,17 @@
 *.xlsx binary
 *.pptx binary
 *.ico  binary
+
+# User download: GitHub "Download ZIP" (and git archive) leaves these out, so
+# users get only the app. git clone, CI and the tests still get every file.
+# Session 53: tests/test_s53_user_download.py checks the archive.
+/tests export-ignore
+/reference export-ignore
+/HANDOFF.md export-ignore
+/docs/project export-ignore
+/.github export-ignore
+/scripts/check_no_bom.py export-ignore
+/scripts/strip_bom.py export-ignore
+/scripts/sr_score_run.py export-ignore
+/pytest.ini export-ignore
+/.dockerignore export-ignore

@@ -326,6 +326,8 @@ pipeline is built around one rule:
   the truth file, and separately scores what the model alone extracted
   before any reviewer correction. It fails if any hand-checked study was
   pooled with a wrong or missing value.
+  The scorer and its truth file (tests/fixtures/sr_truth.yaml) come with the
+  full copy (git clone), not with the Download ZIP that users get.
 
   What it showed on the five test papers:
     - Before the pooling gate (run 20261110_120707): the hand-checked

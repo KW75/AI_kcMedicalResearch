@@ -3,12 +3,13 @@
    For first-time users. No technical knowledge needed.
 ============================================================
 
-You only do this ONCE. It takes about 15-20 minutes, mostly
-waiting for downloads. Follow the steps in order.
+You only do this ONCE. It takes about 20-30 minutes, mostly
+waiting for downloads. Follow the steps in order. It works
+the same way on Windows and on a Mac.
 
 
 ------------------------------------------------------------
- STEP 1  -  Install Python (the app needs this to run)
+ STEP 1  -  Install Python 3.11 (the app needs this to run)
 ------------------------------------------------------------
 
 1. Go to:
@@ -29,6 +30,10 @@ waiting for downloads. Follow the steps in order.
 
 5. When it says it is finished, close the installer.
 
+Use this python.org installer, not Anaconda: the app does
+not install with Anaconda's Python.
+
+
 ------------------------------------------------------------
  STEP 2  -  Download the app
 ------------------------------------------------------------
@@ -40,6 +45,8 @@ waiting for downloads. Follow the steps in order.
    "<> Code" and click it.
 
 3. In the small menu that opens, click "Download ZIP".
+   It is a small download: only what you need to run the
+   app (developer files such as tests are left out).
 
 4. The download is a compressed folder. Open it (unzip it):
 
@@ -79,60 +86,105 @@ a few minutes.
   >>> Do NOT close the window. Just wait until a menu appears. <<<
 
 If a message tells you to install Python, go back to Step 1.
+After the first time, the app opens straight to the menu.
 
 
 ------------------------------------------------------------
- STEP 4  -  Choose how the app "thinks" (pick ONE)
+ STEP 4  -  Make your settings file (.env)
 ------------------------------------------------------------
 
-The app is now installed, but it needs a "brain" to work.
-You have two choices. Pick whichever suits you.
+The app keeps your settings in a file called  .env  in the
+app folder. You make it once, from the example file.
+
+1. In the app folder, find the file called  .env.example
+
+   - On a Mac the file is hidden. In Finder, open the app
+     folder and press  Cmd + Shift + .  (full stop) to show
+     hidden files.
+
+2. Make a copy of it and rename the copy to just  .env
+   (Windows: if asked about changing the extension, click
+   Yes. Mac: if Finder asks about the dot, choose Use ".")
+
+The example already holds the right default settings, so
+there is nothing to change in it for the free local AI.
+API keys for cloud AI are added in Step 5, Choice B.
+
+
+------------------------------------------------------------
+ STEP 5  -  Choose how the app "thinks" (pick ONE)
+------------------------------------------------------------
+
+Most modes need an AI model. Pick whichever suits you.
+(Data Analysis, menu 7, needs no AI at all.)
 
 
   CHOICE A - Free, private, runs on your own computer
   ---------------------------------------------------
-  Best if you work with confidential or patient data.
+  Best if you work with confidential or patient data:
+  nothing leaves your computer.
 
   1. Install "Ollama" from:  https://ollama.com/download
      Open the file and click through to install it.
+     Ollama then runs in the background.
 
-  2. Open the "Terminal" (Mac) or "Command Prompt" (Windows)
-     and type this line, then press Enter:
+  2. Download the model the app uses. Either:
+     - in the app, choose  10 Setup -> 2 Local AI
+       (it checks Ollama and can download models for you), or
+     - open "Terminal" (Mac) or "Command Prompt" (Windows),
+       type this line and press Enter:
 
-         ollama pull qwen2.5:14b-instruct
+         ollama pull gemma4:e4b
 
-     (Big download - allow time. If your computer is older or
-      slow, use  qwen2.5:7b-instruct  instead of the 14b.)
+     (About 6.6 GB - allow time. It needs Ollama 0.30.9 or
+      newer. On an older or slower computer use  qwen3:4b
+      instead, about 2.5 GB, and pick it when the app lists
+      your models.)
 
-  3. In the app folder, open the file called  .env  in Notepad
-     (Windows) or TextEdit (Mac). Find this line:
+  3. To read scanned pages and images (menus 6 SR, 8 OCR
+     and 9 SaMD), also download the vision model:
 
-         # OLLAMA_MODEL=llama3.2:latest  # Auto-detected if commented out
+         ollama pull qwen3-vl:30b-a3b-instruct
 
-     Replace it with (no # at the start):
+     (About 20 GB, and slow without a strong graphics card.
+      If it is missing, the app warns you and uses
+      gemma4:e4b instead, whose results need more checking.)
 
-         OLLAMA_MODEL=qwen2.5:14b-instruct
-
-     (Use  qwen2.5:7b-instruct  here if you pulled the 7b.)
-     Save the file.
-
-  4. Keep Ollama running while you use the app. That's it.
-
+  Nothing to edit: your .env already says
+      OLLAMA_MODEL=gemma4:e4b
+  When you pick Ollama in the app, it lists the models you
+  have downloaded; press Enter for the default.
 
 
   CHOICE B - Cloud AI (needs an account key)
   ------------------------------------------
   Best if you don't want large downloads. Note: your text is
   sent to an outside company, so do NOT use this for
-  confidential or patient-identifiable data.
+  confidential or patient-identifiable data. Before each
+  cloud job the app lists where your input will go and asks
+  you to type y.
 
-  1. In the app folder, find the file called  .env.example
-     Make a copy of it and rename the copy to just  .env
+  1. Get an API key from your team lead (or from the
+     provider's website).
 
-  2. Open  .env  in Notepad (Windows) or TextEdit (Mac).
+  2. In the app, choose  10 Setup -> 1 API keys  and paste
+     the key. It is saved in your .env file and hidden while
+     you type.
 
-  3. Paste in the API key your team lead gives you, next to
-     the matching provider name, then save the file.
+  Menus 6 SR, 8 OCR and 9 SaMD need a provider that reads
+  images: Qwen or OpenAI.
+
+
+------------------------------------------------------------
+ OPTIONAL  -  Exchange rates for OCR Finance
+------------------------------------------------------------
+
+OCR Finance (menu 8, option 3) turns invoices and receipts
+into one table in your local currency. Set your local
+currency and the rates of major currencies once in
+10 Setup -> 5 Set default exchange rate. They are saved on
+your computer only (docs/OCR/). A rate you type during a
+Finance run is used for that run only.
 
 
 ------------------------------------------------------------
@@ -147,29 +199,43 @@ You have two choices. Pick whichever suits you.
       10 Setup -> 2 Local AI -> 3 Update pulled models;
       that downloads the newest version of each model.
       Cloud AI: download the latest version of the app
-      (STEP 2), then choose 10 Setup -> 4 Cloud AI models.
+      (see UPDATING THE APP), then choose
+      10 Setup -> 4 Cloud AI models.
       It checks your model names with each service and
       offers the name from the new .env.example.
-
-      OCR Finance exchange rates: in the launcher choose
-      10 Setup -> 5 Set default exchange rate (your local currency and
-      the rates of major currencies; saved in docs/OCR/, never committed).
 
   - For cloud providers, make sure the API account has
     enough tokens (credit) left. Log in to the
     provider's website to check.
 
   - "401" or "403" means the account key is missing or
-    wrong (see STEP 4, CHOICE B).
+    wrong (see STEP 5, CHOICE B).
 
   Copy model names from .env.example, not from another
   company's website: each AI service uses its own names.
+
+
+------------------------------------------------------------
+ UPDATING THE APP
+------------------------------------------------------------
+
+Download the ZIP again (Step 2) and unzip it to a new
+folder. Copy these from your old folder into the new one:
+
+  - the file  .env  (your settings and keys)
+  - the folder  docs/OCR  (your exchange rates)
+  - input, output and reports, if you want to keep them
+
+Then start the app from the new folder (Step 3). The first
+start sets up again and takes a few minutes.
+
+
 ------------------------------------------------------------
  DONE
 ------------------------------------------------------------
 
 Start the app again (Step 3) whenever you want to use it.
-After the first time, it opens straight to the menu.
+For a guide to every menu, choose  10 Setup -> 3 Open Help.
 
 Note on code generation: the app checks its own code over
 several passes, so it can take a few minutes on a local model.
