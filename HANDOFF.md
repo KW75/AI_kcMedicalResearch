@@ -48,8 +48,8 @@ so those catches happen at session open, not mid-work.
 
 | Component      | Status |
 |----------------|--------|
-| Tests | 2683 passed, 10 deselected (Session 53 (cont. 25), +12 tests/test_s53_appraisal_clinical.py) |
-| Branch | PR #151: main = bdf24c9. Before it: PR #150 472e422, PR #149 097463b, PR #148 18fecad |
+| Tests | 2695 passed, 10 deselected (Session 53 (cont. 26), +12 tests/test_s53_prompts_audit.py) |
+| Branch | PR #152: main = 0b27eab. Before it: PR #151 bdf24c9, PR #150 472e422, PR #149 097463b |
 | CI | PR #9: green (2 of 2) at every Session 41 commit checked and at 545af00, 678fadc, 265fe63 and fc3e79e and b56845d and 569fbb8 and b0cd52a, 86d9a9c, 38ea78a (Session 42), 9b5bc25, e6eb7f6, 359d307, 111178c, cc09801, 1f871ab, d318293, 48a306d, 77c0a4f, 62f3fc5, 6f10383, f38c39b, a573c99, 3055352, 6a84f95, 84e8a6b, 431b9cc, d60aa4a, f7fb082, 6d8fd1b, 4e6ec48, c76dc0e, b9b7204, 87f753e, da71fd5, 932b2f1, 8ed5b11, 40e0fce, 769c51b, 2868e90, 8dc7213, fdc59f7, 3c8c4fb, ad97ab8 (Sessions 43-46; 4487f13 failed CI and was reverted by 3055352). Earlier red at 6d61ed2 (CI .env default reached the SR provider check; fixed via ns.provider_explicit). main: green at d5cdb05 (PR #9, 44147187803), 109d971 (44147671111), 34f710f (PR #10, 44200691154), 8ecbdda (PR #11, 44207187118), b0061b8 (PR #12, 44217821419); earlier aa929ec (PR #8, 1282 passed, 10 deselected, both jobs). Runs only on push to main and PRs to main (ci.yml lines 4-7) |
 | Version | 3.0.0 (bumped Session 50 from 2.8.1 at the user's request: OCR -> Finance PR #94-#95, the OCR menu tweaks, and the author's signature 'Dr. Keith KW CHAN' + https://kw75.github.io/Credential/ (link in magenta) in the banners. Tag v3.0.0 on 3e32b98 (PR #96 merge); GitHub release 'v3.0.0 (Session 50)', Latest, published 2026-11-27 by D:\publish_v300.py after main showed VERSION 3.0.0. The user wrote '3.0'; 3.0.0 is the three-part form every version place uses. 2.8.1: tag v2.8.1 on 859834a, release 'v2.8.1 (Session 50)'.) |
 | SR docs | Readme/readme_sr_pipeline.txt = how the SR pipeline works and why (Appendix A worked example); no how-to. How-to = Readme/flashcard-help.html. study_overrides.yaml format = REVIEWER_GUIDE section 5; control-type subgroups = 5.2. docs/sr/REVIEWER_GUIDE.md = what reviewers check by hand (sections 2.2, 3.1, 3.5, 5, 6 are cited by code/tests/README, keep them; 2.2 item 5 covers the quote gate). Readme/RESOLVED_ISSUES.md and HANDOFF_archive_pre_S19.md removed in Session 41 (739b2ce): read with `git show 2923cc3:Readme/<name>`; local copy D:\AI_kcMedicalResearch_backups\2026-11-14\Readme\ |
@@ -4734,3 +4734,74 @@ prompt audit; rebuild the colleague zip.
 
 Tests: +12 tests/test_s53_appraisal_clinical.py, all failing first on the old files.
 2683 passed, 10 deselected.
+
+## Session 53 (cont. 26) - 2026-11-30
+
+Record: PR #152 (628b1ec, merge 0b27eab, merged 2026-11-30 23:42 local; CI run 46453016320 green) - Appraisal scoring: one tool per study design, no fixed missing-data cut-offs, GRADE steps, accuracy rules
+
+Ang run after PR #152 (Ollama gemma4:e4b, no time limit, 20261130_234332):
+- Randomisation: Some concerns (concealment not reported) - first time in
+  four runs.
+- Missing data: no cut-off quoted; 4 of 32 (12.5%) with reasons, not split
+  by group.
+- GRADE: steps add up (High - 1 (risk of bias) = Moderate), but no
+  downgrade for indirectness (NFR threshold is a surrogate) or imprecision
+  (n = 32, pilot); the criteria give Low.
+- Effect sizes: none quoted, none misattributed; FIQ pain, FIQ PI and PHQ-8
+  left out of the secondary outcomes.
+- Recruitment: no invented source; the "setting" given is the IRB's
+  institution; country not stated.
+- Tool: RoB 2 only.
+- New: +/- written as a hyphen ("mean - SD 4.4 - 13.7 mA"). The PDF text
+  loses +/- and sometimes the minus sign (week 12 UC -5.4 reads "5.4" in
+  the copied text; the model's -5.4 was right). Guide rule goes in PR E.
+Checked by the clinician against the PDF: NFR week 12 7.3 +/- 9.2 vs
+-5.4 +/- 13.5 mA, P = 0.01; NFR pain ratings weeks 6 and 12; one NSAID
+washout and one PRN breach (drug diary); at least 45 per group (90) for the
+clinical outcomes; Eli Lilly consulting fees < $10,000 - all match. Open:
+whether the paper names a grant or funder (the report's funding line gives
+only the conflict of interest).
+
+Prompt audit (looks 36-38):
+- No formatting damage in the 11 prompt files (no escapes, no doubled
+  lines, LF, no BOM); "23 sentences" was the console showing en dashes.
+  Only the three appraisal prompts (deleted in PR #150) were damaged.
+- Sent to the AI: formulator, searcher, validator (RCT Search, menu 5);
+  writing-report (--mode writing --report); builder, reviewer, tester
+  (--mode coding --revise only).
+- Never sent: writer, editor, qa, researcher (menus 2 and 4 use prompts in
+  writing.py and search.py).
+
+Changes (decisions 1-3 approved by the clinician):
+- Deleted writer-, editor-, qa-, researcher-prompt.md; ROLE_FILES_WRITING,
+  ROLE_FILES_SEARCH, their ALL_MODES keys and four DOC_FILES_BY_ROLE
+  entries removed. --list-roles for a mode without prompt files says so;
+  show_stats counts only the remaining roles.
+- rct_search.py: the Validator gets the Formulator's PICO question (it saw
+  only the Searcher's answer). Report note and Next Steps point to
+  input/appraisal/ and Appraisal (menu 3), not "copy URLs" / src/main.py.
+- formulator-prompt.md: one answer, no questions; guessed elements marked
+  "(assumed)" and listed; P/I/C/O labels kept for the PICO JSON parser.
+- searcher-prompt.md, database-guide.md: controlled vocabulary per database
+  (none in Scopus / Web of Science); validated RCT filter only where one
+  exists (PubMed/MEDLINE HSSS, Embase), none on CENTRAL, otherwise "no
+  validated filter"; no language restriction by default (Cochrane advice);
+  any user limit stated.
+- validator-prompt.md, validation-criteria.md: no result-count checks (the
+  strategy has not been run); the seven databases are named in the
+  Validator's own checklist; Outcome terms optional; Filters and limits
+  check. Verdict wording "Overall decision:" / APPROVED FOR DOWNLOAD /
+  REQUIRES REFINEMENT unchanged.
+- builder-, reviewer-prompt.md: no docs/project/PRD.md (developer-only, not
+  in the download); "say so and stop" instead of asking; code-block example
+  fixed.
+- writing-report-prompt.md: repeated rules removed.
+- Rewritten files are plain ASCII.
+
+Next: PR E (APPRAISAL_LOCAL_MAX_CHARS; +/- and minus-sign rule; stale
+tests/ sentence in architecture.md); optional RCT Search run with the new
+prompts; rebuild the colleague zip. Later: the 26 prompts written in code
+(look36 section 6).
+
+Tests: +12 tests/test_s53_prompts_audit.py, all failing first on the old files.
+2695 passed, 10 deselected.

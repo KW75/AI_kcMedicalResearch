@@ -17,7 +17,7 @@ or --confirm-cloud.
 
     AI_kcMedicalResearch/
     +-- SOURCE_CODE/
-    |   +-- prompts/           <- role prompts read by menus 1, 2, 4, 5 (part of the app; moved here in Session 53)
+    |   +-- prompts/           <- role prompts: RCT Search (menu 5), --report, --revise (part of the app; moved here in Session 53)
     |   +-- main.py            <- CLI (parse_args, run_cli), mode dispatch, cloud gate
     |   +-- providers.py       <- call_<provider>_provider, fallback order, LOCAL_ONLY_PROVIDERS
     |   +-- streaming.py       <- streamed replies
@@ -85,7 +85,7 @@ or --confirm-cloud.
 - Environment loading (.env via python-dotenv)
 
 ### Role prompts and guideline files
-- Role prompts: SOURCE_CODE/prompts/<role>-prompt.md, 14 files (AI_DIR in
+- Role prompts: SOURCE_CODE/prompts/<role>-prompt.md, 7 files (AI_DIR in
   main.py and in pipelines/rct_search/rct_search.py; ROLE_FILES_* tables in
   main.py). They are part of the app: menus 1-5 read them. RCT Search skips a
   role whose prompt is missing; the writing report raises FileNotFoundError.
@@ -111,6 +111,16 @@ or --confirm-cloud.
   critical), has no fixed missing-data cut-offs, and asks for GRADE steps
   that add up. appraisal-guide.md adds two accuracy rules (effect sizes
   with their outcome and time point; "not reported" instead of guessing).
+- Prompt audit (Session 53 cont. 26): writer-, editor-, qa- and
+  researcher-prompt.md were never sent to the AI (menus 2 and 4 use the
+  prompts written in writing.py and search.py) and were deleted with
+  ROLE_FILES_WRITING, ROLE_FILES_SEARCH and their DOC_FILES_BY_ROLE
+  entries. ALL_MODES holds coding (--revise) and rct_search; --list-roles
+  says when a mode has no prompt files. RCT Search: the Validator also gets
+  the Formulator's PICO question; the Formulator states assumptions
+  instead of asking; no result-count checks (none exist at this stage);
+  RCT filter only where validated, none on CENTRAL; no language limit by
+  default. The verdict wording read by _validator_verdict is unchanged.
 - PathManager (utils/path_utils.py) has prompts_dir = SOURCE_CODE/prompts but
   does not create it. It still creates an empty tests/ folder at start, which
   appears in the user download after the first run (planned fix).

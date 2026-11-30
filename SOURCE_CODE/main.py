@@ -269,12 +269,6 @@ ROLE_FILES_CODING = {
     "Tester":   {"prompt": AI_DIR / "tester-prompt.md",   "report": "tester-report.md"},
 }
 
-ROLE_FILES_WRITING = {
-    "Writer": {"prompt": AI_DIR / "writer-prompt.md", "report": "writer-report.md"},
-    "Editor": {"prompt": AI_DIR / "editor-prompt.md", "report": "editor-report.md"},
-    "QA":     {"prompt": AI_DIR / "qa-prompt.md",     "report": "qa-report.md"},
-}
-
 ROLE_FILES_RCT_SEARCH = {
     "Formulator": {"prompt": AI_DIR / "formulator-prompt.md", "report": "formulator-report.md"},
     "Searcher":   {"prompt": AI_DIR / "searcher-prompt.md",   "report": "searcher-report.md"},
@@ -285,18 +279,11 @@ ROLE_FILES_RCT_SEARCH = {
 # makes one AI call per article with its own system prompt plus every .md
 # in docs/appraisal/ (Session 53).
 
-ROLE_FILES_SEARCH = {
-    "Researcher": {
-        "prompt": AI_DIR / "researcher-prompt.md",
-        "report": "researcher-report.md",
-    },
-}
-
+# Session 53 (cont. 26): writing (menu 2) and search (menu 4) use prompts
+# written in their pipeline code; their unused prompt files were deleted.
 ALL_MODES: dict[str, dict] = {
     "coding":     ROLE_FILES_CODING,
-    "writing":    ROLE_FILES_WRITING,
     "rct_search": ROLE_FILES_RCT_SEARCH,
-    "search":     ROLE_FILES_SEARCH,
 }
 
 
@@ -309,18 +296,11 @@ DOC_FILES_BY_ROLE: dict[str, list[Path]] = {
     "Builder":  [DOCS_CODING / "coding-standards.md"],
     "Reviewer": [],
     "Tester":   [DOCS_CODING / "test-strategy.md"],
-    "Writer":   [DOCS_WRITING / "project-brief.md",
-                 DOCS_WRITING / "style-guide.md"],
-    "Editor":   [DOCS_WRITING / "project-brief.md",
-                 DOCS_WRITING / "editorial-standards.md"],
-    "QA":       [DOCS_WRITING / "project-brief.md",
-                 DOCS_WRITING / "qa-checklist.md"],
     "Formulator": [DOCS_RCT_SEARCH / "pico-framework.md"],
     "Searcher":   [DOCS_RCT_SEARCH / "pico-framework.md",
                    DOCS_RCT_SEARCH / "database-guide.md"],
     "Validator":  [DOCS_RCT_SEARCH / "pico-framework.md",
                    DOCS_RCT_SEARCH / "validation-criteria.md"],
-    "Researcher":    [],
 }
 
 
@@ -1590,6 +1570,10 @@ def _modify_pico(pico_data: dict) -> dict:
 def list_roles(mode: str = "coding") -> None:
     """Print each role's prompt file and injected documentation for a mode."""
     roles = ALL_MODES.get(mode, {})
+    if not roles:
+        print(f"\n  Mode '{mode}' has no role prompt files: its prompts are"
+              " written in the pipeline code.\n")
+        return
     print(f"\n{'='*55}")
     print(f"  Roles for mode: {mode}")
     print(f"{'='*55}")

@@ -737,7 +737,7 @@ def run_rct_search_pipeline(
         "---",
         "",
         "> **Note:** This report contains the validated search strategy only.",
-        "> For article appraisal, copy URLs into --mode appraisal.",
+        "> For article appraisal, put the article PDFs in input/appraisal/ and use Appraisal (menu 3).",
         "",
     ]
 
@@ -764,6 +764,11 @@ def run_rct_search_pipeline(
             parts.append(f"## Reference Document\n{stage['extra_context']}")
         if previous_response:
             parts.append(f"## Previous Stage Output\n{previous_response}")
+        if role == "Validator":
+            # Session 53 (cont. 26): the Validator checks PICO alignment, so it
+            # needs the PICO question, not only the Searcher's answer.
+            pico_for_check = formulator_response or (topic + pico_manual_context)
+            parts.append(f"## PICO Question (from the Formulator)\n{pico_for_check}")
         parts.append(f"## Task\n{stage['task']}")
         full_prompt = "\n\n".join(parts)
 
@@ -835,8 +840,8 @@ def run_rct_search_pipeline(
         "## Next Steps\n\n"
         "- If APPROVED: copy database search strings into each SR database platform\n"
         "- Download article lists from each database\n"
-        "- Run python src/main.py --mode appraisal to appraise individual articles\n"
-        "- Run python src/main.py --mode sr for full systematic review pipeline\n"
+        "- Appraisal (menu 3): put the article PDFs in input/appraisal/\n"
+        "- Systematic review: SR mode (python SOURCE_CODE/main.py --mode sr)\n"
     )
 
     # -- Stage 4: Multi-Database Search (PubMed + Europe PMC) ----------
