@@ -1,6 +1,7 @@
 # Decision Log
 
-Record of significant architectural and technical decisions.
+Developer document: record of significant architectural and technical
+decisions, oldest first. docs/project/ is left out of the user download.
 
 ---
 
@@ -92,3 +93,100 @@ important information.
   else it is flagged (same idea as the SR number gate).
 - Version 3.0.0 when the mode ships.
 **Commit:** Session 49 (docs first; code in the following PRs)
+
+## 2026-11-28: SaMD pipeline frozen; new work goes to Data Analysis
+**Context:** SaMD was built in PRs #98-#125; its known limits are written
+down. Further features would keep reopening a clinical pipeline.
+**Decision:** Freeze SaMD: bug fixes only. Known limits in the last section
+of Readme/readme_SaMD_pipeline.txt. New work goes to Data Analysis.
+**Why:** A stable clinical pipeline is easier to evaluate and to trust.
+**PR:** #126 (merge 5b6a8d4)
+
+## 2026-11-28: Data Analysis computes in Python and calls no AI
+**Context:** Users want statistics on their own tables (.csv, .xlsx). A
+language model can get arithmetic wrong, and the data may be confidential.
+**Decision:** --mode data_analysis (menu 7) computes every number with
+pandas, scipy and scikit-learn. No provider, model or time limit is asked,
+and run_cli asks for no API key. Built in steps B1-B7: load, comparison,
+effect size, correlation, random forest, report. Logs and reports carry
+no single cell value; a group with fewer than 3 values shows only its n.
+**Why:** Reproducible numbers, and the data never leaves the machine.
+**PR:** #127-#133 (B1-B7; B7 merge c3dbff8)
+
+## 2026-11-29: One requirements file and one CI job
+**Context:** Five requirements files with conflicting pins (for example
+pywin32 306 and 312) confused colleagues at first install; CI tested a
+different set from what the launchers installed.
+**Decision:** One exact-pinned requirements.txt, used by both launchers and
+by CI. CI has one job that installs it as the launchers do, runs pip check,
+the suite and coverage. httpx stays below 0.28.
+**Why:** What CI tests is what users install.
+**PR:** #134 (merge 6a82339)
+
+## 2026-11-29: reference/ is git-ignored
+**Context:** The maintainer keeps test data in reference/ for later use;
+some files with personal health data were kept out of git only by a local
+.git/info/exclude.
+**Decision:** .gitignore ignores reference/, except the three SR
+worked-example files in reference/sr_cbt_fibromyalgia/ that tests and docs
+read.
+**Why:** Test data that may hold patient data must never be committed, on
+any machine.
+**PR:** #135 (merge 357b589)
+
+## 2026-11-29: HANDOFF.md at the repo root
+**Context:** The developer log sat among the user readmes.
+**Decision:** git mv to the repo root (history kept); the Readme folder
+holds user material only.
+**Why:** Users open the Readme folder; the log is for developers.
+**PR:** #136 (merge 51b03ef)
+
+## 2026-11-29: Default exchange rates kept on the machine
+**Context:** OCR Finance asked for rates on every run. Rates are personal
+(the user's local currency) and change over time.
+**Decision:** Setup -> 5 Set default exchange rate writes
+docs/OCR/default_exchange_rates.txt (git-ignored), seeded once from
+reference/ocr_finance/Reference_exchange_rates.txt if present. OCR Finance
+uses the defaults; a rate typed at the prompt is used for that run only.
+**Why:** A rate typed for one batch of invoices must not silently change
+later runs; the defaults change only in Setup.
+**PR:** #137 (merge fa7cf6a)
+
+## 2026-11-29: check_no_bom checks only files git would commit
+**Context:** A BOM in a git-ignored test file under reference/ stopped the
+help-page PR at the check_no_bom step.
+**Decision:** check_no_bom and strip_bom look only at files git would
+commit (git ls-files --cached --others --exclude-standard); without git
+they look at every file.
+**Why:** Only committed files can reach users and CI.
+**PR:** #139 (merge 86c34d9)
+
+## 2026-11-30: User download without developer files; README.md for developers
+**Context:** Colleagues are not developers. The download held tests,
+reference data, the developer log and scripts they never use.
+**Decision:** export-ignore rules in .gitattributes leave developer files
+out of GitHub Download ZIP (git clone still gets everything). README.md
+is for developers and is left out too; its top sends users to
+Readme/Setup_Instructions_for_Users.txt, where users start.
+**Why:** Users see only the app. A separate release package was not
+chosen: it would need its own upkeep.
+**PR:** #141 (merge 5645030), #143 (merge f7aef4b)
+
+## 2026-11-30: Role prompts stay in the app, in SOURCE_CODE/prompts/
+**Context:** The top-level prompts/ folder was thought obsolete. A check
+found that menus 1-5 read all 14 files (commit 4487f13 once moved them out
+by mistake). At the top level they looked like settings users might edit.
+**Decision:** git mv prompts/ to SOURCE_CODE/prompts/; PathManager no
+longer creates a prompts folder. The Setup guide asks users not to change
+the app's files.
+**Why:** Deleting them breaks menus 1-5; inside SOURCE_CODE they read as
+part of the app. Planned: warn when a shipped prompt was edited.
+**PR:** #142 (merge 491344b)
+
+## 2026-11-30: docs/project/ is developer documentation
+**Context:** docs/project/ is left out of the user download; its three
+files had fallen behind the code.
+**Decision:** architecture.md, PRD.md and this log are written for
+developers. Users read the Readme folder.
+**Why:** One audience per document keeps both accurate.
+**PR:** Session 53 (cont. 17), this change

@@ -1,13 +1,17 @@
 # Architecture
 
+Developer document. docs/project/ is left out of the user download (see User
+download); users start from Readme/Setup_Instructions_for_Users.txt.
+
 ## Overview
 AI_kcMedicalResearch is a local-first Python command-line application (no web
-UI since Session 33) built around specialised AI pipelines for medical
-research and clinical decision support. The launcher (scripts/launcher.py)
-starts SOURCE_CODE/main.py with --mode, --provider and --model. Ollama (local)
-is the default provider and never falls back to cloud. A cloud provider runs
-only after the cloud gate: the job lists every destination and needs a typed
-"y" or --confirm-cloud.
+UI since Session 33) for medical research and clinical decision support. Eight
+modes are AI pipelines; Data Analysis (menu 7) computes every number in Python
+and calls no AI model. The launcher (scripts/launcher.py) starts
+SOURCE_CODE/main.py with --mode, --provider and --model. Ollama (local) is the
+default provider and never falls back to cloud. A cloud provider runs only
+after the cloud gate: the job lists every destination and needs a typed "y"
+or --confirm-cloud.
 
 ## Project Structure
 
@@ -19,7 +23,7 @@ only after the cloud gate: the job lists every destination and needs a typed
     |   +-- streaming.py       <- streamed replies
     |   +-- ollama_models.py   <- local model list, capabilities, shared vision picker (stdlib only)
     |   +-- cloud_models.py    <- Setup -> 4 Cloud AI models (stdlib only)
-    |   +-- exchange_rates.py  <- Setup -> 5 default exchange rates for OCR Finance (stdlib only; docs/OCR/, git-ignored)
+    |   +-- exchange_rates.py  <- Setup -> 5 default exchange rates for OCR Finance (stdlib only)
     |   +-- time_limits.py     <- --time-limit 15/30/60/none (stdlib only)
     |   +-- pipelines/
     |   |   +-- coding/        <- Builder -> Reviewer -> Tester loop
@@ -28,46 +32,72 @@ only after the cloud gate: the job lists every destination and needs a typed
     |   |   +-- search/        <- literature search (PubMed, Europe PMC)
     |   |   +-- rct_search/    <- Formulator -> Searcher -> Validator
     |   |   +-- sr/            <- systematic review (self-contained)
-    |   |   +-- ocr/           <- reader.py, engine.py, cli.py
+    |   |   +-- ocr/           <- reader.py, engine.py, cli.py (Finance: invoices and receipts)
     |   |   +-- samd/          <- SaMD clinical decision support (built Sessions 49-52; frozen)
     |   |   +-- data_analysis/ <- statistics computed in Python, no AI (Session 53)
     |   |   +-- shared/        <- cross-pipeline helpers (document reader)
-    |   +-- utils/
+    |   +-- utils/             <- path_utils.py: PathManager creates input/, output/, reports/ per mode
     +-- scripts/
     |   +-- launcher.py        <- interactive menu
     |   +-- windows/           <- Windows launcher and setup
     |   +-- macos/             <- macOS launcher and setup
-    +-- docs/                  <- mode guidelines injected into prompts
-    |   +-- project/           <- architecture.md, decision-log.md, PRD.md
+    |   +-- check_no_bom.py    <- no UTF-8 BOM in files git would commit (PR scripts, CI)
+    |   +-- strip_bom.py       <- removes BOMs from the same files
+    |   +-- sr_score_run.py    <- scores an SR run against tests/fixtures/sr_truth.yaml
+    +-- docs/                  <- mode guidelines injected into prompts (docs/<mode>/*.md)
+    |   +-- project/           <- architecture.md, decision-log.md, PRD.md (developer docs)
     |   +-- sr/                <- REVIEWER_GUIDE.md (what reviewers check by hand)
+    |   +-- OCR/               <- default_exchange_rates.txt from Setup -> 5; git-ignored, made on first save
     +-- reference/             <- standardisation and test data, git-ignored except the SR example
     |   +-- sr_cbt_fibromyalgia/  <- SR reference set and reviewer-checked values
     +-- assets/                <- icon files (.ico, .png) for desktop shortcuts:
     |                             app, input, output, reports
-    +-- HANDOFF.md             <- developer log: session notes, one entry per PR
-    +-- Readme/                <- user readmes, flashcard-help.html (launcher H),
-    |                             readme_sr_pipeline.txt, readme_SaMD_pipeline.txt,
-    |                             readme_data_analysis_pipeline.txt
+    +-- HANDOFF.md             <- developer log: Tests and Branch rows, one entry per PR
+    +-- Readme/                <- user guides: Setup_Instructions_for_Users.txt (start here),
+    |                             flashcard-help.html (Setup -> 3 Open Help, launcher H),
+    |                             one readme per pipeline
     +-- input/<mode>/          <- user files (gitignored, except
     |                             input/sr/study_overrides.yaml)
     +-- output/<mode>/         <- final results (gitignored)
     +-- reports/<mode>/        <- run logs and intermediate steps (gitignored)
-    +-- tests/                 <- pytest suite (count: README line 7)
+    +-- tests/                 <- pytest suite (count: the Tests line at the top of README.md)
+    +-- .github/               <- CI workflow: one job, test
     +-- .env                   <- keys and model settings (never committed)
-    +-- .env.example           <- template for .env
-    +-- requirements.txt
-    +-- README.md
+    +-- .env.example           <- template for .env (tracked although a .gitignore rule matches it)
+    +-- .gitattributes         <- line endings; export-ignore rules for the user download
+    +-- .gitignore
+    +-- pytest.ini
+    +-- requirements.txt       <- the one requirements file, exact pins (launchers and CI)
+    +-- README.md              <- developer readme (GitHub front page); points users to the Setup guide
 
 ## Core Components
 
 ### SOURCE_CODE/main.py
-- CLI argument parsing (parse_args) and run_cli
+- CLI argument parsing (parse_args) and run_cli; VERSION
 - Mode dispatch on --mode: coding, writing, appraisal, search, rct_search,
   sr, ocr, samd, data_analysis
 - Cloud gate: data_destinations() and confirm_data_destinations(). SR, OCR
   and SaMD call one provider directly (no fallback chain), so they list only
-  the chosen provider. data_analysis calls no AI model, so it lists none
+  the chosen provider. data_analysis calls no AI model, so it lists none and
+  run_cli asks for no API key
 - Environment loading (.env via python-dotenv)
+
+### Role prompts and guideline files
+- Role prompts: SOURCE_CODE/prompts/<role>-prompt.md, 14 files (AI_DIR in
+  main.py and in pipelines/rct_search/rct_search.py; ROLE_FILES_* tables in
+  main.py). They are part of the app: menus 1-5 read them. RCT Search skips a
+  role whose prompt is missing; the writing report raises FileNotFoundError.
+- Guidelines per role: DOC_FILES_BY_ROLE in main.py maps each role to files
+  in docs/<mode>/.
+- Known gap: DOC_FILES_BY_ROLE still lists docs/coding/PRD.md,
+  docs/coding/architecture.md and docs/coding/decision-log.md for the Coding
+  roles. Those files moved to docs/project/ on 2026-08-11 (decision-log) and
+  no longer exist in docs/coding/, so of the listed coding files only
+  coding-standards.md and test-strategy.md exist. Planned: remove the dead
+  entries (separate PR).
+- PathManager (utils/path_utils.py) has prompts_dir = SOURCE_CODE/prompts but
+  does not create it. It still creates an empty tests/ folder at start, which
+  appears in the user download after the first run (planned fix).
 
 ### Provider System (SOURCE_CODE/providers.py)
 - One function per provider: call_ollama_provider, call_qwen_provider,
@@ -101,12 +131,13 @@ file in docs/ changes the AI's behaviour without a code change.
 
 ### scripts/launcher.py
 Interactive menu: 1 Coding, 2 Writing, 3 Appraisal, 4 Search, 5 RCT Search,
-6 SR Pipeline, 7 Data Analysis (Session 53), 8 OCR, 9 SaMD (Session 49;
-was Dry Run - --dry-run stays a main.py flag, reachable through C Custom
-flags), 10 Setup; C Custom flags, H Help, X Exit. It asks for the provider,
-model and time limit (7 Data Analysis asks none: it uses no AI), then runs
-main.py as a subprocess with stdin, stdout and stderr inherited. Modules the
-launcher imports are stdlib only.
+6 SR Pipeline, 7 Data Analysis, 8 OCR, 9 SaMD (was Dry Run - --dry-run stays
+a main.py flag, reachable through C Custom flags), 10 Setup; C Custom flags,
+H Help, X Exit. Setup: 1 API keys, 2 Local AI, 3 Open Help, 4 Cloud AI
+models, 5 Set default exchange rate. It asks for the provider, model and time
+limit (7 Data Analysis asks none: it uses no AI), then runs main.py as a
+subprocess with stdin, stdout and stderr inherited. Modules the launcher
+imports are stdlib only.
 
 ## SaMD Mode (built Sessions 49-52, frozen)
 Clinical decision support for doctors. Intended use: decision support for a
@@ -164,6 +195,53 @@ Flow:
 
 Not in the first version: paired tests; models other than random forest.
 
+## OCR Finance exchange rates
+OCR (menu 8) option 3 Finance turns invoices and .eml receipts into one table
+in the user's local currency.
+- Setup -> 5 Set default exchange rate (exchange_rates.py) asks for the local
+  currency, then the rate of each major currency against it; Enter keeps a
+  value.
+- Saved to docs/OCR/default_exchange_rates.txt (a line "local,HKD", then
+  lines such as "USD,7.84,2026-11-29"). The folder is git-ignored and made on
+  first save. The path is written with exact case (docs/OCR) for
+  case-sensitive file systems.
+- First use copies reference/ocr_finance/Reference_exchange_rates.txt once,
+  if present.
+- A Finance run uses the defaults; a rate typed at the prompt is used for
+  that run only and never saved.
+
+## User download
+Users download the app with GitHub "Download ZIP", which is a git archive of
+main and honours export-ignore in .gitattributes. Left out: `/tests`,
+`/reference`, `/HANDOFF.md`, `/README.md`, `/docs/project`, `/.github`,
+`/scripts/check_no_bom.py`, `/scripts/strip_bom.py`,
+`/scripts/sr_score_run.py`, `/pytest.ini`, `/.dockerignore`. About 140 of
+about 400 tracked files remain. git clone, CI and the tests get every file.
+- Rules are anchored with "/" and never match the app (SOURCE_CODE, the
+  launcher, scripts/windows, scripts/macos, Readme, requirements.txt,
+  .env.example): tests/test_s53_user_download.py.
+- A new developer-only file needs an export-ignore line here and in
+  .gitattributes, and an entry in DEV_DIRS or DEV_FILES in
+  tests/test_s53_user_download.py.
+- GitHub still shows README.md on the repo page, so its top sends users to
+  Readme/Setup_Instructions_for_Users.txt. Files that ship to users
+  (launchers, requirements.txt, Readme/) point to the Setup guide, not README.
+
+## Developer tooling
+- Python 3.11 (python.org, not Anaconda); the launchers make the venv.
+- requirements.txt is the one requirements file, exact pins; the launchers
+  and CI install the same file (httpx stays below 0.28).
+- CI (.github/): one CI job, test: installs requirements.txt as the
+  launchers do, pip check, python -m pytest -m "not live", coverage.
+- scripts/check_no_bom.py and strip_bom.py look only at files git would
+  commit (git ls-files --cached --others --exclude-standard); without git
+  they look at every file. Git-ignored data (reference/, input/, output/,
+  reports/) never blocks a PR.
+- HANDOFF.md (repo root): Tests row, Branch row and one log entry per PR.
+- PR scripts: check-only first, then --apply. New tests must fail first on
+  the old code; the script commits on the local branch before the repo
+  tests, because the download tests read git archive HEAD.
+
 ## Data Flow
 
     User input -> launcher.py -> main.py --mode X --provider Y --model Z
@@ -183,3 +261,4 @@ All runtime settings come from .env:
   (launcher 10 Setup -> 4 Cloud AI models shows the active values)
 - API keys: DASHSCOPE_API_KEY, DEEPSEEK_API_KEY, OPENAI_API_KEY,
   ANTHROPIC_API_KEY, GROQ_API_KEY
+Not in .env: the default exchange rates (docs/OCR/default_exchange_rates.txt).
