@@ -339,10 +339,24 @@ def _write_session_summary(
 # ---------------------------------------------------------------------------
 # Ollama's context (num_ctx, default 32768 tokens) holds prompt + answer.
 # Same budget as writing.SYNOPSIS_LOCAL_MAX_CHARS: 8192 tokens kept for the
-# answer leaves ~90,000 characters; the guidelines (~3,300) and the task
-# fit in the rest. One AI call per article, so a local run skips only the
-# article that is too large (Session 48). Cloud runs are not limited.
+# answer leaves about LOCAL_PROMPT_BUDGET characters for the whole prompt.
+# Ollama drops the START of a prompt that is too long - here the guidelines -
+# so the article limit is what is left after the system prompt (guidelines
+# included) and the task text, never more than APPRAISAL_LOCAL_MAX_CHARS
+# (Session 53 cont. 27: the guidelines grew from ~3,300 to ~12,000
+# characters; a custom checklist in docs/appraisal/ lowers the limit).
+# One AI call per article, so a local run skips only the article that is too
+# large (Session 48). Cloud runs are not limited.
 APPRAISAL_LOCAL_MAX_CHARS = 80_000
+LOCAL_PROMPT_BUDGET = 90_000
+
+
+def local_article_limit(guidelines: str, direct_instructions: list | None = None,
+                        stem: str = "") -> int:
+    """Largest article (characters) a local run can send with these guidelines."""
+    overhead = (len(_system_prompt(guidelines))
+                + len(_appraiser_user_prompt(direct_instructions or [], "", stem)))
+    return max(0, min(APPRAISAL_LOCAL_MAX_CHARS, LOCAL_PROMPT_BUDGET - overhead))
 
 
 def run_appraisal(
@@ -370,10 +384,11 @@ def run_appraisal(
 
     skipped: list[str] = []
     for stem, content, suffix in input_files:
-        if local and len(content) > APPRAISAL_LOCAL_MAX_CHARS:
+        limit = local_article_limit(guidelines, direct_instructions, stem)
+        if local and len(content) > limit:
             print(f"  [APPRAISAL] {stem}{suffix}: {len(content):,} characters"
-                  f" - too large for local AI (limit "
-                  f"{APPRAISAL_LOCAL_MAX_CHARS:,}). Skipped.")
+                  f" - too large for local AI (limit {limit:,} with the"
+                  " current guidelines in docs/appraisal/). Skipped.")
             print("  Use a cloud provider for this article, or shorten it.")
             skipped.append(f"{stem}{suffix}")
             continue

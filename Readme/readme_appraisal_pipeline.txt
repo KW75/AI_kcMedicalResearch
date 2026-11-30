@@ -73,8 +73,11 @@ and the answer share it. If a request is too long, Ollama does not
 refuse it: it silently drops the beginning, which is where the appraisal
 guidelines are. The report would look normal but ignore the rules.
 
-To prevent this, a local run skips any article longer than 80,000
-characters, with a message naming it, and still appraises the others.
+To prevent this, a local run skips any article longer than the room left
+after the guidelines: about 90,000 characters minus the files in
+docs/appraisal/ and the prompt, and never more than 80,000. With the
+guidelines as shipped that is about 76,000 characters; adding your own
+checklist lowers it, and the skip message gives the limit for that run.
 The last line of the run says how many were skipped. For a skipped
 article, use a cloud provider or shorten the file (for example, remove
 the reference list or appendices). Cloud providers have much larger

@@ -87,8 +87,9 @@ or --confirm-cloud.
 ### Role prompts and guideline files
 - Role prompts: SOURCE_CODE/prompts/<role>-prompt.md, 7 files (AI_DIR in
   main.py and in pipelines/rct_search/rct_search.py; ROLE_FILES_* tables in
-  main.py). They are part of the app: menus 1-5 read them. RCT Search skips a
-  role whose prompt is missing; the writing report raises FileNotFoundError.
+  main.py). They are part of the app: RCT Search (menu
+  5), --mode writing --report and --mode coding --revise read them. RCT
+  Search skips a role whose prompt is missing; the writing report raises FileNotFoundError.
 - Guidelines per role: DOC_FILES_BY_ROLE in main.py maps each role to files
   in docs/<mode>/.
 - Fixed (Session 53 cont. 22): DOC_FILES_BY_ROLE no longer lists
@@ -122,8 +123,15 @@ or --confirm-cloud.
   RCT filter only where validated, none on CENTRAL; no language limit by
   default. The verdict wording read by _validator_verdict is unchanged.
 - PathManager (utils/path_utils.py) has prompts_dir = SOURCE_CODE/prompts but
-  does not create it. It still creates an empty tests/ folder at start, which
-  appears in the user download after the first run (planned fix).
+  does not create it, and since PR #149 it no longer creates an empty
+  tests/ folder.
+- Appraisal local limit (Session 53 cont. 27): local_article_limit() in
+  appraisal.py = min(APPRAISAL_LOCAL_MAX_CHARS 80,000, LOCAL_PROMPT_BUDGET
+  90,000 - system prompt with guidelines - task text), so a bigger
+  docs/appraisal/ (custom checklists) lowers the article limit instead of
+  pushing the guidelines out of Ollama's window. appraisal-guide.md adds a
+  sign rule (+/- and minus signs lost in PDF text) and asks for all five
+  GRADE domains, each stated.
 
 ### Provider System (SOURCE_CODE/providers.py)
 - One function per provider: call_ollama_provider, call_qwen_provider,

@@ -48,8 +48,8 @@ so those catches happen at session open, not mid-work.
 
 | Component      | Status |
 |----------------|--------|
-| Tests | 2695 passed, 10 deselected (Session 53 (cont. 26), +12 tests/test_s53_prompts_audit.py) |
-| Branch | PR #152: main = 0b27eab. Before it: PR #151 bdf24c9, PR #150 472e422, PR #149 097463b |
+| Tests | 2705 passed, 10 deselected (Session 53 (cont. 27), +10 tests/test_s53_appraisal_limit.py) |
+| Branch | PR #153: main = 488f15f. Before it: PR #152 0b27eab, PR #151 bdf24c9, PR #150 472e422 |
 | CI | PR #9: green (2 of 2) at every Session 41 commit checked and at 545af00, 678fadc, 265fe63 and fc3e79e and b56845d and 569fbb8 and b0cd52a, 86d9a9c, 38ea78a (Session 42), 9b5bc25, e6eb7f6, 359d307, 111178c, cc09801, 1f871ab, d318293, 48a306d, 77c0a4f, 62f3fc5, 6f10383, f38c39b, a573c99, 3055352, 6a84f95, 84e8a6b, 431b9cc, d60aa4a, f7fb082, 6d8fd1b, 4e6ec48, c76dc0e, b9b7204, 87f753e, da71fd5, 932b2f1, 8ed5b11, 40e0fce, 769c51b, 2868e90, 8dc7213, fdc59f7, 3c8c4fb, ad97ab8 (Sessions 43-46; 4487f13 failed CI and was reverted by 3055352). Earlier red at 6d61ed2 (CI .env default reached the SR provider check; fixed via ns.provider_explicit). main: green at d5cdb05 (PR #9, 44147187803), 109d971 (44147671111), 34f710f (PR #10, 44200691154), 8ecbdda (PR #11, 44207187118), b0061b8 (PR #12, 44217821419); earlier aa929ec (PR #8, 1282 passed, 10 deselected, both jobs). Runs only on push to main and PRs to main (ci.yml lines 4-7) |
 | Version | 3.0.0 (bumped Session 50 from 2.8.1 at the user's request: OCR -> Finance PR #94-#95, the OCR menu tweaks, and the author's signature 'Dr. Keith KW CHAN' + https://kw75.github.io/Credential/ (link in magenta) in the banners. Tag v3.0.0 on 3e32b98 (PR #96 merge); GitHub release 'v3.0.0 (Session 50)', Latest, published 2026-11-27 by D:\publish_v300.py after main showed VERSION 3.0.0. The user wrote '3.0'; 3.0.0 is the three-part form every version place uses. 2.8.1: tag v2.8.1 on 859834a, release 'v2.8.1 (Session 50)'.) |
 | SR docs | Readme/readme_sr_pipeline.txt = how the SR pipeline works and why (Appendix A worked example); no how-to. How-to = Readme/flashcard-help.html. study_overrides.yaml format = REVIEWER_GUIDE section 5; control-type subgroups = 5.2. docs/sr/REVIEWER_GUIDE.md = what reviewers check by hand (sections 2.2, 3.1, 3.5, 5, 6 are cited by code/tests/README, keep them; 2.2 item 5 covers the quote gate). Readme/RESOLVED_ISSUES.md and HANDOFF_archive_pre_S19.md removed in Session 41 (739b2ce): read with `git show 2923cc3:Readme/<name>`; local copy D:\AI_kcMedicalResearch_backups\2026-11-14\Readme\ |
@@ -4805,3 +4805,36 @@ prompts; rebuild the colleague zip. Later: the 26 prompts written in code
 
 Tests: +12 tests/test_s53_prompts_audit.py, all failing first on the old files.
 2695 passed, 10 deselected.
+
+## Session 53 (cont. 27) - 2026-12-01
+
+Record: PR #153 (bcfb278, merge 488f15f, merged 2026-12-01 00:51 local; CI run 46466354747 green) - Prompt audit: remove unused role prompts; fix the RCT Search prompts
+
+PR E (approved by the clinician, all four points):
+- appraisal.py: the local limit was a fixed 80,000 characters for the
+  article alone; the comment assumed ~3,300 characters of guidelines, but
+  they are ~12,000 since PR #152. An article near 80,000 made a ~93,600
+  prompt; Ollama drops the start, i.e. the guidelines, silently.
+  local_article_limit() = min(80,000, LOCAL_PROMPT_BUDGET 90,000 - system
+  prompt with guidelines - task text), worked out per article; a custom
+  checklist lowers it. With an empty docs/ folder it stays 80,000, so the
+  Session 48 limit tests are unchanged. The skip message names the limit
+  for the run.
+- appraisal-guide.md: sign rule (PDF text loses +/- and minus signs; run
+  234332 wrote "mean - SD 4.4 - 13.7 mA"; write +/-, copy minus signs, or
+  "(sign to check in the PDF)"); section 7 asks for all five GRADE domains,
+  each stated (run 234332 skipped indirectness for the NFR surrogate and
+  imprecision for n = 32).
+- readme_appraisal_pipeline.txt: describes the new limit.
+- architecture.md: "menus 1-5 read them" -> RCT Search (menu 5), --report,
+  --revise; the "empty tests/ folder (planned fix)" sentence -> fixed in
+  PR #149; note on the limit.
+
+Next: Ang run (same settings) - check signs (+/-, -5.4), all five GRADE
+domains, and the earlier six points; rebuild the colleague zip
+(D:\s53_make_zip.py expects the new main). Open: whether the Ang paper
+names a grant or funder. Later: the 26 prompts written in code (look36
+section 6); optional RCT Search run with the PR #153 prompts.
+
+Tests: +10 tests/test_s53_appraisal_limit.py, all failing first on the old code.
+2705 passed, 10 deselected.
