@@ -91,10 +91,37 @@ If a message tells you to install Python, go back to Step 1.
 After the first time, the app opens straight to the menu.
 
 
-   Tip - icons on your Desktop: in the app, choose
-   10 Setup -> 6 Create desktop shortcuts. It adds five icons:
-   the app, the Help page, and your input, reports and output
-   folders. If you move the app folder later, choose it again.
+   Make icons on your Desktop (recommended)
+
+   After the app has started once (as above), you can put
+   five icons on your Desktop, so you do not need to open the
+   scripts folder again:
+
+     1. In the app menu, type  10  and press Enter (Setup).
+     2. Type  6  and press Enter: 6 Create desktop shortcuts.
+     3. The app shows the five icons and where they point.
+        Press Enter to create them.
+
+   The five icons:
+     AI_kcMedicalResearch          starts the app
+     AI_kcMedicalResearch Help     opens the help page
+     AI_kcMedicalResearch input    the folder for your files
+     AI_kcMedicalResearch reports  run logs and steps
+     AI_kcMedicalResearch output   the finished results
+
+   Good to know:
+     - The icons open this copy of the app. If you move or
+       rename the app folder, or download a new version,
+       choose 10 Setup -> 6 again.
+     - Choosing it again replaces only these five icons.
+       Nothing else on your Desktop is changed.
+     - You can delete any of the icons. The app is not
+       affected.
+     - Windows: if an icon still shows an old picture after
+       an update, restart the computer.
+     - Mac: the app icon opens a Terminal window, the same
+       as starting the app as described above. If the folder
+       icons look plain, they still open the right folders.
 
 
 ------------------------------------------------------------
