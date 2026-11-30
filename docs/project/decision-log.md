@@ -189,4 +189,16 @@ files had fallen behind the code.
 **Decision:** architecture.md, PRD.md and this log are written for
 developers. Users read the Readme folder.
 **Why:** One audience per document keeps both accurate.
-**PR:** Session 53 (cont. 17), this change
+**PR:** #144 (merge 7b4215f)
+
+## 2026-11-30: Desktop shortcuts made by Setup, not shipped
+**Context:** Colleagues unzip the app anywhere, so a shortcut with a fixed
+path would break; the maintainer's own shortcut used an icon outside the repo.
+**Decision:** launcher 10 Setup -> 6 Create desktop shortcuts makes five
+shortcuts (app, Help page, input, reports, output) pointing at this copy of
+the app, with icons from assets/. Windows: .lnk files by PowerShell
+WScript.Shell; macOS: a .command file and symbolic links, icons best effort.
+Stdlib only. Run it again after moving the app folder.
+**Why:** Works wherever the app is; no new package; nothing else on the
+Desktop is touched.
+**PR:** Session 53 (cont. 18), this change

@@ -38,6 +38,7 @@ from time_limits import CHOICES as TIME_CHOICES, DEFAULT as TIME_DEFAULT, LABELS
 import env_file  # noqa: E402
 import cloud_models  # noqa: E402
 import exchange_rates  # noqa: E402
+import desktop_shortcuts  # noqa: E402
 
 
 def _project_meta() -> tuple[str, str]:
@@ -1172,12 +1173,38 @@ def exchange_rates_menu() -> None:
             notice = f'{ERR}Invalid choice - please enter 0-3.{RESET}'
 
 
+def shortcuts_menu() -> None:
+    """Setup -> 6: shortcuts to the app, the Help page and the data folders."""
+    clear()
+    section_header('SETUP - DESKTOP SHORTCUTS')
+    desk = desktop_shortcuts.desktop_dir()
+    print()
+    print(f'  {TEXT}Five shortcuts on your Desktop ({desk}):{RESET}')
+    for s in desktop_shortcuts.items(BASE):
+        print(f'    {ACCENT}{s.name:<30}{RESET}  {INFO}{s.target}{RESET}')
+    print()
+    print(f'  {INFO}Shortcuts with these names are replaced; nothing else on the Desktop changes.{RESET}')
+    print(f'  {INFO}If you move the app folder later, run this again.{RESET}')
+    print()
+    ans = (safe_input(f'  {ACCENT}>> Create them? [Y/n]: {RESET}', default='y') or '').strip().lower()
+    if ans in ('n', 'no'):
+        return
+    print()
+    for name, ok, note in desktop_shortcuts.create_all(BASE, desk):
+        mark = f'{INFO}made{RESET}' if ok else f'{ERR}not made{RESET}'
+        extra = f'  {WARN}{note}{RESET}' if note else ''
+        print(f'  {TEXT}{name:<30}{RESET}  {mark}{extra}')
+    print()
+    safe_input(f'  {INFO}Press Enter to return to menu...{RESET}')
+
+
 SETUP_ITEMS = [
     ('1', 'API keys',          'saved to .env, typed hidden'),
     ('2', 'Local AI (Ollama)', 'check install, default model, pull models'),
     ('3', 'Open Help',         'help page in your browser'),
     ('4', 'Cloud AI models',   'check model names with each provider'),
     ('5', 'Set default exchange rate', 'local currency + rates for OCR Finance'),
+    ('6', 'Create desktop shortcuts', 'app, Help, input, reports, output'),
 ]
 
 
@@ -1191,7 +1218,7 @@ def setup_menu() -> None:
             print(f'  {ACCENT}{key}{RESET}  {TEXT}{label:<25}{RESET}  {INFO}{desc}{RESET}')
         print(f'  {ACCENT}0{RESET}  {TEXT}Back to main menu{RESET}')
         print()
-        choice = safe_input(f'  {ACCENT}>> Enter choice [0-5]: {RESET}', default='0')
+        choice = safe_input(f'  {ACCENT}>> Enter choice [0-6]: {RESET}', default='0')
         if choice in ('0', ''):
             return
         if choice == '1':
@@ -1204,8 +1231,10 @@ def setup_menu() -> None:
             cloud_models_menu()
         elif choice == '5':
             exchange_rates_menu()
+        elif choice == '6':
+            shortcuts_menu()
         else:
-            print(f'\n  {ERR}Invalid choice - please enter 0-5.{RESET}')
+            print(f'\n  {ERR}Invalid choice - please enter 0-6.{RESET}')
             safe_input(f'  {INFO}Press Enter to try again...{RESET}')
 
 

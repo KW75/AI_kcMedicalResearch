@@ -91,6 +91,12 @@ If a message tells you to install Python, go back to Step 1.
 After the first time, the app opens straight to the menu.
 
 
+   Tip - icons on your Desktop: in the app, choose
+   10 Setup -> 6 Create desktop shortcuts. It adds five icons:
+   the app, the Help page, and your input, reports and output
+   folders. If you move the app folder later, choose it again.
+
+
 ------------------------------------------------------------
  STEP 4  -  Make your settings file (.env)
 ------------------------------------------------------------

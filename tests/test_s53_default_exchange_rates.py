@@ -130,7 +130,7 @@ def test_setup_menu_offers_item_5(launcher):
          patch.object(launcher, "safe_input", side_effect=["5", "0"]) as ask:
         launcher.setup_menu()
     menu.assert_called_once()
-    assert any("[0-5]" in str(c.args[0]) for c in ask.call_args_list)
+    assert any("[0-6]" in str(c.args[0]) for c in ask.call_args_list)  # item 6 added (Session 53 cont. 18)
     assert ("5", "Set default exchange rate") in [i[:2] for i in launcher.SETUP_ITEMS]
 
 
