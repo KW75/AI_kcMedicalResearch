@@ -2,9 +2,11 @@
 
 A multi-mode assistant for medical research: coding, writing, critical appraisal, literature and RCT search, systematic review, data analysis (no AI), OCR and SaMD decision support. Local-first: uses Ollama on your own machine by default, so input stays local. Cloud providers (DeepSeek, Qwen, OpenAI, Anthropic, Groq) are available when you choose one for a job.
 
+> **This README.md is for developers. For users, please follow the instructions at [Readme/Setup_Instructions_for_Users.txt](Readme/Setup_Instructions_for_Users.txt).**
+
 
     Version: 3.0.0
-    Tests: 2603 passed, 10 deselected
+    Tests: 2610 passed, 10 deselected
            (reproduce with `python -m pytest -m "not live" --tb=short -q`)
     CI: GitHub Actions - Green
     GitHub: https://github.com/KW75/AI_kcMedicalResearch
@@ -213,8 +215,9 @@ in source files git would commit; git-ignored files (such as test data in
 `reference/`) are not checked. `scripts/strip_bom.py` removes them.
 
 The GitHub Download ZIP (and `git archive`) leaves out `tests/`,
-`reference/`, `HANDOFF.md` and other developer files (`export-ignore`
-in `.gitattributes`); use `git clone` to run the tests.
+`reference/`, `HANDOFF.md`, this `README.md` and other developer files
+(`export-ignore` in `.gitattributes`); use `git clone` to run the tests.
+Users start from `Readme/Setup_Instructions_for_Users.txt`.
 
 ## SR Pipeline
 

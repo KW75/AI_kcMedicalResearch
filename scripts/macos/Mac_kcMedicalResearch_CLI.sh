@@ -149,7 +149,7 @@ if [ ! -f "$PROJECT_DIR/.env" ]; then
     echo "   NOTE: no .env file found."
     echo "   To use a cloud provider, copy .env.example to .env and add"
     echo "   your API key. To use the free local option, set up Ollama"
-    echo "   (see README Step 2)."
+    echo "   (see Readme/Setup_Instructions_for_Users.txt, Step 5)."
     echo "  ------------------------------------------------------------"
     echo ""
 fi

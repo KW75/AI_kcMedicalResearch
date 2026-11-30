@@ -2,7 +2,7 @@
 #
 # Install (the launchers do this on first run):
 #     python -m pip install -r requirements.txt
-# Requires python.org Python 3.11 (NOT Anaconda - see README setup notes).
+# Requires python.org Python 3.11 (NOT Anaconda - see Readme/Setup_Instructions_for_Users.txt, Step 1).
 #
 # Every package is pinned to an exact version that ships a prebuilt wheel for
 # Windows, macOS 11+ on Intel and macOS 12+ on Apple Silicon (and Linux for
