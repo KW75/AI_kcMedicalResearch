@@ -48,3 +48,5 @@
 /scripts/sr_score_run.py export-ignore
 /pytest.ini export-ignore
 /.dockerignore export-ignore
+/.gitignore export-ignore
+/.gitattributes export-ignore

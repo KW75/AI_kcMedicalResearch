@@ -74,6 +74,10 @@ Open the "AI_kcMedicalResearch" folder, then:
    - On Windows:
      Go into the  scripts  folder, then the  windows  folder.
      Double-click:  AI_kcMedicalResearch_CLI
+     Windows may warn: "Windows protected your PC".
+     Click  More info , then  Run anyway . If it asks
+     "Do you want to run this file?", click  Run .
+     It appears because the app was downloaded.
 
    - On a Mac:
      Open the "Terminal" app, type the word  bash  followed by
@@ -99,8 +103,9 @@ After the first time, the app opens straight to the menu.
 
      1. In the app menu, type  10  and press Enter (Setup).
      2. Type  6  and press Enter: 6 Create desktop shortcuts.
-     3. The app shows the five icons and where they point.
-        Press Enter to create them.
+     3. The app lists the five icons and asks
+            Create them? [Y/n]
+        Press Enter (or type  y  and press Enter).
 
    The five icons:
      AI_kcMedicalResearch          starts the app
@@ -226,8 +231,9 @@ Most modes need an AI model. Pick whichever suits you.
              docs/OCR with your exchange rates.
   SOURCE_CODE, scripts and assets: the app itself.
 
-The input, output and reports folders are made by the app
-the first time it starts.
+The input, output and reports folders are not in the
+download. The app makes them, with a folder for each menu
+inside, the first time it starts (Step 3).
 
 
 ------------------------------------------------------------
