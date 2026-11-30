@@ -189,6 +189,7 @@ def _write_docx(path: Path, content: str, title: str = "") -> None:
         print("  [WARN] python-docx not available -- skipping .docx export.")
         return
     path.parent.mkdir(parents=True, exist_ok=True)
+    import re
     doc = Document()
     if title:
         doc.add_heading(title, level=0)
@@ -202,12 +203,15 @@ def _write_docx(path: Path, content: str, title: str = "") -> None:
             doc.add_heading(s[3:], level=2)
         elif s.startswith("# "):
             doc.add_heading(s[2:], level=1)
+        elif re.fullmatch(r"([-*_])( *\1){2,}", s.strip()):
+            doc.add_paragraph("")  # ---, ***, * * * or ___ separator (Session 53)
         elif s.startswith("- ") or s.startswith("* "):
-            doc.add_paragraph(s[2:], style="List Bullet")
+            # Session 53: **bold** / *italic* inside bullets; no extra spaces
+            _add_inline_runs(doc.add_paragraph(style="List Bullet"),
+                             s[2:].strip())
         elif len(s) > 2 and s[0].isdigit() and s[1] in ".)":
-            doc.add_paragraph(s[2:].strip(), style="List Number")
-        elif s.startswith("---"):
-            doc.add_paragraph("")
+            _add_inline_runs(doc.add_paragraph(style="List Number"),
+                             s[2:].strip())
         else:
             _add_inline_runs(doc.add_paragraph(), s)
     disc = doc.add_paragraph()

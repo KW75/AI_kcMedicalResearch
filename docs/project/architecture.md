@@ -102,6 +102,9 @@ or --confirm-cloud.
   scoring-criteria.md, any custom checklist). The unused appraisal-,
   methodologist- and summariser-prompt.md and ROLE_FILES_APPRAISAL were
   removed. The code, not the AI, adds the disclosure to the .md and .docx.
+- Appraisal .docx (Session 53 cont. 24): bullet and numbered lines get
+  real bold/italic from **...** and *...*; ***, * * *, ___ and --- lines
+  are separators. The .md is unchanged.
 - PathManager (utils/path_utils.py) has prompts_dir = SOURCE_CODE/prompts but
   does not create it. It still creates an empty tests/ folder at start, which
   appears in the user download after the first run (planned fix).
