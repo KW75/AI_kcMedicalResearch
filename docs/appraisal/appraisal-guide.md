@@ -12,6 +12,7 @@ Total word limit: 1500 words across all seven sections.
 Accuracy rules for every section:
 - Report each effect size and P value with the outcome and time point the article gives it for. Use the authors' own words for effect size; do not add your own.
 - Do not state anything the article does not report; write "not reported" instead.
+- The article text may have lost +/- and minus signs when the PDF was read. Write mean +/- SD, never a hyphen between a mean and an SD. Copy each minus sign as the text gives it. If the direction of a result is unclear, write "(sign to check in the PDF)" instead of guessing.
 
 ### 1. Study Details
 - Full citation (authors, title, journal, year, DOI)
@@ -64,6 +65,7 @@ Summarise the key bias domains that drove the rating.
 
 ### 7. Overall Judgement
 - Quality of evidence: High / Moderate / Low / Very Low (GRADE language). Show the GRADE steps for the main outcome as in scoring-criteria.md, e.g. High - 1 (risk of bias) = Moderate
+- Check all five GRADE domains for the main outcome: risk of bias, inconsistency, indirectness (a surrogate outcome counts), imprecision (small sample or wide CI), publication bias. State each one, even when there is no downgrade.
 - Should this evidence change practice? (Yes / No / Uncertain — with brief justification)
 - Suggested next step: (e.g. seek confirmatory trials, update guideline, no action needed)
 
