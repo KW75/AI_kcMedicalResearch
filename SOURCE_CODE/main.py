@@ -281,20 +281,9 @@ ROLE_FILES_RCT_SEARCH = {
     "Validator":  {"prompt": AI_DIR / "validator-prompt.md",  "report": "validator-report.md"},
 }
 
-ROLE_FILES_APPRAISAL = {
-    "Appraiser": {
-        "prompt": AI_DIR / "appraisal-prompt.md",
-        "report": "appraisal-report.md",
-    },
-    "Methodologist": {
-        "prompt": AI_DIR / "methodologist-prompt.md",
-        "report": "methodologist-report.md",
-    },
-    "Summariser": {
-        "prompt": AI_DIR / "summariser-prompt.md",
-        "report": "summariser-report.md",
-    },
-}
+# Appraisal (menu 3) has no role prompts: pipelines/appraisal/appraisal.py
+# makes one AI call per article with its own system prompt plus every .md
+# in docs/appraisal/ (Session 53).
 
 ROLE_FILES_SEARCH = {
     "Researcher": {
@@ -307,7 +296,6 @@ ALL_MODES: dict[str, dict] = {
     "coding":     ROLE_FILES_CODING,
     "writing":    ROLE_FILES_WRITING,
     "rct_search": ROLE_FILES_RCT_SEARCH,
-    "appraisal":  ROLE_FILES_APPRAISAL,
     "search":     ROLE_FILES_SEARCH,
 }
 
@@ -332,9 +320,6 @@ DOC_FILES_BY_ROLE: dict[str, list[Path]] = {
                    DOCS_RCT_SEARCH / "database-guide.md"],
     "Validator":  [DOCS_RCT_SEARCH / "pico-framework.md",
                    DOCS_RCT_SEARCH / "validation-criteria.md"],
-    "Appraiser":     [],
-    "Methodologist": [],
-    "Summariser":    [],
     "Researcher":    [],
 }
 

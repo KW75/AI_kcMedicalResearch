@@ -17,7 +17,7 @@ or --confirm-cloud.
 
     AI_kcMedicalResearch/
     +-- SOURCE_CODE/
-    |   +-- prompts/           <- role prompts read by menus 1-5 (part of the app; moved here in Session 53)
+    |   +-- prompts/           <- role prompts read by menus 1, 2, 4, 5 (part of the app; moved here in Session 53)
     |   +-- main.py            <- CLI (parse_args, run_cli), mode dispatch, cloud gate
     |   +-- providers.py       <- call_<provider>_provider, fallback order, LOCAL_ONLY_PROVIDERS
     |   +-- streaming.py       <- streamed replies
@@ -96,6 +96,12 @@ or --confirm-cloud.
   docs/project/, developer-only); every file it lists exists. It is read
   only by list_roles, which prints each role's prompt and guideline files;
   it does not decide what the AI is sent.
+- Appraisal (menu 3) has no role prompts (Session 53 cont. 23): one AI call
+  per article with the system prompt in pipelines/appraisal/appraisal.py
+  plus every .md in docs/appraisal/ (appraisal-guide.md,
+  scoring-criteria.md, any custom checklist). The unused appraisal-,
+  methodologist- and summariser-prompt.md and ROLE_FILES_APPRAISAL were
+  removed. The code, not the AI, adds the disclosure to the .md and .docx.
 - PathManager (utils/path_utils.py) has prompts_dir = SOURCE_CODE/prompts but
   does not create it. It still creates an empty tests/ folder at start, which
   appears in the user download after the first run (planned fix).

@@ -6,7 +6,7 @@ A multi-mode assistant for medical research: coding, writing, critical appraisal
 
 
     Version: 3.0.0
-    Tests: 2656 passed, 10 deselected
+    Tests: 2666 passed, 10 deselected
            (reproduce with `python -m pytest -m "not live" --tb=short -q`)
     CI: GitHub Actions - Green
     GitHub: https://github.com/KW75/AI_kcMedicalResearch
@@ -117,7 +117,7 @@ The launcher asks for it after the model (Enter = 15 minutes).
 |------|---------------|------------------------|----------------------|
 | 1    | Coding        | `--mode coding`        | Builder, Reviewer, Tester |
 | 2    | Writing       | `--mode writing`       | Writer, Editor, Reviewer (one AI call; tracks: Topic, Article, Report, Synopsis) |
-| 3    | Appraisal     | `--mode appraisal`     | Appraiser, Methodologist, Summariser |
+| 3    | Appraisal     | `--mode appraisal`     | One AI call per article (guide + scoring criteria) |
 | 4    | Search        | `--mode search`        | Researcher (1 Topic Search, 2 Article Search) |
 | 5    | RCT Search    | `--mode rct_search`    | Formulator, Searcher, Validator |
 | 6    | SR            | `--mode sr`            | SR Methodologist; reads page images (vision model) |

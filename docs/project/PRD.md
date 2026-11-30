@@ -51,10 +51,10 @@ One AI pass that writes, edits and reviews.
 - Output: the document (.docx and .md) and a separate review file
 
 ### 3. Appraisal Mode
-Three-agent pipeline for critical appraisal of research papers.
-- Appraiser AI - produces a structured 7-section appraisal report
-- Methodologist AI - applies risk-of-bias scoring (RoB 2, CASP, AMSTAR 2)
-- Summariser AI - produces a plain-language summary (max 200 words)
+Single-call pipeline for critical appraisal of research papers.
+- One AI call per article (no separate roles since Session 53 cont. 23): a structured 7-section appraisal report
+- Risk-of-bias scoring in the same call (RoB 2, CASP, AMSTAR 2), from docs/appraisal/scoring-criteria.md
+- Plain-language summary (max 200 words) and Evidence Quality Statement (max 100 words); the app adds the disclosure
 
 ### 4. Search Mode
 Single-agent mode for medical literature searching.
