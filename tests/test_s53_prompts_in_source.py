@@ -14,10 +14,10 @@ if str(SRC) not in sys.path:
     sys.path.insert(0, str(SRC))
 PROMPTS = SRC / "prompts"
 FILES = [
-    "appraisal-prompt.md", "builder-prompt.md", "editor-prompt.md",
-    "formulator-prompt.md", "methodologist-prompt.md", "qa-prompt.md",
+    "builder-prompt.md", "editor-prompt.md",
+    "formulator-prompt.md", "qa-prompt.md",
     "researcher-prompt.md", "reviewer-prompt.md", "searcher-prompt.md",
-    "summariser-prompt.md", "tester-prompt.md", "validator-prompt.md",
+    "tester-prompt.md", "validator-prompt.md",
     "writer-prompt.md", "writing-report-prompt.md",
 ]
 
@@ -39,7 +39,7 @@ def test_main_reads_prompts_from_source_code():
 def test_every_role_prompt_is_in_source_code():
     main = importlib.import_module("main")
     tables = [main.ROLE_FILES_CODING, main.ROLE_FILES_WRITING,
-              main.ROLE_FILES_RCT_SEARCH, main.ROLE_FILES_APPRAISAL,
+              main.ROLE_FILES_RCT_SEARCH,
               main.ROLE_FILES_SEARCH]
     paths = [Path(cfg["prompt"]) for t in tables for cfg in t.values()]
     paths.append(Path(main.AI_DIR) / "writing-report-prompt.md")
@@ -73,4 +73,4 @@ def test_architecture_tree_shows_prompts_inside_source_code():
     assert len(src) == 1 and len(new) == 1
     assert new[0] > src[0]
     assert lines[new[0]].index("+--") > lines[src[0]].index("+--")
-    assert "role prompts read by menus 1-5" in lines[new[0]]
+    assert "role prompts read by menus 1, 2, 4, 5" in lines[new[0]]

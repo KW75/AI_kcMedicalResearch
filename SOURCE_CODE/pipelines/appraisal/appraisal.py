@@ -1,7 +1,12 @@
 """
-src/modes/appraisal.py
-======================
+SOURCE_CODE/pipelines/appraisal/appraisal.py
+============================================
 Appraisal mode engine  - critical appraisal of medical literature.
+
+One AI call per article: _system_prompt() plus every .md file in
+docs/appraisal/ (the guide, the scoring criteria, any custom checklist).
+No role prompt from SOURCE_CODE/prompts/ is used. The code, not the AI,
+adds DISCLOSURE to the .md and .docx reports (Session 53).
 
 Pipeline (per article):
     APPRAISER   -  output/appraisal/APPRAISAL_[stem]_[ts].md + .docx
@@ -219,17 +224,28 @@ def _strip_fences(text: str) -> str:
     return text.strip()
 
 
+def _with_disclosure(text: str) -> str:
+    """The .md report ends with DISCLOSURE, written by the code and never by
+    the AI (Session 53). The .docx gets it from _write_docx."""
+    return f"{text.rstrip()}\n\n---\n\n*{DISCLOSURE}*\n"
+
+
 # ---------------------------------------------------------------------------
 # Prompt builders
 # ---------------------------------------------------------------------------
 def _system_prompt(guidelines: str) -> str:
     return (
-        "You are an medical research appraisal expert performing a "
+        "You are a medical research appraisal expert performing a "
         "critical appraisal of a medical research article.\n\n"
         "You must follow the appraisal guide and scoring criteria exactly. "
         "Produce a structured 7-section appraisal report followed by a "
-        "plain-language summary. Apply GRADE evidence rating. "
+        "plain-language summary and an evidence quality statement. "
+        "Apply GRADE evidence rating. "
         "If a custom checklist is present in the guidelines, apply it as well.\n\n"
+        "Format: markdown headings, bullet points and bold text only. "
+        "No tables, no LaTeX or $...$ maths, no HTML. Write symbols as plain "
+        "text (for example: >= 3, 4.4 +/- 13.7 mA, $10,000). "
+        "For risk of bias give one bullet per domain: domain, rating, reason.\n\n"
         "## Appraisal Guidelines\n\n"
         f"{guidelines}"
     )
@@ -257,8 +273,9 @@ def _appraiser_user_prompt(
         "## Task\n"
         "Produce a complete critical appraisal report following the mandatory "
         "7-section structure defined in your guidelines. "
-        "End with a plain-language summary of at most 200 words. "
-        "Append the disclosure statement at the very end."
+        "End with a plain-language summary of at most 200 words, then an "
+        "evidence quality statement of at most 100 words. "
+        "Do not add a disclosure or signature; the app adds its own."
     )
 
 
@@ -372,7 +389,7 @@ def run_appraisal(
         # Write full report to output/
         out_md   = paths["output"] / f"APPRAISAL_{stem}_{timestamp}.md"
         out_docx = paths["output"] / f"APPRAISAL_{stem}_{timestamp}.docx"
-        _write_text(out_md, appraisal_out)
+        _write_text(out_md, _with_disclosure(appraisal_out))
         _write_docx(out_docx, appraisal_out,
                     title=f"Critical Appraisal  - {stem}")
 

@@ -48,8 +48,8 @@ so those catches happen at session open, not mid-work.
 
 | Component      | Status |
 |----------------|--------|
-| Tests | 2656 passed, 10 deselected (Session 53 (cont. 22), +3 tests/test_s53_tidy_paths.py) |
-| Branch | PR #148: main = 18fecad. Before it: PR #147 9a6d1d6, PR #146 4f57df7, PR #145 2fdd902 |
+| Tests | 2666 passed, 10 deselected (Session 53 (cont. 23), +10 tests/test_s53_appraisal_prompt.py) |
+| Branch | PR #149: main = 097463b. Before it: PR #148 18fecad, PR #147 9a6d1d6, PR #146 4f57df7 |
 | CI | PR #9: green (2 of 2) at every Session 41 commit checked and at 545af00, 678fadc, 265fe63 and fc3e79e and b56845d and 569fbb8 and b0cd52a, 86d9a9c, 38ea78a (Session 42), 9b5bc25, e6eb7f6, 359d307, 111178c, cc09801, 1f871ab, d318293, 48a306d, 77c0a4f, 62f3fc5, 6f10383, f38c39b, a573c99, 3055352, 6a84f95, 84e8a6b, 431b9cc, d60aa4a, f7fb082, 6d8fd1b, 4e6ec48, c76dc0e, b9b7204, 87f753e, da71fd5, 932b2f1, 8ed5b11, 40e0fce, 769c51b, 2868e90, 8dc7213, fdc59f7, 3c8c4fb, ad97ab8 (Sessions 43-46; 4487f13 failed CI and was reverted by 3055352). Earlier red at 6d61ed2 (CI .env default reached the SR provider check; fixed via ns.provider_explicit). main: green at d5cdb05 (PR #9, 44147187803), 109d971 (44147671111), 34f710f (PR #10, 44200691154), 8ecbdda (PR #11, 44207187118), b0061b8 (PR #12, 44217821419); earlier aa929ec (PR #8, 1282 passed, 10 deselected, both jobs). Runs only on push to main and PRs to main (ci.yml lines 4-7) |
 | Version | 3.0.0 (bumped Session 50 from 2.8.1 at the user's request: OCR -> Finance PR #94-#95, the OCR menu tweaks, and the author's signature 'Dr. Keith KW CHAN' + https://kw75.github.io/Credential/ (link in magenta) in the banners. Tag v3.0.0 on 3e32b98 (PR #96 merge); GitHub release 'v3.0.0 (Session 50)', Latest, published 2026-11-27 by D:\publish_v300.py after main showed VERSION 3.0.0. The user wrote '3.0'; 3.0.0 is the three-part form every version place uses. 2.8.1: tag v2.8.1 on 859834a, release 'v2.8.1 (Session 50)'.) |
 | SR docs | Readme/readme_sr_pipeline.txt = how the SR pipeline works and why (Appendix A worked example); no how-to. How-to = Readme/flashcard-help.html. study_overrides.yaml format = REVIEWER_GUIDE section 5; control-type subgroups = 5.2. docs/sr/REVIEWER_GUIDE.md = what reviewers check by hand (sections 2.2, 3.1, 3.5, 5, 6 are cited by code/tests/README, keep them; 2.2 item 5 covers the quote gate). Readme/RESOLVED_ISSUES.md and HANDOFF_archive_pre_S19.md removed in Session 41 (739b2ce): read with `git show 2923cc3:Readme/<name>`; local copy D:\AI_kcMedicalResearch_backups\2026-11-14\Readme\ |
@@ -4590,3 +4590,59 @@ colleague zip.
 
 Tests: +3 tests/test_s53_tidy_paths.py, all failing first on the old code.
 2656 passed, 10 deselected.
+
+## Session 53 (cont. 23) - 2026-11-30
+
+Record: PR #149 (b2ca6c3, merge 097463b, merged 2026-11-30 17:21 local; CI run 46389485652 green) - PathManager no longer creates tests/; DOC_FILES_BY_ROLE lists only existing files
+
+Appraisal (menu 3) checked end to end (D:\s53_look33.py, D:\s53_look34.py,
+D:\s53_look35.py). It makes one AI call per article: the system prompt in
+pipelines/appraisal/appraisal.py plus every .md in docs/appraisal/
+(appraisal-guide.md, scoring-criteria.md). It never read appraisal-,
+methodologist- or summariser-prompt.md; the Methodologist and Summariser
+roles existed only in ROLE_FILES_APPRAISAL (printed by list_roles and
+show_stats, never run). Those three prompt files, ROLE_FILES_APPRAISAL, its
+ALL_MODES entry and the three DOC_FILES_BY_ROLE entries are removed (run_cli
+sends appraisal straight to handle_appraisal_mode). SOURCE_CODE/prompts/ now
+holds 11 files. README (menu table), docs/project/PRD.md and the
+architecture.md tree line (prompts read by menus 1, 2, 4, 5) now match.
+
+Fixes, judged against a real run (Ollama gemma4:e4b, Ang 2010 PDF,
+20261130_173133):
+- Disclosure: the AI was told to "append the disclosure statement" without
+  being given it, and wrote its own. The code now ends the .md with
+  DISCLOSURE (the .docx already had it); the AI is told not to add one.
+- Bias scale: appraisal-guide.md asked for Low / Moderate / High / Critical,
+  which clashed with RoB 2 and AMSTAR 2 in scoring-criteria.md. It now asks
+  for the applied tool's own scale, each domain rated from the table, and
+  Some concerns for an RoB 2 domain whose method is not reported.
+- Format: the system prompt asks for headings, bullets and bold only (no
+  tables, no LaTeX, no HTML); _write_docx shows tables and $...$ as raw text.
+- Evidence Quality Statement (one paragraph, 100 words, GRADE in plain
+  English) added to the guide and asked for in both prompts (wording from
+  the removed summariser prompt).
+- The guide no longer names roles that never run; "an medical" fixed; the
+  module docstring names the real path.
+
+Correction to the cont. 22 note: in the three appraisal prompts "2-3
+sentences" used a plain hyphen and the dashes were U+2014 em dashes, not
+en dashes. Nothing was lost either way.
+
+Not changed (separate PR after the clinician checks the sources): CASP
+cohort 9 items vs 12 questions; AMSTAR 2 "key items" vs the 7 critical
+domains; the < 10% / 10-20% / > 20% missing-data cut-offs; no case-control
+or cross-sectional checklist. Also open: _project_root() goes up five
+folders (value unused); role_color still lists Appraiser/Methodologist/
+Summariser colours (harmless); which other prompts are really read
+(writer, editor, qa, researcher, coding outside --revise) before any
+prompt fingerprint warning. Two tests in tests/test_main.py
+(test_call_ai_fallback_to_ollama, test_validate_api_keys_qwen_with_key)
+fail in a temp copy without .env: they depend on the developer's .env.
+
+Next: after run (same provider, model and PDF) compared with
+20261130_173133; clinical content PR; prompt audit; rebuild the colleague
+zip.
+
+Tests: +10 tests/test_s53_appraisal_prompt.py, all failing first on the old code;
+tests/test_s53_prompts_in_source.py now lists 11 prompts.
+2666 passed, 10 deselected.
