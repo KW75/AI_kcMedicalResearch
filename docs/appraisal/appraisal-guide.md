@@ -9,6 +9,10 @@ follow it exactly.
 Every appraisal report must contain these sections in this order.
 Total word limit: 1500 words across all seven sections.
 
+Accuracy rules for every section:
+- Report each effect size and P value with the outcome and time point the article gives it for. Use the authors' own words for effect size; do not add your own.
+- Do not state anything the article does not report; write "not reported" instead.
+
 ### 1. Study Details
 - Full citation (authors, title, journal, year, DOI)
 - Study design (RCT, cohort, case-control, cross-sectional, systematic review, etc.)
@@ -37,14 +41,19 @@ Total word limit: 1500 words across all seven sections.
 - Any subgroup analyses — were they pre-specified?
 
 ### 5. Risk of Bias
-Apply the appropriate checklist (see scoring-criteria.md).
+Choose the tool by study design (details in scoring-criteria.md):
+RCT: RoB 2. Cohort: CASP cohort. Case-control: CASP case-control.
+Analytical cross-sectional: JBI. Systematic review: AMSTAR 2.
 Rate each domain or item from the scoring-criteria table. For RoB 2, rate a
 domain whose method the article does not report as Some concerns, not Low.
+For missing outcome data, state the % missing and the reasons in each group.
 Rate overall bias on the scale of the tool applied:
 - RoB 2 (RCT): **Low / Some concerns / High**
 - AMSTAR 2 (systematic review): **High / Moderate / Low / Critically Low**
-- CASP cohort (observational): Yes / No per item (Yes / Partial / No for
-  confounders), then a one-line overall judgement
+- CASP cohort or case-control: Yes / Can't tell / No per question, then a
+  one-line overall judgement
+- JBI analytical cross-sectional: Yes / No / Unclear / Not applicable per
+  item, then a one-line overall judgement
 Summarise the key bias domains that drove the rating.
 
 ### 6. Clinical Applicability
@@ -54,7 +63,7 @@ Summarise the key bias domains that drove the rating.
 - Any important safety signals?
 
 ### 7. Overall Judgement
-- Quality of evidence: High / Moderate / Low / Very Low (GRADE language)
+- Quality of evidence: High / Moderate / Low / Very Low (GRADE language). Show the GRADE steps for the main outcome as in scoring-criteria.md, e.g. High - 1 (risk of bias) = Moderate
 - Should this evidence change practice? (Yes / No / Uncertain — with brief justification)
 - Suggested next step: (e.g. seek confirmatory trials, update guideline, no action needed)
 
@@ -88,7 +97,8 @@ After the plain-language summary, append a separate section:
 - State whether the evidence is sufficient to change practice, and why
 
 ## Study-Type Notes
-- **RCT**: focus on randomisation quality, blinding, ITT analysis
-- **Cohort / Case-control**: focus on confounding, selection bias, recall bias
-- **Systematic review / meta-analysis**: focus on search completeness, heterogeneity (I²), publication bias
-- **Cross-sectional**: note inability to establish causality
+- **RCT** (RoB 2): focus on randomisation quality, blinding, ITT analysis
+- **Cohort** (CASP cohort): focus on confounding, selection bias, loss to follow-up
+- **Case-control** (CASP case-control): focus on selection of controls, recall bias, confounding
+- **Systematic review / meta-analysis** (AMSTAR 2): focus on search completeness, heterogeneity (I²), publication bias
+- **Cross-sectional** (JBI): note inability to establish causality
