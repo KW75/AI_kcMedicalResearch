@@ -48,8 +48,8 @@ so those catches happen at session open, not mid-work.
 
 | Component      | Status |
 |----------------|--------|
-| Tests | 2610 passed, 10 deselected (Session 53 (cont. 16), +7 tests/test_s53_readme_for_developers.py) |
-| Branch | PR #142: main = 491344b. Before it: PR #141 5645030, PR #140 f8367f2, PR #139 86c34d9 |
+| Tests | 2619 passed, 10 deselected (Session 53 (cont. 17), +9 tests/test_s53_developer_docs.py) |
+| Branch | PR #143: main = f7aef4b. Before it: PR #142 491344b, PR #141 5645030, PR #140 f8367f2 |
 | CI | PR #9: green (2 of 2) at every Session 41 commit checked and at 545af00, 678fadc, 265fe63 and fc3e79e and b56845d and 569fbb8 and b0cd52a, 86d9a9c, 38ea78a (Session 42), 9b5bc25, e6eb7f6, 359d307, 111178c, cc09801, 1f871ab, d318293, 48a306d, 77c0a4f, 62f3fc5, 6f10383, f38c39b, a573c99, 3055352, 6a84f95, 84e8a6b, 431b9cc, d60aa4a, f7fb082, 6d8fd1b, 4e6ec48, c76dc0e, b9b7204, 87f753e, da71fd5, 932b2f1, 8ed5b11, 40e0fce, 769c51b, 2868e90, 8dc7213, fdc59f7, 3c8c4fb, ad97ab8 (Sessions 43-46; 4487f13 failed CI and was reverted by 3055352). Earlier red at 6d61ed2 (CI .env default reached the SR provider check; fixed via ns.provider_explicit). main: green at d5cdb05 (PR #9, 44147187803), 109d971 (44147671111), 34f710f (PR #10, 44200691154), 8ecbdda (PR #11, 44207187118), b0061b8 (PR #12, 44217821419); earlier aa929ec (PR #8, 1282 passed, 10 deselected, both jobs). Runs only on push to main and PRs to main (ci.yml lines 4-7) |
 | Version | 3.0.0 (bumped Session 50 from 2.8.1 at the user's request: OCR -> Finance PR #94-#95, the OCR menu tweaks, and the author's signature 'Dr. Keith KW CHAN' + https://kw75.github.io/Credential/ (link in magenta) in the banners. Tag v3.0.0 on 3e32b98 (PR #96 merge); GitHub release 'v3.0.0 (Session 50)', Latest, published 2026-11-27 by D:\publish_v300.py after main showed VERSION 3.0.0. The user wrote '3.0'; 3.0.0 is the three-part form every version place uses. 2.8.1: tag v2.8.1 on 859834a, release 'v2.8.1 (Session 50)'.) |
 | SR docs | Readme/readme_sr_pipeline.txt = how the SR pipeline works and why (Appendix A worked example); no how-to. How-to = Readme/flashcard-help.html. study_overrides.yaml format = REVIEWER_GUIDE section 5; control-type subgroups = 5.2. docs/sr/REVIEWER_GUIDE.md = what reviewers check by hand (sections 2.2, 3.1, 3.5, 5, 6 are cited by code/tests/README, keep them; 2.2 item 5 covers the quote gate). Readme/RESOLVED_ISSUES.md and HANDOFF_archive_pre_S19.md removed in Session 41 (739b2ce): read with `git show 2923cc3:Readme/<name>`; local copy D:\AI_kcMedicalResearch_backups\2026-11-14\Readme\ |
@@ -4403,3 +4403,42 @@ Tests: +7 tests/test_s53_readme_for_developers.py, all failing first on the old 
 files users get; launchers name Setup guide Step 5; Setup guide: README
 for developers, app folder, do not change the app).
 2610 passed, 10 deselected.
+
+## Session 53 (cont. 17) - 2026-11-30
+
+Record: PR #143 (62bd492, merge f7aef4b, merged 2026-11-30 09:32 local; CI run 46335351401 green) - README.md for developers only (left out of the download); Setup guide explains the app folder
+
+docs/project/ is developer documentation (user's decision; it stays out
+of the user download). architecture.md and PRD.md rewritten from the
+current code and this session's PRs; decision-log.md gets ten entries
+(old entries kept as history). Each file says "Developer document".
+architecture.md: tree adds scripts/check_no_bom.py, strip_bom.py,
+sr_score_run.py, docs/OCR/ (git-ignored rates), .github/, .gitattributes,
+pytest.ini; the tests/ count pointer names no README line number (line 7
+became line 9 in PR #143); Readme/ line names the Setup guide; README.md
+line says developer readme. New sections: Role prompts and guideline
+files, OCR Finance exchange rates, User download (every export-ignore
+rule; the new test checks the list against .gitattributes), Developer
+tooling. SaMD and Data Analysis sections kept word for word.
+Known gap recorded, not fixed: DOC_FILES_BY_ROLE in main.py lists
+docs/coding/PRD.md, architecture.md and decision-log.md for the Coding
+roles; they moved to docs/project/ on 2026-08-11, so only
+coding-standards.md and test-strategy.md exist of the listed files.
+PRD.md: modes numbered as the launcher menu (7 Data Analysis new, 8 OCR
+with Finance, 9 SaMD frozen), 10 Setup with its five items, Distribution
+(Download ZIP vs git clone); Data Analysis no longer "being built".
+decision-log.md: SaMD frozen; Data Analysis without AI; one requirements
+file and one CI job; reference/ git-ignored; HANDOFF.md at the root;
+default exchange rates kept locally; check_no_bom skips git-ignored
+files; user download without developer files and README for
+developers; prompts kept in SOURCE_CODE/prompts/; docs/project/ for
+developers. All existing doc checks kept (look 27: 9 test files).
+
+Next: PathManager stops creating an empty tests/ folder; remove the
+DOC_FILES_BY_ROLE dead entries; prompt fingerprint warning; prompt text
+clean-up.
+
+Tests: +9 tests/test_s53_developer_docs.py, all failing first on the old docs
+(developer note; tests/ pointer; tree; export-ignore list; tooling; dead
+coding entries; PRD mode numbers; PRD distribution; decision-log).
+2619 passed, 10 deselected.
