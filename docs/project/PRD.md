@@ -126,6 +126,8 @@ Clinical decision support for doctors.
   names in .env.example
 - 5 Set default exchange rate: local currency and the rates of major
   currencies for OCR Finance, saved on the machine only
+- 6 Create desktop shortcuts: the app, the Help page and the input,
+  reports and output folders, with the icons in assets/
 
 ## AI Provider Support
 

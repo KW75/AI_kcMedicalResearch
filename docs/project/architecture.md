@@ -24,6 +24,7 @@ or --confirm-cloud.
     |   +-- ollama_models.py   <- local model list, capabilities, shared vision picker (stdlib only)
     |   +-- cloud_models.py    <- Setup -> 4 Cloud AI models (stdlib only)
     |   +-- exchange_rates.py  <- Setup -> 5 default exchange rates for OCR Finance (stdlib only)
+    |   +-- desktop_shortcuts.py <- Setup -> 6 desktop shortcuts: .lnk on Windows, .command and links on macOS (stdlib only)
     |   +-- time_limits.py     <- --time-limit 15/30/60/none (stdlib only)
     |   +-- pipelines/
     |   |   +-- coding/        <- Builder -> Reviewer -> Tester loop
@@ -50,8 +51,8 @@ or --confirm-cloud.
     |   +-- OCR/               <- default_exchange_rates.txt from Setup -> 5; git-ignored, made on first save
     +-- reference/             <- standardisation and test data, git-ignored except the SR example
     |   +-- sr_cbt_fibromyalgia/  <- SR reference set and reviewer-checked values
-    +-- assets/                <- icon files (.ico, .png) for desktop shortcuts:
-    |                             app, input, output, reports
+    +-- assets/                <- icon files (.ico Windows, .png macOS) for the desktop shortcuts
+    |                             from Setup -> 6: app, readme (Help page), input, output, reports
     +-- HANDOFF.md             <- developer log: Tests and Branch rows, one entry per PR
     +-- Readme/                <- user guides: Setup_Instructions_for_Users.txt (start here),
     |                             flashcard-help.html (Setup -> 3 Open Help, launcher H),
@@ -134,7 +135,8 @@ Interactive menu: 1 Coding, 2 Writing, 3 Appraisal, 4 Search, 5 RCT Search,
 6 SR Pipeline, 7 Data Analysis, 8 OCR, 9 SaMD (was Dry Run - --dry-run stays
 a main.py flag, reachable through C Custom flags), 10 Setup; C Custom flags,
 H Help, X Exit. Setup: 1 API keys, 2 Local AI, 3 Open Help, 4 Cloud AI
-models, 5 Set default exchange rate. It asks for the provider, model and time
+models, 5 Set default exchange rate, 6 Create desktop shortcuts. It asks for
+the provider, model and time
 limit (7 Data Analysis asks none: it uses no AI), then runs main.py as a
 subprocess with stdin, stdout and stderr inherited. Modules the launcher
 imports are stdlib only.
@@ -209,6 +211,17 @@ in the user's local currency.
   if present.
 - A Finance run uses the defaults; a rate typed at the prompt is used for
   that run only and never saved.
+
+## Desktop shortcuts
+Setup -> 6 Create desktop shortcuts (desktop_shortcuts.py, stdlib only) makes
+five shortcuts pointing at this copy of the app: the launcher, the Help page
+and the input, reports and output folders (made first if missing), with icons
+from assets/. Windows: .lnk files by PowerShell WScript.Shell; paths go in
+environment variables, and the Desktop comes from
+[Environment]::GetFolderPath('Desktop'). macOS: a .command file that runs the
+launcher script with bash, and symbolic links; icons set with osascript, best
+effort. Other systems: nothing is made. Only the five names are replaced.
+Tests use a temporary Desktop and fake PowerShell and osascript.
 
 ## User download
 Users download the app with GitHub "Download ZIP", which is a git archive of
