@@ -91,12 +91,11 @@ or --confirm-cloud.
   role whose prompt is missing; the writing report raises FileNotFoundError.
 - Guidelines per role: DOC_FILES_BY_ROLE in main.py maps each role to files
   in docs/<mode>/.
-- Known gap: DOC_FILES_BY_ROLE still lists docs/coding/PRD.md,
-  docs/coding/architecture.md and docs/coding/decision-log.md for the Coding
-  roles. Those files moved to docs/project/ on 2026-08-11 (decision-log) and
-  no longer exist in docs/coding/, so of the listed coding files only
-  coding-standards.md and test-strategy.md exist. Planned: remove the dead
-  entries (separate PR).
+- Fixed (Session 53 cont. 22): DOC_FILES_BY_ROLE no longer lists
+  docs/coding/PRD.md, architecture.md and decision-log.md (they live in
+  docs/project/, developer-only); every file it lists exists. It is read
+  only by list_roles, which prints each role's prompt and guideline files;
+  it does not decide what the AI is sent.
 - PathManager (utils/path_utils.py) has prompts_dir = SOURCE_CODE/prompts but
   does not create it. It still creates an empty tests/ folder at start, which
   appears in the user download after the first run (planned fix).

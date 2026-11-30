@@ -316,15 +316,11 @@ ALL_MODES: dict[str, dict] = {
 # Role-specific documentation injection (least-privilege)
 # ---------------------------------------------------------------------------
 DOC_FILES_BY_ROLE: dict[str, list[Path]] = {
-    "Builder":  [DOCS_CODING / "PRD.md",
-                 DOCS_CODING / "architecture.md",
-                 DOCS_CODING / "coding-standards.md"],
-    "Reviewer": [DOCS_CODING / "PRD.md",
-                 DOCS_CODING / "architecture.md",
-                 DOCS_CODING / "decision-log.md"],
-    "Tester":   [DOCS_CODING / "PRD.md",
-                 DOCS_CODING / "architecture.md",
-                 DOCS_CODING / "test-strategy.md"],
+    # Coding roles: PRD.md, architecture.md and decision-log.md live in
+    # docs/project/ (developer-only), not docs/coding/ (Session 53).
+    "Builder":  [DOCS_CODING / "coding-standards.md"],
+    "Reviewer": [],
+    "Tester":   [DOCS_CODING / "test-strategy.md"],
     "Writer":   [DOCS_WRITING / "project-brief.md",
                  DOCS_WRITING / "style-guide.md"],
     "Editor":   [DOCS_WRITING / "project-brief.md",
