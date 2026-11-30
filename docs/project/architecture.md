@@ -105,6 +105,12 @@ or --confirm-cloud.
 - Appraisal .docx (Session 53 cont. 24): bullet and numbered lines get
   real bold/italic from **...** and *...*; ***, * * *, ___ and --- lines
   are separators. The .md is unchanged.
+- Appraisal scoring (Session 53 cont. 25): scoring-criteria.md names one
+  tool per design (RoB 2; CASP cohort, 12 questions; CASP case-control,
+  11; JBI analytical cross-sectional, 8; AMSTAR 2, 16 items with 7
+  critical), has no fixed missing-data cut-offs, and asks for GRADE steps
+  that add up. appraisal-guide.md adds two accuracy rules (effect sizes
+  with their outcome and time point; "not reported" instead of guessing).
 - PathManager (utils/path_utils.py) has prompts_dir = SOURCE_CODE/prompts but
   does not create it. It still creates an empty tests/ folder at start, which
   appears in the user download after the first run (planned fix).

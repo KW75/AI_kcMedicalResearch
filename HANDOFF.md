@@ -48,8 +48,8 @@ so those catches happen at session open, not mid-work.
 
 | Component      | Status |
 |----------------|--------|
-| Tests | 2671 passed, 10 deselected (Session 53 (cont. 24), +5 tests/test_s53_appraisal_docx.py) |
-| Branch | PR #150: main = 472e422. Before it: PR #149 097463b, PR #148 18fecad, PR #147 9a6d1d6 |
+| Tests | 2683 passed, 10 deselected (Session 53 (cont. 25), +12 tests/test_s53_appraisal_clinical.py) |
+| Branch | PR #151: main = bdf24c9. Before it: PR #150 472e422, PR #149 097463b, PR #148 18fecad |
 | CI | PR #9: green (2 of 2) at every Session 41 commit checked and at 545af00, 678fadc, 265fe63 and fc3e79e and b56845d and 569fbb8 and b0cd52a, 86d9a9c, 38ea78a (Session 42), 9b5bc25, e6eb7f6, 359d307, 111178c, cc09801, 1f871ab, d318293, 48a306d, 77c0a4f, 62f3fc5, 6f10383, f38c39b, a573c99, 3055352, 6a84f95, 84e8a6b, 431b9cc, d60aa4a, f7fb082, 6d8fd1b, 4e6ec48, c76dc0e, b9b7204, 87f753e, da71fd5, 932b2f1, 8ed5b11, 40e0fce, 769c51b, 2868e90, 8dc7213, fdc59f7, 3c8c4fb, ad97ab8 (Sessions 43-46; 4487f13 failed CI and was reverted by 3055352). Earlier red at 6d61ed2 (CI .env default reached the SR provider check; fixed via ns.provider_explicit). main: green at d5cdb05 (PR #9, 44147187803), 109d971 (44147671111), 34f710f (PR #10, 44200691154), 8ecbdda (PR #11, 44207187118), b0061b8 (PR #12, 44217821419); earlier aa929ec (PR #8, 1282 passed, 10 deselected, both jobs). Runs only on push to main and PRs to main (ci.yml lines 4-7) |
 | Version | 3.0.0 (bumped Session 50 from 2.8.1 at the user's request: OCR -> Finance PR #94-#95, the OCR menu tweaks, and the author's signature 'Dr. Keith KW CHAN' + https://kw75.github.io/Credential/ (link in magenta) in the banners. Tag v3.0.0 on 3e32b98 (PR #96 merge); GitHub release 'v3.0.0 (Session 50)', Latest, published 2026-11-27 by D:\publish_v300.py after main showed VERSION 3.0.0. The user wrote '3.0'; 3.0.0 is the three-part form every version place uses. 2.8.1: tag v2.8.1 on 859834a, release 'v2.8.1 (Session 50)'.) |
 | SR docs | Readme/readme_sr_pipeline.txt = how the SR pipeline works and why (Appendix A worked example); no how-to. How-to = Readme/flashcard-help.html. study_overrides.yaml format = REVIEWER_GUIDE section 5; control-type subgroups = 5.2. docs/sr/REVIEWER_GUIDE.md = what reviewers check by hand (sections 2.2, 3.1, 3.5, 5, 6 are cited by code/tests/README, keep them; 2.2 item 5 covers the quote gate). Readme/RESOLVED_ISSUES.md and HANDOFF_archive_pre_S19.md removed in Session 41 (739b2ce): read with `git show 2923cc3:Readme/<name>`; local copy D:\AI_kcMedicalResearch_backups\2026-11-14\Readme\ |
@@ -4682,3 +4682,55 @@ zip.
 Tests: +5 tests/test_s53_appraisal_docx.py (lines from the real after run), all failing first
 on the old code.
 2671 passed, 10 deselected.
+
+## Session 53 (cont. 25) - 2026-11-30
+
+Record: PR #151 (c5c2d90, merge bdf24c9, merged 2026-11-30 22:56 local; CI run 46444278875 green) - Appraisal .docx: bold inside bullets; ***, ___ and --- are separators
+
+Run after PR #151 (Ollama gemma4:e4b, no time limit, Ang 2010 PDF,
+20261130_225914): .docx bullets show real bold, no ** and no stray *.
+Three ratings still wrong, the reason for this PR:
+- Missing data "Low risk (< 10% missing ... 12.5%)": quoted the old cut-off
+  and contradicted it (the run before rated the same 12.5% Some concerns).
+- Randomisation "Low risk" with concealment not reported (third run).
+- GRADE Moderate after "start at High, downgrade for risk of bias and
+  imprecision" (two downgrades from High = Low).
+
+Checked by the clinician against the PDF (run 225914):
+- NFR week 6: 4.4 +/- 13.7 vs -10.2 +/- 9.9 mA, P = 0.005 - matches.
+- FIQ PI week 6 and 12 (adjusted P = 0.5 / 0.13), "marginal" - matches
+  (the authors' own word).
+- FIQ total clinically meaningful improvement 33% vs 15%, P = 0.3 - matches.
+- "FIQ total ES = 0.2" - wrong outcome: 0.2 is the paper's ES for FIQ pain.
+- FIQ PI ES 0.5 ("moderate") - left out.
+- "Recruited from community rheumatology clinics" - not in Methods (only
+  "a rheumatologist (DCA) confirmed the diagnosis"); likely invented.
+
+Changes (wording approved by the clinician, all six points):
+- scoring-criteria.md rewritten: one tool per design - RoB 2 (rows from the
+  signalling-question logic; concealment not reported = Some concerns),
+  CASP cohort (12 questions) and case-control (11), classic versions,
+  JBI analytical cross-sectional (8 items), AMSTAR 2 (16 items, 7 critical,
+  Shea 2017 overall-confidence rule). The < 10% / 10-20% / > 20% and
+  "< 20% loss" cut-offs are gone (RoB 2 has none); the report states the %
+  missing and the reasons in each group. GRADE: no inconsistency downgrade
+  for a single study, a surrogate outcome counts as indirectness, the steps
+  must be shown and must add up. Sources and the CASP CC BY-NC-SA note.
+  Plain ASCII.
+- appraisal-guide.md: two accuracy rules (effect size and P with the
+  outcome and time point, authors' own words; "not reported" instead of
+  guessing); section 5 names the tool per design and adds the CASP and JBI
+  answer scales; section 7 asks for the GRADE steps (neutral example, not
+  the Ang answer); study-type notes name each tool.
+
+Size: guidelines sent with every article 6,745 -> 12,086 characters. The
+appraisal.py comment budgets about 90,000 characters for article +
+guidelines + prompts in a local run; Ang PDF 32,555 characters fits. An
+article near the 80,000 limit may not fit (93586 of ~90000); lowering APPRAISAL_LOCAL_MAX_CHARS is a separate PR.
+
+Next: Ang run (same settings) - check randomisation, missing data, GRADE
+steps, effect sizes on the right outcome, no invented recruitment source;
+prompt audit; rebuild the colleague zip.
+
+Tests: +12 tests/test_s53_appraisal_clinical.py, all failing first on the old files.
+2683 passed, 10 deselected.
