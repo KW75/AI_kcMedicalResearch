@@ -40,6 +40,7 @@
 /tests export-ignore
 /reference export-ignore
 /HANDOFF.md export-ignore
+/README.md export-ignore
 /docs/project export-ignore
 /.github export-ignore
 /scripts/check_no_bom.py export-ignore

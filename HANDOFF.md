@@ -48,8 +48,8 @@ so those catches happen at session open, not mid-work.
 
 | Component      | Status |
 |----------------|--------|
-| Tests | 2603 passed, 10 deselected (Session 53 (cont. 15), +7 tests/test_s53_prompts_in_source.py) |
-| Branch | PR #141: main = 5645030. Before it: PR #140 f8367f2, PR #139 86c34d9, PR #138 d40f12b |
+| Tests | 2610 passed, 10 deselected (Session 53 (cont. 16), +7 tests/test_s53_readme_for_developers.py) |
+| Branch | PR #142: main = 491344b. Before it: PR #141 5645030, PR #140 f8367f2, PR #139 86c34d9 |
 | CI | PR #9: green (2 of 2) at every Session 41 commit checked and at 545af00, 678fadc, 265fe63 and fc3e79e and b56845d and 569fbb8 and b0cd52a, 86d9a9c, 38ea78a (Session 42), 9b5bc25, e6eb7f6, 359d307, 111178c, cc09801, 1f871ab, d318293, 48a306d, 77c0a4f, 62f3fc5, 6f10383, f38c39b, a573c99, 3055352, 6a84f95, 84e8a6b, 431b9cc, d60aa4a, f7fb082, 6d8fd1b, 4e6ec48, c76dc0e, b9b7204, 87f753e, da71fd5, 932b2f1, 8ed5b11, 40e0fce, 769c51b, 2868e90, 8dc7213, fdc59f7, 3c8c4fb, ad97ab8 (Sessions 43-46; 4487f13 failed CI and was reverted by 3055352). Earlier red at 6d61ed2 (CI .env default reached the SR provider check; fixed via ns.provider_explicit). main: green at d5cdb05 (PR #9, 44147187803), 109d971 (44147671111), 34f710f (PR #10, 44200691154), 8ecbdda (PR #11, 44207187118), b0061b8 (PR #12, 44217821419); earlier aa929ec (PR #8, 1282 passed, 10 deselected, both jobs). Runs only on push to main and PRs to main (ci.yml lines 4-7) |
 | Version | 3.0.0 (bumped Session 50 from 2.8.1 at the user's request: OCR -> Finance PR #94-#95, the OCR menu tweaks, and the author's signature 'Dr. Keith KW CHAN' + https://kw75.github.io/Credential/ (link in magenta) in the banners. Tag v3.0.0 on 3e32b98 (PR #96 merge); GitHub release 'v3.0.0 (Session 50)', Latest, published 2026-11-27 by D:\publish_v300.py after main showed VERSION 3.0.0. The user wrote '3.0'; 3.0.0 is the three-part form every version place uses. 2.8.1: tag v2.8.1 on 859834a, release 'v2.8.1 (Session 50)'.) |
 | SR docs | Readme/readme_sr_pipeline.txt = how the SR pipeline works and why (Appendix A worked example); no how-to. How-to = Readme/flashcard-help.html. study_overrides.yaml format = REVIEWER_GUIDE section 5; control-type subgroups = 5.2. docs/sr/REVIEWER_GUIDE.md = what reviewers check by hand (sections 2.2, 3.1, 3.5, 5, 6 are cited by code/tests/README, keep them; 2.2 item 5 covers the quote gate). Readme/RESOLVED_ISSUES.md and HANDOFF_archive_pre_S19.md removed in Session 41 (739b2ce): read with `git show 2923cc3:Readme/<name>`; local copy D:\AI_kcMedicalResearch_backups\2026-11-14\Readme\ |
@@ -4371,3 +4371,35 @@ Tests: +7 tests/test_s53_prompts_in_source.py, all failing first on the old code
 ROLE_FILES prompt and writing-report there; rct_search.AI_DIR; PathManager
 path and no mkdir; architecture tree).
 2603 passed, 10 deselected.
+
+## Session 53 (cont. 16) - 2026-11-30
+
+Record: PR #142 (4bdca3c, merge 491344b, merged 2026-11-30 08:17 local; CI run 46327725799 green) - prompts/ moved into SOURCE_CODE/prompts/; architecture tree updated
+
+README.md is for developers: .gitattributes adds /README.md export-ignore,
+so the user download (GitHub Download ZIP) leaves it out like HANDOFF.md.
+GitHub still shows README.md on the repo page, so it now says near the
+top (line 5, after the intro; line 3 unchanged): "This README.md is for
+developers. For users, please follow the instructions at
+Readme/Setup_Instructions_for_Users.txt" (the user's wording; README.MD
+and ,txt typos fixed; the path is a link).
+Files that ship to users pointed at README (look 26): both launchers
+("see README Step 2" -> Setup guide Step 5, where Ollama is set up),
+requirements.txt (Anaconda note -> Setup guide Step 1) and
+readme_appraisal_pipeline.txt (how to run -> Setup guide). Comments in
+SOURCE_CODE that name README stay (developers read them).
+Setup guide kept (an earlier idea to delete it was dropped). Step 2 says
+README.md and HANDOFF.md are left out and the README on GitHub is for
+developers. New sections: WHAT IS IN THE APP FOLDER, and DO NOT CHANGE
+THE APP'S FILES (SOURCE_CODE/prompts are the AI instructions for menus
+1-5; download again to restore; edit docs/ guidelines only when that
+menu's readme says so).
+tests/test_s53_user_download.py: DEV_FILES includes README.md.
+architecture.md "(count: README line 7)" is now line 9: fix in the
+developer-docs PR (architecture.md, PRD.md, decision-log.md; look 24).
+
+Tests: +7 tests/test_s53_readme_for_developers.py, all failing first on the old code
+(download without README.md; README top pointer; no README pointers in
+files users get; launchers name Setup guide Step 5; Setup guide: README
+for developers, app folder, do not change the app).
+2610 passed, 10 deselected.

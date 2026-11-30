@@ -127,7 +127,7 @@ if not exist "!PROJECT_DIR!\.env" (
     echo    NOTE: no .env file found.
     echo    To use a cloud provider (OpenAI, Anthropic, Qwen, Groq),
     echo    copy .env.example to .env and add your API key.
-    echo    To use the free local option, set up Ollama (see README Step 2).
+    echo    To use the free local option, set up Ollama (see Readme\Setup_Instructions_for_Users.txt, Step 5).
     echo   ------------------------------------------------------------
     echo.
 )

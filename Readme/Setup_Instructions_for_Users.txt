@@ -46,7 +46,9 @@ not install with Anaconda's Python.
 
 3. In the small menu that opens, click "Download ZIP".
    It is a small download: only what you need to run the
-   app (developer files such as tests are left out).
+   app. Developer files are left out, including README.md
+   and HANDOFF.md: the README.md you see on the GitHub page
+   is for developers. This guide is all you need.
 
 4. The download is a compressed folder. Open it (unzip it):
 
@@ -173,6 +175,43 @@ Most modes need an AI model. Pick whichever suits you.
 
   Menus 6 SR, 8 OCR and 9 SaMD need a provider that reads
   images: Qwen or OpenAI.
+
+
+------------------------------------------------------------
+ WHAT IS IN THE APP FOLDER
+------------------------------------------------------------
+
+  input      Put your files here, in the folder for the menu
+             you use (for example input/ocr for OCR).
+  output     Your results.
+  reports    Run logs and the in-between steps of each run.
+  Readme     One guide per menu, plus this guide and the
+             help page (10 Setup -> 3 Open Help).
+  .env       Your settings and API keys (Step 4). Keep it
+             private: do not send it to anyone.
+  docs       The guidelines each menu gives the AI, and
+             docs/OCR with your exchange rates.
+  SOURCE_CODE, scripts and assets: the app itself.
+
+The input, output and reports folders are made by the app
+the first time it starts.
+
+
+------------------------------------------------------------
+ DO NOT CHANGE THE APP'S FILES
+------------------------------------------------------------
+
+The folders SOURCE_CODE and scripts are the app.
+SOURCE_CODE/prompts holds the instructions each AI role
+follows (menus 1-5). Changing any of these files changes
+what the app does and can make the results wrong, without
+any warning. Leave them as they are.
+
+If a file was changed by mistake, download the app again
+(see UPDATING THE APP) to get the original back.
+
+Change a guideline in docs only if the guide for that menu
+(in the Readme folder) tells you to.
 
 
 ------------------------------------------------------------

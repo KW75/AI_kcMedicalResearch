@@ -14,7 +14,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 DEV_DIRS = ("tests/", "reference/", "docs/project/", ".github/")
-DEV_FILES = {"HANDOFF.md", "scripts/check_no_bom.py", "scripts/strip_bom.py",
+DEV_FILES = {"HANDOFF.md", "README.md", "scripts/check_no_bom.py",
+             "scripts/strip_bom.py",
              "scripts/sr_score_run.py", "pytest.ini", ".dockerignore"}
 NEEDED = ["SOURCE_CODE/main.py", "SOURCE_CODE/prompts/builder-prompt.md",
           "scripts/launcher.py",

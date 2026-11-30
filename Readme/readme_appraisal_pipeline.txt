@@ -2,7 +2,7 @@ README - APPRAISAL PIPELINE (menu 3, --mode appraisal)
 How a critical appraisal is produced, and what keeps it valid
 
 This file explains how the appraisal pipeline works, in general terms.
-How to run it step by step is in flashcard-help.html and README.md.
+How to run it step by step is in flashcard-help.html and Setup_Instructions_for_Users.txt.
 
 
 1. What the appraisal pipeline is for
