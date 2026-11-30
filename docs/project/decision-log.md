@@ -202,3 +202,20 @@ Stdlib only. Run it again after moving the app folder.
 **Why:** Works wherever the app is; no new package; nothing else on the
 Desktop is touched.
 **PR:** Session 53 (cont. 18), this change
+
+## 2026-11-30: Prompt files only where the app sends them
+
+**Context:** The prompt audit (Session 53 cont. 26) found that writer-,
+editor-, qa- and researcher-prompt.md were listed in role tables but never
+sent to the AI; menus 2 and 4 use prompts written in their pipeline code.
+Editing those files changed nothing, which misleads anyone maintaining them.
+
+**Decision:** Delete the four files and their table entries. Keep a prompt
+file only where the code reads it (RCT Search, --report, --revise). The RCT
+Search prompts follow search methods: no RCT filter on CENTRAL, validated
+filters only where they exist, no language limit by default, and no
+result-count checks before any search has run.
+
+**Consequences:** --list-roles prints a short note for modes without prompt
+files. The Validator verdict wording stays fixed because _validator_verdict
+reads it; a test protects it.
