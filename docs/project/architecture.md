@@ -13,6 +13,7 @@ only after the cloud gate: the job lists every destination and needs a typed
 
     AI_kcMedicalResearch/
     +-- SOURCE_CODE/
+    |   +-- prompts/           <- role prompts read by menus 1-5 (part of the app; moved here in Session 53)
     |   +-- main.py            <- CLI (parse_args, run_cli), mode dispatch, cloud gate
     |   +-- providers.py       <- call_<provider>_provider, fallback order, LOCAL_ONLY_PROVIDERS
     |   +-- streaming.py       <- streamed replies
@@ -36,7 +37,6 @@ only after the cloud gate: the job lists every destination and needs a typed
     |   +-- launcher.py        <- interactive menu
     |   +-- windows/           <- Windows launcher and setup
     |   +-- macos/             <- macOS launcher and setup
-    +-- prompts/               <- role prompts (prompts/samd/ planned)
     +-- docs/                  <- mode guidelines injected into prompts
     |   +-- project/           <- architecture.md, decision-log.md, PRD.md
     |   +-- sr/                <- REVIEWER_GUIDE.md (what reviewers check by hand)

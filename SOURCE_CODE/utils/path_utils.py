@@ -23,7 +23,7 @@ class PathManager:
         self.doc_dir = self.src_dir / "docs"  # AI reference docs
         
         # Prompts
-        self.prompts_dir = self.project_root / "prompts"
+        self.prompts_dir = self.src_dir / "prompts"  # part of the app (Session 53: moved into SOURCE_CODE)
         
         # User documentation (with mode subfolders)
         self.docs_dir = self.project_root / "docs"
@@ -53,7 +53,7 @@ class PathManager:
         main_dirs = [
             self.src_dir, self.utils_dir, self.pipelines_dir,
             self.sr_dir,  # not doc_dir: SOURCE_CODE/docs holds nothing, so it is not created (Session 41)
-            self.prompts_dir, self.docs_dir, self.readme_dir,
+            self.docs_dir, self.readme_dir,  # not prompts_dir: the prompt files ship with the app (Session 53)
             self.scripts_dir,
             self.scripts_windows_dir, self.scripts_macos_dir,
             self.input_dir, self.output_dir,

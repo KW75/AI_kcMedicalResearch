@@ -4,7 +4,7 @@ A multi-mode assistant for medical research: coding, writing, critical appraisal
 
 
     Version: 3.0.0
-    Tests: 2596 passed, 10 deselected
+    Tests: 2603 passed, 10 deselected
            (reproduce with `python -m pytest -m "not live" --tb=short -q`)
     CI: GitHub Actions - Green
     GitHub: https://github.com/KW75/AI_kcMedicalResearch

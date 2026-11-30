@@ -159,7 +159,7 @@ DOCS_SEARCH         = DOCS_DIR / "search"
 DOCS_SR             = DOCS_DIR / "sr"
 
 # AI prompt files
-AI_DIR = BASE_DIR / "prompts"
+AI_DIR = BASE_DIR / "SOURCE_CODE" / "prompts"   # part of the app (Session 53: moved into SOURCE_CODE)
 
 # Input folders (auto-loaded at startup per mode)
 INPUT_DIR           = BASE_DIR / "input"

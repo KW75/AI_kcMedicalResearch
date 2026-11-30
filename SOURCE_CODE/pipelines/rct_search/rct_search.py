@@ -25,7 +25,7 @@ INPUT_DIR = BASE / "input"
 OUTPUT_RCT_SEARCH = BASE / "output" / "rct_search"
 REPORTS_DIR = BASE / "reports"
 DOCS_RCT_SEARCH = PROJECT_ROOT / "docs" / "rct_search"
-AI_DIR = PROJECT_ROOT / "prompts"
+AI_DIR = SOURCE_CODE_DIR / "prompts"  # part of the app (Session 53: moved into SOURCE_CODE)
 INPUT_SR = INPUT_DIR / "sr"
 
 

@@ -48,8 +48,8 @@ so those catches happen at session open, not mid-work.
 
 | Component      | Status |
 |----------------|--------|
-| Tests | 2596 passed, 10 deselected (Session 53 (cont. 14), +9 tests/test_s53_user_download.py) |
-| Branch | PR #140: main = f8367f2. Before it: PR #139 86c34d9, PR #138 d40f12b, PR #137 fa7cf6a |
+| Tests | 2603 passed, 10 deselected (Session 53 (cont. 15), +7 tests/test_s53_prompts_in_source.py) |
+| Branch | PR #141: main = 5645030. Before it: PR #140 f8367f2, PR #139 86c34d9, PR #138 d40f12b |
 | CI | PR #9: green (2 of 2) at every Session 41 commit checked and at 545af00, 678fadc, 265fe63 and fc3e79e and b56845d and 569fbb8 and b0cd52a, 86d9a9c, 38ea78a (Session 42), 9b5bc25, e6eb7f6, 359d307, 111178c, cc09801, 1f871ab, d318293, 48a306d, 77c0a4f, 62f3fc5, 6f10383, f38c39b, a573c99, 3055352, 6a84f95, 84e8a6b, 431b9cc, d60aa4a, f7fb082, 6d8fd1b, 4e6ec48, c76dc0e, b9b7204, 87f753e, da71fd5, 932b2f1, 8ed5b11, 40e0fce, 769c51b, 2868e90, 8dc7213, fdc59f7, 3c8c4fb, ad97ab8 (Sessions 43-46; 4487f13 failed CI and was reverted by 3055352). Earlier red at 6d61ed2 (CI .env default reached the SR provider check; fixed via ns.provider_explicit). main: green at d5cdb05 (PR #9, 44147187803), 109d971 (44147671111), 34f710f (PR #10, 44200691154), 8ecbdda (PR #11, 44207187118), b0061b8 (PR #12, 44217821419); earlier aa929ec (PR #8, 1282 passed, 10 deselected, both jobs). Runs only on push to main and PRs to main (ci.yml lines 4-7) |
 | Version | 3.0.0 (bumped Session 50 from 2.8.1 at the user's request: OCR -> Finance PR #94-#95, the OCR menu tweaks, and the author's signature 'Dr. Keith KW CHAN' + https://kw75.github.io/Credential/ (link in magenta) in the banners. Tag v3.0.0 on 3e32b98 (PR #96 merge); GitHub release 'v3.0.0 (Session 50)', Latest, published 2026-11-27 by D:\publish_v300.py after main showed VERSION 3.0.0. The user wrote '3.0'; 3.0.0 is the three-part form every version place uses. 2.8.1: tag v2.8.1 on 859834a, release 'v2.8.1 (Session 50)'.) |
 | SR docs | Readme/readme_sr_pipeline.txt = how the SR pipeline works and why (Appendix A worked example); no how-to. How-to = Readme/flashcard-help.html. study_overrides.yaml format = REVIEWER_GUIDE section 5; control-type subgroups = 5.2. docs/sr/REVIEWER_GUIDE.md = what reviewers check by hand (sections 2.2, 3.1, 3.5, 5, 6 are cited by code/tests/README, keep them; 2.2 item 5 covers the quote gate). Readme/RESOLVED_ISSUES.md and HANDOFF_archive_pre_S19.md removed in Session 41 (739b2ce): read with `git show 2923cc3:Readme/<name>`; local copy D:\AI_kcMedicalResearch_backups\2026-11-14\Readme\ |
@@ -4332,3 +4332,42 @@ leaves out developer files; archive = tracked minus developer files; rules
 anchored and never on the app; Setup guide model, Setup menu, vision model;
 README without Session 29; HANDOFF keeps the README-only lines; SR readme).
 2596 passed, 10 deselected.
+
+## Session 53 (cont. 15) - 2026-11-30
+
+Record: PR #141 (5b20c7c, merge 5645030, merged 2026-11-30 07:21 local; CI run 46322625681 green) - user download without developer files; Setup guide rewrite; README notes to HANDOFF
+
+Role prompts moved: prompts/ -> SOURCE_CODE/prompts/ (git mv, history
+kept, text unchanged). Look 22: all 14 *-prompt.md files are read by the
+app (menus 1-5: Coding builder/reviewer/tester; Writing writer/editor/qa
+and writing-report; Appraisal appraisal/methodologist/summariser; Search
+researcher; RCT Search formulator/searcher/validator), so they are not
+obsolete (4487f13 once moved them out by mistake). At the top level they
+looked like a settings folder users might edit; now they sit with the code.
+Paths changed: main.py AI_DIR, rct_search.py AI_DIR, path_utils
+prompts_dir. PathManager no longer creates a prompts folder at start: the
+files ship with the app, and an empty folder would only hide a missing
+file (rct_search skips a role whose prompt is missing). The RCT tests
+patch AI_DIR to a temp folder, so they did not change.
+The PR script now commits on the branch before the repo
+tests: test_s53_user_download compares git archive HEAD with
+git ls-files, so an uncommitted git mv failed it (first apply).
+docs/project/architecture.md: the tree shows prompts/ under SOURCE_CODE/;
+the "(prompts/samd/ planned)" note is gone (SaMD frozen since PR #126).
+tests/test_s53_user_download.py: NEEDED includes
+SOURCE_CODE/prompts/builder-prompt.md (the download must carry them).
+Look 23: the coding roles get docs/coding/ files (DOCS_CODING in main.py),
+not docs/project/; builder- and reviewer-prompt.md name
+docs/project/PRD.md in their text only.
+
+Next (not in this PR): a fingerprint check that warns when a shipped
+prompt was edited; clean the damaged prompt text (\# headings and a blank
+line after every line in appraisal/methodologist/summariser, lost dashes
+such as "23 sentences"), with a real run before and after; PathManager
+still creates an empty tests/ folder at start (seen in the download check).
+
+Tests: +7 tests/test_s53_prompts_in_source.py, all failing first on the old code
+(files in SOURCE_CODE/prompts; no top-level prompts/; main.AI_DIR; every
+ROLE_FILES prompt and writing-report there; rct_search.AI_DIR; PathManager
+path and no mkdir; architecture tree).
+2603 passed, 10 deselected.
