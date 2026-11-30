@@ -48,8 +48,8 @@ so those catches happen at session open, not mid-work.
 
 | Component      | Status |
 |----------------|--------|
-| Tests | 2705 passed, 10 deselected (Session 53 (cont. 27), +10 tests/test_s53_appraisal_limit.py) |
-| Branch | PR #153: main = 488f15f. Before it: PR #152 0b27eab, PR #151 bdf24c9, PR #150 472e422 |
+| Tests | 2716 passed, 10 deselected (Session 53 (cont. 28), +11 tests/test_s53_appraisal_honesty.py) |
+| Branch | PR #154: main = d3c6745. Before it: PR #153 488f15f, PR #152 0b27eab, PR #151 bdf24c9 |
 | CI | PR #9: green (2 of 2) at every Session 41 commit checked and at 545af00, 678fadc, 265fe63 and fc3e79e and b56845d and 569fbb8 and b0cd52a, 86d9a9c, 38ea78a (Session 42), 9b5bc25, e6eb7f6, 359d307, 111178c, cc09801, 1f871ab, d318293, 48a306d, 77c0a4f, 62f3fc5, 6f10383, f38c39b, a573c99, 3055352, 6a84f95, 84e8a6b, 431b9cc, d60aa4a, f7fb082, 6d8fd1b, 4e6ec48, c76dc0e, b9b7204, 87f753e, da71fd5, 932b2f1, 8ed5b11, 40e0fce, 769c51b, 2868e90, 8dc7213, fdc59f7, 3c8c4fb, ad97ab8 (Sessions 43-46; 4487f13 failed CI and was reverted by 3055352). Earlier red at 6d61ed2 (CI .env default reached the SR provider check; fixed via ns.provider_explicit). main: green at d5cdb05 (PR #9, 44147187803), 109d971 (44147671111), 34f710f (PR #10, 44200691154), 8ecbdda (PR #11, 44207187118), b0061b8 (PR #12, 44217821419); earlier aa929ec (PR #8, 1282 passed, 10 deselected, both jobs). Runs only on push to main and PRs to main (ci.yml lines 4-7) |
 | Version | 3.0.0 (bumped Session 50 from 2.8.1 at the user's request: OCR -> Finance PR #94-#95, the OCR menu tweaks, and the author's signature 'Dr. Keith KW CHAN' + https://kw75.github.io/Credential/ (link in magenta) in the banners. Tag v3.0.0 on 3e32b98 (PR #96 merge); GitHub release 'v3.0.0 (Session 50)', Latest, published 2026-11-27 by D:\publish_v300.py after main showed VERSION 3.0.0. The user wrote '3.0'; 3.0.0 is the three-part form every version place uses. 2.8.1: tag v2.8.1 on 859834a, release 'v2.8.1 (Session 50)'.) |
 | SR docs | Readme/readme_sr_pipeline.txt = how the SR pipeline works and why (Appendix A worked example); no how-to. How-to = Readme/flashcard-help.html. study_overrides.yaml format = REVIEWER_GUIDE section 5; control-type subgroups = 5.2. docs/sr/REVIEWER_GUIDE.md = what reviewers check by hand (sections 2.2, 3.1, 3.5, 5, 6 are cited by code/tests/README, keep them; 2.2 item 5 covers the quote gate). Readme/RESOLVED_ISSUES.md and HANDOFF_archive_pre_S19.md removed in Session 41 (739b2ce): read with `git show 2923cc3:Readme/<name>`; local copy D:\AI_kcMedicalResearch_backups\2026-11-14\Readme\ |
@@ -4838,3 +4838,40 @@ section 6); optional RCT Search run with the PR #153 prompts.
 
 Tests: +10 tests/test_s53_appraisal_limit.py, all failing first on the old code.
 2705 passed, 10 deselected.
+
+## Session 53 (cont. 28) - 2026-12-01
+
+PR: Appraisal: no invented risk-of-bias reasons; GRADE domains before steps; LaTeX safety net; clearing old results (branch s53-appraisal-honesty).
+
+Why: Ang run 053108 (gemma4:e4b, after PR #154) passed signs, randomisation and
+missing data, but:
+- GRADE arithmetic wrong again (two downgrades named, final level still Moderate;
+  same in run 225914). The guide listed the final level before the domains.
+- Three details not in the PDF were invented: dropouts "1 from each group",
+  "rescheduling/return visits" for drug-diary breaches, an implicit
+  intention-to-treat analysis (run 225914 invented recruitment clinics).
+- Indirectness not downgraded for the NFR threshold; "$\rightarrow$" LaTeX in the
+  text; section 7 copied the instruction line.
+Decision (Dr. Chan, 2026-12-01): the NFR threshold is a surrogate outcome
+(physiological measure in place of how patients feel or function), so indirectness
+is downgraded. Expected Ang main-outcome grade: High - 1 (risk of bias)
+- 1 (indirectness) - 1 (imprecision) = Very Low. The guide keeps a neutral example.
+
+Changes:
+- appraisal-guide.md section 5: every risk-of-bias reason from the article, else
+  "not reported"; missing-data reasons only if given, else "not reported by group".
+  Section 6: judge on clinical outcomes, not a surrogate alone. Section 7: five
+  domains first (downgrade / no downgrade each), then the steps, then the final
+  level; surrogate defined; "Write your results, not these instructions."
+- scoring-criteria.md: same missing-data rule.
+- appraisal.py: _clean_latex() wraps _strip_fences(): $\rightarrow$, $\geq$,
+  $\leq$, $\pm$, $\times$ ... become ->, >=, <=, +/-, x; amounts like $10,000 untouched.
+- readme_appraisal_pipeline.txt: known limit (invented details); section 8 says
+  the app adds the AI statement (code since PR #150); LaTeX note.
+- Setup guide: new CLEARING OLD RESULTS section. Help page: folders note and
+  appraisal warning.
+- tests/test_s53_appraisal_honesty.py: 11 tests, failed first on the old files.
+Tests: 2716 passed, 10 deselected (pytest -m "not live").
+Previous: PR #154 (6f69141, merge d3c6745, merged 2026-12-01 05:27 local; CI run 46516569880 green) - Appraisal: local article limit from the guideline size; sign rule; five GRADE domains
+Open: rerun Ang with the new guide; rebuild the colleague zip (D:\s53_make_zip.py
+with the new main).

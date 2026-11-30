@@ -20,7 +20,8 @@ when it does not report something.
 | Measurement of the outcome | Appropriate method; assessors blinded, or the outcome cannot be influenced by knowing the allocation | Assessors aware of allocation, but assessment unlikely to be influenced | Assessment likely influenced by knowing the allocation, or measured differently between groups |
 | Selection of the reported result | Pre-specified analysis plan (protocol or registration) followed | No pre-specified plan available, but no sign of selection | Result likely selected from several outcomes or analyses |
 
-State the % missing and the reasons in each group.
+State the % missing and the reasons in each group if the article gives
+them; otherwise write "not reported by group". Do not infer reasons.
 
 **Overall RoB 2:** Low = all domains Low. Some concerns = at least one
 domain Some concerns and none High. High = any domain High, or Some

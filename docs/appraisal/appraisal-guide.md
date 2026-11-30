@@ -47,7 +47,11 @@ RCT: RoB 2. Cohort: CASP cohort. Case-control: CASP case-control.
 Analytical cross-sectional: JBI. Systematic review: AMSTAR 2.
 Rate each domain or item from the scoring-criteria table. For RoB 2, rate a
 domain whose method the article does not report as Some concerns, not Low.
-For missing outcome data, state the % missing and the reasons in each group.
+Base every reason on what the article says. If the article does not say
+it (for example intention-to-treat, how dropouts split between groups,
+extra visits), write "not reported"; never infer it from the design.
+For missing outcome data, state the % missing and the reasons in each group
+if the article gives them; otherwise write "not reported by group".
 Rate overall bias on the scale of the tool applied:
 - RoB 2 (RCT): **Low / Some concerns / High**
 - AMSTAR 2 (systematic review): **High / Moderate / Low / Critically Low**
@@ -62,10 +66,14 @@ Summarise the key bias domains that drove the rating.
 - Is the intervention feasible in your setting?
 - Do the benefits outweigh harms at the observed effect size?
 - Any important safety signals?
+- Judge on the clinical outcomes (how patients feel, function or survive),
+  not on a surrogate outcome alone.
 
 ### 7. Overall Judgement
-- Quality of evidence: High / Moderate / Low / Very Low (GRADE language). Show the GRADE steps for the main outcome as in scoring-criteria.md, e.g. High - 1 (risk of bias) = Moderate
-- Check all five GRADE domains for the main outcome: risk of bias, inconsistency, indirectness (a surrogate outcome counts), imprecision (small sample or wide CI), publication bias. State each one, even when there is no downgrade.
+- Check all five GRADE domains for the main outcome first: risk of bias, inconsistency, indirectness (a surrogate outcome counts: a lab, physiological or imaging measure, such as a reflex threshold or a blood marker, used in place of how patients feel, function or survive), imprecision (small sample or wide CI), publication bias. For each domain write "downgrade" or "no downgrade" and one reason.
+- Show the GRADE steps for the main outcome as in scoring-criteria.md: the start level, then minus 1 for every domain marked "downgrade" above, e.g. High - 1 (risk of bias) - 1 (inconsistency) = Low. The final level must match the number of downgrades.
+- Quality of evidence: the final level from the steps (High / Moderate / Low / Very Low, GRADE language).
+- Write your results, not these instructions.
 - Should this evidence change practice? (Yes / No / Uncertain — with brief justification)
 - Suggested next step: (e.g. seek confirmatory trials, update guideline, no action needed)
 
