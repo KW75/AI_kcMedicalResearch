@@ -48,8 +48,8 @@ so those catches happen at session open, not mid-work.
 
 | Component      | Status |
 |----------------|--------|
-| Tests | 2653 passed, 10 deselected (Session 53 (cont. 21), +5 tests/test_s53_start_here.py) |
-| Branch | PR #147: main = 9a6d1d6. Before it: PR #146 4f57df7, PR #145 2fdd902, PR #144 7b4215f |
+| Tests | 2656 passed, 10 deselected (Session 53 (cont. 22), +3 tests/test_s53_tidy_paths.py) |
+| Branch | PR #148: main = 18fecad. Before it: PR #147 9a6d1d6, PR #146 4f57df7, PR #145 2fdd902 |
 | CI | PR #9: green (2 of 2) at every Session 41 commit checked and at 545af00, 678fadc, 265fe63 and fc3e79e and b56845d and 569fbb8 and b0cd52a, 86d9a9c, 38ea78a (Session 42), 9b5bc25, e6eb7f6, 359d307, 111178c, cc09801, 1f871ab, d318293, 48a306d, 77c0a4f, 62f3fc5, 6f10383, f38c39b, a573c99, 3055352, 6a84f95, 84e8a6b, 431b9cc, d60aa4a, f7fb082, 6d8fd1b, 4e6ec48, c76dc0e, b9b7204, 87f753e, da71fd5, 932b2f1, 8ed5b11, 40e0fce, 769c51b, 2868e90, 8dc7213, fdc59f7, 3c8c4fb, ad97ab8 (Sessions 43-46; 4487f13 failed CI and was reverted by 3055352). Earlier red at 6d61ed2 (CI .env default reached the SR provider check; fixed via ns.provider_explicit). main: green at d5cdb05 (PR #9, 44147187803), 109d971 (44147671111), 34f710f (PR #10, 44200691154), 8ecbdda (PR #11, 44207187118), b0061b8 (PR #12, 44217821419); earlier aa929ec (PR #8, 1282 passed, 10 deselected, both jobs). Runs only on push to main and PRs to main (ci.yml lines 4-7) |
 | Version | 3.0.0 (bumped Session 50 from 2.8.1 at the user's request: OCR -> Finance PR #94-#95, the OCR menu tweaks, and the author's signature 'Dr. Keith KW CHAN' + https://kw75.github.io/Credential/ (link in magenta) in the banners. Tag v3.0.0 on 3e32b98 (PR #96 merge); GitHub release 'v3.0.0 (Session 50)', Latest, published 2026-11-27 by D:\publish_v300.py after main showed VERSION 3.0.0. The user wrote '3.0'; 3.0.0 is the three-part form every version place uses. 2.8.1: tag v2.8.1 on 859834a, release 'v2.8.1 (Session 50)'.) |
 | SR docs | Readme/readme_sr_pipeline.txt = how the SR pipeline works and why (Appendix A worked example); no how-to. How-to = Readme/flashcard-help.html. study_overrides.yaml format = REVIEWER_GUIDE section 5; control-type subgroups = 5.2. docs/sr/REVIEWER_GUIDE.md = what reviewers check by hand (sections 2.2, 3.1, 3.5, 5, 6 are cited by code/tests/README, keep them; 2.2 item 5 covers the quote gate). Readme/RESOLVED_ISSUES.md and HANDOFF_archive_pre_S19.md removed in Session 41 (739b2ce): read with `git show 2923cc3:Readme/<name>`; local copy D:\AI_kcMedicalResearch_backups\2026-11-14\Readme\ |
@@ -4562,3 +4562,31 @@ prompt text clean-up.
 Tests: +5 tests/test_s53_start_here.py, all failing first on the
 old code.
 2653 passed, 10 deselected.
+
+## Session 53 (cont. 22) - 2026-11-30
+
+Record: PR #148 (106e559, merge 18fecad, merged 2026-11-30 16:54 local; CI run 46385332177 green) - START_HERE.txt; user zip without .gitignore/.gitattributes; Setup guide Step 3 fixes
+
+Tidy-up before the colleague zip. PathManager no longer has tests_dir, so a
+user's copy no longer gets an empty tests/ folder at first start (only a git
+clone has tests/; nothing in the app used tests_dir). DOC_FILES_BY_ROLE: the
+dead docs/coding/PRD.md, architecture.md and decision-log.md entries removed
+(those files live in docs/project/, developer-only); Builder keeps
+coding-standards.md, Tester keeps test-strategy.md, Reviewer lists none. It is
+read only by list_roles (prints prompt and guideline files), so what the AI is
+sent is unchanged. architecture.md: the known gap is now marked fixed.
+Checked in a user download built from the new code: main.py --version makes
+input/, output/ and reports/ and no tests/.
+
+Correction to the Session 53 (cont. 15) note: the prompts did not lose their
+dashes. "2-3 sentences" etc. hold U+2013 en dashes and U+2014 em dashes; the
+cp950 console could not show them (D:\s53_look32.py, UTF-8 output). The real
+damage is in appraisal-, methodologist- and summariser-prompt.md only: \#,
+\-, \*\*, 1\. escapes, &#x20; for a space, and a blank line after every line.
+
+Next: clean those three prompts (show every line before and after; real
+appraisal run before and after); prompt fingerprint warning; rebuild the
+colleague zip.
+
+Tests: +3 tests/test_s53_tidy_paths.py, all failing first on the old code.
+2656 passed, 10 deselected.

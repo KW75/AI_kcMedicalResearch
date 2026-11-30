@@ -41,8 +41,6 @@ class PathManager:
         self.output_dir = self.project_root / "output"
         self.reports_dir = self.project_root / "reports"
  
-        # Tests
-        self.tests_dir = self.project_root / "tests"
         
         # Ensure all directories exist
         self._ensure_directories()
@@ -57,8 +55,7 @@ class PathManager:
             self.scripts_dir,
             self.scripts_windows_dir, self.scripts_macos_dir,
             self.input_dir, self.output_dir,
-            self.reports_dir,
-            self.tests_dir
+            self.reports_dir,  # not tests/: only a git clone has it; users' copies must not get an empty one (Session 53)
         ]
         
         for d in main_dirs:
