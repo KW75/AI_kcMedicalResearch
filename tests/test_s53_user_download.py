@@ -57,7 +57,8 @@ def test_download_leaves_out_developer_files():
 def test_download_is_the_app_and_nothing_is_missing():
     tracked = {n for n in _git("ls-files", "-z").decode("utf-8").split("\0") if n}
     names = _download()
-    assert names == {n for n in tracked if not _is_dev(n)}
+    assert names == {n for n in tracked if not _is_dev(n)
+                     and n not in (".gitignore", ".gitattributes")}
     for rel in NEEDED:
         assert rel in names, rel
 

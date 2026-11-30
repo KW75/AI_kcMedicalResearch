@@ -69,6 +69,7 @@ or --confirm-cloud.
     +-- .gitignore
     +-- pytest.ini
     +-- requirements.txt       <- the one requirements file, exact pins (launchers and CI)
+    +-- START_HERE.txt         <- first file users see in the download: how to start; points to the Setup guide
     +-- README.md              <- developer readme (GitHub front page); points users to the Setup guide
 
 ## Core Components
@@ -224,6 +225,9 @@ effort. Other systems: nothing is made. Only the five names are replaced.
 Tests use a temporary Desktop and fake PowerShell and osascript.
 
 ## User download
+
+Session 53 (cont. 21): `/.gitignore` and `/.gitattributes` are export-ignore too - users never need them; git clone, CI and git archive still read the attributes. `START_HERE.txt` at the root is the first file users see in the unzipped folder; it points to `Readme/Setup_Instructions_for_Users.txt`.
+
 Users download the app with GitHub "Download ZIP", which is a git archive of
 main and honours export-ignore in .gitattributes. Left out: `/tests`,
 `/reference`, `/HANDOFF.md`, `/README.md`, `/docs/project`, `/.github`,
