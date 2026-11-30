@@ -78,6 +78,7 @@ bash scripts/macos/Mac_kcMedicalResearch_CLI.sh</pre></td></tr>
     <tr><td><code>reports/&lt;mode&gt;/</code></td><td>logs and records, for checking what the AI was given and said</td></tr>
   </table>
   <div class="ok">These folders are never sent to GitHub (they are in <code>.gitignore</code>), so patient files and results stay on this computer. The app creates them when needed.</div>
+  <p>The app never deletes old results. Delete files you no longer need yourself; how is in the Setup guide, CLEARING OLD RESULTS.</p>
   <div class="section-label">Or run from a terminal</div>
 <pre>Windows:  .venv\Scripts\activate
 Mac:      source .venv/bin/activate
@@ -149,7 +150,7 @@ Both:     python SOURCE_CODE/main.py --mode writing</pre>
     <tr><td><code>output/appraisal/</code></td><td><code>APPRAISAL_&lt;article&gt;_&lt;time&gt;.md</code> and .docx</td></tr>
     <tr><td><code>reports/appraisal/</code></td><td>a process log per article and a session summary</td></tr>
   </table>
-  <div class="warn">Judgements (risk of bias, certainty of evidence, applicability) are the AI's reading of the text. Check them against the article.</div>
+  <div class="warn">Judgements (risk of bias, certainty of evidence, applicability) are the AI's reading of the text. Check them against the article. A local model can also invent details the article does not report.</div>
   <div class="section-label">Details</div>
   <p><a href="readme_appraisal_pipeline.txt">readme_appraisal_pipeline.txt</a></p>
 </div></div>

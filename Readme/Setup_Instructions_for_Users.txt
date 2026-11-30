@@ -294,6 +294,26 @@ Finance run is used for that run only.
 
 
 ------------------------------------------------------------
+ CLEARING OLD RESULTS
+------------------------------------------------------------
+
+The app never deletes anything. Each run adds new files to
+the output and reports folders, so they grow over time.
+
+  - You can delete files and folders inside input, output
+    and reports at any time (Explorer on Windows, Finder on
+    a Mac). The app is not affected: it makes the folders
+    again when it needs them.
+  - First copy anything you still need to another place.
+  - Keep input/sr/study_overrides.yaml if you use the SR
+    menu: it holds the reviewer's corrections.
+  - Keep docs/OCR: it holds your exchange rates.
+  - OCR, SaMD and SR files can hold personal or patient
+    data. Delete them when you no longer need them, then
+    empty the Recycle Bin (Windows) or the Trash (Mac).
+
+
+------------------------------------------------------------
  UPDATING THE APP
 ------------------------------------------------------------
 

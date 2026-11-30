@@ -442,4 +442,32 @@ def parse_direct_instructions(raw: str) -> list:
     return lines
 
 
+# Session 53 PR F: safety net for LaTeX symbols in the AI reply.
+# Only the exact symbols below, written between dollar signs, are changed;
+# plain amounts such as $10,000 are left alone.
+import re as _re_latex
 
+_LATEX_SYMBOLS = {
+    "rightarrow": "->", "Rightarrow": "=>", "to": "->", "leftarrow": "<-",
+    "geq": ">=", "ge": ">=", "leq": "<=", "le": "<=",
+    "pm": "+/-", "times": "x", "approx": "~", "neq": "!=",
+}
+_LATEX_RE = _re_latex.compile(
+    r"\$\s*\\("
+    + "|".join(sorted(_LATEX_SYMBOLS, key=len, reverse=True))
+    + r")\s*\$")
+
+
+def _clean_latex(text):
+    """Turn the LaTeX symbols in _LATEX_SYMBOLS into plain text."""
+    if not isinstance(text, str):
+        return text
+    return _LATEX_RE.sub(lambda m: _LATEX_SYMBOLS[m.group(1)], text)
+
+
+_strip_fences_raw = _strip_fences
+
+
+def _strip_fences(text, *args, **kwargs):  # noqa: F811
+    """Original _strip_fences, then the LaTeX safety net."""
+    return _clean_latex(_strip_fences_raw(text, *args, **kwargs))

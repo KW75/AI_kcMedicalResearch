@@ -96,6 +96,10 @@ on the AI's answer. In particular:
   - Judgements (risk of bias, certainty of evidence, applicability) are
     the AI's reading of the text. They can be too lenient or too harsh,
     and an item the paper does not report may be treated as done.
+  - A local model can invent details the paper does not report. In
+    test runs it invented how dropouts split between groups, extra
+    visits, an intention-to-treat analysis and recruitment sites.
+    Check every risk-of-bias reason against the methods.
   - The AI knows only the article and its own training. It does not look
     up trial registrations, protocols, corrections or later papers.
   - Direct instructions are followed with high priority, so a leading
@@ -123,9 +127,10 @@ on the AI's answer. In particular:
   output/appraisal/   APPRAISAL_<article>_<YYYYMMDD_HHMMSS>.md and .docx
                       - the report.
   reports/appraisal/  a process log per article and a session summary.
-The guidelines ask the AI to end every report with a statement that it
-was produced by AI. Check that it is there, and keep it when the text is
-shared or reused.
+The app adds a statement to the end of every report that it was
+produced by AI. Keep it when the text is shared or reused. A few maths
+symbols the AI may write as LaTeX code are turned into plain text
+(->, >=, <=, +/-).
 
 
 9. Responsibility
