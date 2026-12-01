@@ -247,6 +247,9 @@ def run(base_dir, *, say=print, input_fn=input, now=None) -> list[str]:
             if sheet is None:
                 return usable
         df = table.read_table(path, sheet)
+        from . import coding as _coding  # data coding (codebook) intake
+        from pathlib import Path as _Path
+        df = _coding.apply_folder_codebooks(df, _Path(path).parent)
     except table.TableError as e:
         show(f"Could not read {name}: {e}")
         _write_log(run_dir, log)
