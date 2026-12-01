@@ -438,3 +438,10 @@ Session 53 (PR #170) - easier column prompts; settings file only for trial-like 
   names; nothing is written for data like WDBC. You never have to create it: open it in VS Code to
   check and correct the group column, arm labels (arms_confirmed = true when confirmed), visits,
   outcomes and baseline variables. A settings file the app cannot read is never overwritten.
+
+Session 53 (PR #171) - settings file only for trial-like data
+- <data file name>.study.json is made automatically when a data file is loaded, but now only when
+  a group column or visit columns (wk0_, wk16_, ...) are found in the column names, or the settings
+  come from an example file. For data like WDBC the screen says "no settings file saved".
+- You never have to create the file yourself; open it in VS Code to check and correct it.
+- An existing settings file is still read and kept as before.
