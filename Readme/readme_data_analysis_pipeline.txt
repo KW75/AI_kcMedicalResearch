@@ -477,3 +477,12 @@ Session 53 (PR #174) - quieter codebook line, safer clustering, one-line ranges
 - A cluster under 1% of the rows gets a warning; a cluster with fewer than 3 rows is left out of
   the cluster_k<k> column (those rows are missing there), so Comparison never gets a group of 1.
 - Plausible ranges (option 7) can be typed on one line: age, 13, 20 (age, , 20 = no lower limit).
+
+Session 53 (PR #175) - safer plausible ranges, better group prompt
+- Option 7: a range typed with the lowest value higher than the highest (e.g. age, 23, 20) is refused
+  (it used to be swapped). A range that would set more than half of a column's values to missing
+  shows a WARNING and needs y to apply (Enter = no).
+- Comparison / Effect size group prompt: the column lists are made again at every prompt, so a column
+  made in the session (cluster_k<k> from Clustering) is offered as [Enter = #n cluster_k<k>].
+  Suggestions list cluster columns first, then text columns, then small whole-number counts.
+- Enter at the group prompt with no default asks again (0 = cancel).
