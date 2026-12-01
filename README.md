@@ -344,6 +344,7 @@ them; gaps are closed issues. Closed issues up to Session 40: `git show 2923cc3:
 |----|-------|----------|------------|
 | 2  | WeasyPrint not installed; PDF report falls back to HTML | Medium | |
 | 3  | Anthropic and Gemini geo-restricted from dev machine | Low | VPN or skip. Blocks the planned Anthropic -> Gemini switch. |
+| 70 | Appraisal: GRADE final level is the model's own arithmetic and can be wrong (run 062734: High - 3 = Moderate, should be Very Low) | High |  |
 
 
 #9 (SD/SE confusion) and #10 (within- vs between-group) are mitigated by the
