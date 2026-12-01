@@ -6,7 +6,7 @@ A multi-mode assistant for medical research: coding, writing, critical appraisal
 
 
     Version: 3.0.0
-    Tests: 2753 passed, 10 deselected
+    Tests: 2760 passed, 10 deselected
            (reproduce with `python -m pytest -m "not live" --tb=short -q`)
     CI: GitHub Actions - Green
     GitHub: https://github.com/KW75/AI_kcMedicalResearch
@@ -344,7 +344,6 @@ them; gaps are closed issues. Closed issues up to Session 40: `git show 2923cc3:
 |----|-------|----------|------------|
 | 2  | WeasyPrint not installed; PDF report falls back to HTML | Medium | |
 | 3  | Anthropic and Gemini geo-restricted from dev machine | Low | VPN or skip. Blocks the planned Anthropic -> Gemini switch. |
-| 70 | Appraisal: GRADE level now calculated by the app (Session 53 cont. 30); open: live Ang rerun, upgrades not calculated, the Evidence Quality Statement can still give the model's level | High |  |
 
 
 #9 (SD/SE confusion) and #10 (within- vs between-group) are mitigated by the
