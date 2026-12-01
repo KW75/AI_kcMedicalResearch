@@ -5112,3 +5112,14 @@ Branch s53-da-trial.
   test_menu_invalid_choice used '5' as the invalid choice; now '9'. Tests +7. 2795 passed.
 - Open: per-protocol run (Withdraw), binary outcomes (RD/RR/OR), mixed model (Table 4, statsmodels
   approved), live comparison with the external reference tables.
+
+## Session 53 (cont. 39) - 2026-12-01
+- PR #166 (branch s53-da-study): data_analysis study settings. New study.py: <data>.study.json next to the data
+  (group, arm labels, arms_confirmed, baseline/follow-up prefixes, outcomes, baseline variables); built from
+  examples/study_ankle_prolo.json or detected from column names, saved, reused; unreadable file never overwritten.
+  trial.py now generic (settings-driven). Column prompts accept names; Enter at group prompt = saved group.
+- Readme/readme_data_analysis_pipeline.txt: Session 53 section (codebook, cleaning, scores, Trial tables vs
+  Comparison, study settings, new data set steps).
+- Tests: 2801 passed. Group_random_wk52 labels still ASSUMED (1 = prolotherapy, 0 = control).
+- Next: mixed model (statsmodels), binary outcomes, per-protocol.
+
