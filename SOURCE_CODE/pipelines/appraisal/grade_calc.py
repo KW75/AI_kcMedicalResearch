@@ -235,5 +235,15 @@ def apply_grade_check(text: str, design: str | None = None) -> tuple[str, GradeR
     if not lines[h].endswith("\n"):
         lines[h] += "\n"
     lines.insert(h + 1, f"{line}\n\n")
+    if result.mismatch:
+        # Known Issue #70 (g): the model's Evidence Quality Statement repeats its
+        # own level; put the app's level above it (the model's text is kept).
+        for i, ln in enumerate(lines):
+            if re.match(r"^\s*#{1,6}\s*Evidence Quality Statement\b", ln, re.I):
+                if not lines[i].endswith("\n"):
+                    lines[i] += "\n"
+                lines.insert(i + 1, (
+                    f"Note from the app: the GRADE level is {result.level}, not "
+                    f"{result.model_level} as written below (see section 7).\n\n"))
+                break
     return "".join(lines), result
-

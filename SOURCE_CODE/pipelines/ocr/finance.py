@@ -99,6 +99,13 @@ def _rate_line(code, rate, when):
     return f"  {code}  {_rate(rate)}  " + (f"set {when}" if when else "(no date)")
 
 
+RATE_PROMPT = (
+    "To override default rate for this run only; key in currency and new "
+    "rate (e.g. USD 7.79) after the \":\" at end of line and press enter. "
+    "Enter with empty line will use the default rate: ")
+ANOTHER_PROMPT = "Another currency and new rate, or press Enter to continue: "
+
+
 def ask_rates(used, book, input_fn, log, path):
     """List the default rates of only the currencies used; a typed currency
     and rate (e.g. USD 7.79) overrides one for this run only (Session 53:
@@ -117,12 +124,10 @@ def ask_rates(used, book, input_fn, log, path):
         return {}
     log(f"  {RUN_ONLY_NOTE}")
     changes = {}
+    prompt = RATE_PROMPT
     while True:
         try:
-            answer = input_fn(
-                "To override default rate for this run only; key in currency and new "
-                "rate (e.g. USD 7.79) after the \":\" at end of line and press enter. "
-                "Enter with empty line will use the default rate: ").strip()
+            answer = input_fn(prompt).strip()
         except EOFError:
             log("No keyboard: rates used as listed.")
             return changes
@@ -143,9 +148,11 @@ def ask_rates(used, book, input_fn, log, path):
         if rate is None:
             log(f"  Not understood: {answer!r} - key in a currency listed above "
                 f"and its new rate, e.g. USD 7.79")
+            prompt = RATE_PROMPT
             continue
         code = toks[0].upper()
         changes[code] = rate
+        prompt = ANOTHER_PROMPT
         log(f"  {code} = {_rate(rate)} {local} for this run only (not saved)")
 
 

@@ -48,15 +48,15 @@ so those catches happen at session open, not mid-work.
 
 | Component      | Status |
 |----------------|--------|
-| Tests | 2753 passed, 10 deselected (Session 53 (cont. 30), +34: test_grade_calc.py 17, test_grade_real_report.py 10, test_grade_wiring.py 4, test_grade_guide_wording.py 3; cont. 31: +3 test_ocr_rate_prompt.py) |
-| Branch | PR #156: main = d808578. Before it: PR #155 eb7cbe7, PR #154 d3c6745, PR #153 488f15f |
+| Tests | 2760 passed, 10 deselected (Session 53 (cont. 32), +7: test_s53_finish.py 5, test_grade_live_125445.py 2) |
+| Branch | PR #158: main = 91293f2. Before it: PR #157 2a417a9, PR #156 d808578, PR #155 eb7cbe7 |
 | CI | PR #9: green (2 of 2) at every Session 41 commit checked and at 545af00, 678fadc, 265fe63 and fc3e79e and b56845d and 569fbb8 and b0cd52a, 86d9a9c, 38ea78a (Session 42), 9b5bc25, e6eb7f6, 359d307, 111178c, cc09801, 1f871ab, d318293, 48a306d, 77c0a4f, 62f3fc5, 6f10383, f38c39b, a573c99, 3055352, 6a84f95, 84e8a6b, 431b9cc, d60aa4a, f7fb082, 6d8fd1b, 4e6ec48, c76dc0e, b9b7204, 87f753e, da71fd5, 932b2f1, 8ed5b11, 40e0fce, 769c51b, 2868e90, 8dc7213, fdc59f7, 3c8c4fb, ad97ab8 (Sessions 43-46; 4487f13 failed CI and was reverted by 3055352). Earlier red at 6d61ed2 (CI .env default reached the SR provider check; fixed via ns.provider_explicit). main: green at d5cdb05 (PR #9, 44147187803), 109d971 (44147671111), 34f710f (PR #10, 44200691154), 8ecbdda (PR #11, 44207187118), b0061b8 (PR #12, 44217821419); earlier aa929ec (PR #8, 1282 passed, 10 deselected, both jobs). Runs only on push to main and PRs to main (ci.yml lines 4-7) |
 | Version | 3.0.0 (bumped Session 50 from 2.8.1 at the user's request: OCR -> Finance PR #94-#95, the OCR menu tweaks, and the author's signature 'Dr. Keith KW CHAN' + https://kw75.github.io/Credential/ (link in magenta) in the banners. Tag v3.0.0 on 3e32b98 (PR #96 merge); GitHub release 'v3.0.0 (Session 50)', Latest, published 2026-11-27 by D:\publish_v300.py after main showed VERSION 3.0.0. The user wrote '3.0'; 3.0.0 is the three-part form every version place uses. 2.8.1: tag v2.8.1 on 859834a, release 'v2.8.1 (Session 50)'.) |
 | SR docs | Readme/readme_sr_pipeline.txt = how the SR pipeline works and why (Appendix A worked example); no how-to. How-to = Readme/flashcard-help.html. study_overrides.yaml format = REVIEWER_GUIDE section 5; control-type subgroups = 5.2. docs/sr/REVIEWER_GUIDE.md = what reviewers check by hand (sections 2.2, 3.1, 3.5, 5, 6 are cited by code/tests/README, keep them; 2.2 item 5 covers the quote gate). Readme/RESOLVED_ISSUES.md and HANDOFF_archive_pre_S19.md removed in Session 41 (739b2ce): read with `git show 2923cc3:Readme/<name>`; local copy D:\AI_kcMedicalResearch_backups\2026-11-14\Readme\ |
 | Deploy | None: CLI only, local first. Render deleted 2026-10-27. UptimeRobot monitor for the old URL: not confirmed paused/deleted (user, outside the repo; item 19) |
 | Writing mode | one-pass (write + edit + review in one call); tracks Topic 800 / Article 3,500 / Report 500 / Synopsis 1,500; tested on gemma4:e4b; terminal menus only |
 | OCR mode | `--mode ocr`, launcher menu 8. PDF / image / .txt / .docx; .doc refused. Ollama by default (vision model qwen3-vl:30b-a3b-instruct since Session 48; not pulled -> warning, gemma4:e4b); Qwen / OpenAI only behind the cloud gate. Broken-font PDFs: text layer with [?], AI fills symbols only, document-wide vote per font code. Several files (menu 8, Session 48): 1 Papers = own record + SUMMARY per file (header = file name); 2 Synopsis = one record each + one SYNOPSIS of all (Enter) |
-| Appraisal | Menu 3. The app calculates the GRADE level (pipelines/appraisal/grade_calc.py, called in run_appraisal right after _strip_fences): RCT starts High, observational Low, other designs not calculated; downgrades only; a plain 'Downgrade' takes its size from the report's GRADE Steps line (decision B). The app line goes first in the GRADE section and flags a mismatch with the model's level; the console prints [GRADE]. Checked on the real run 062734 report (tests/fixtures): Very Low, model's Moderate flagged. Live rerun not yet done. |
+| Appraisal | Menu 3. The app calculates the GRADE level (grade_calc.py, called in run_appraisal after _strip_fences): RCT High, observational Low, other designs not calculated; downgrades only (an upgrade -> 'GRADE not calculated'); a plain 'Downgrade' takes its size from the GRADE Steps line. The app line goes first in the GRADE section; on a mismatch it flags the model's level and adds a note under the Evidence Quality Statement; console prints [GRADE]. Live run 20261201_125445 passed. Known Issue 70 closed Session 53 cont. 32. Limitation: gemma4:e4b may still invent small risk-of-bias details; the reviewer checks them against the PDF. |
 | SR pipeline | On main since PR #9 (Session 47; branch v2.11-sr-local merged and deleted): providers ollama (default) / qwen / openai; Anthropic, Groq, DeepSeek refused. Screening, extraction and RoB2 all run on Ollama; no local vision model -> cloud offer only after a typed "y". SR default model: qwen3-vl:30b-a3b-instruct (ollama_models.SR_VISION_MODEL, 86d9a9c) when pulled, even over OLLAMA_MODEL; else OLLAMA_MODEL / gemma4:e4b plus a too-small warning. Use -instruct vision tags only (qwen3-vl:30b thinking ignores think=false). Runs end to end on gemma4:e4b (N=3, OLLAMA_TEMPERATURE 0.3, OLLAMA_CONTEXT 64000, ~24 min, no OOM) but NOT accurate enough: AI alone 0 of 4 fully correct on gemma4:e4b; 1 of 4 on qwen3-vl:30b-a3b-instruct (F13, 20261116_080329), same as qwen3-vl-plus 1 of 4. Gates that keep bad sets out of the pool: table_shift, no_majority, mixed_runs, quote_not_found (live-proven in 20261114_224231, code a1f0f12); too_few_runs live-proven in 20261115_213016 (Lami, 1 of 3 runs usable); a reviewer override of all four means/SDs clears quote_not_found live (Karlsson, same run, pooled). Unit-tested only: the missing / unchecked-quote part of quote_not_found (422dc65) (see item 5). The number gate number_not_in_quote (265fe63) is live-proven in 20261116_080329 (Lami). Each run writes reports/sr/<run_id>/run.log. |
 | Providers | Ollama (default, local, never falls back to cloud; model = OLLAMA_MODEL in .env, else gemma4:e4b; host = OLLAMA_HOST, OLLAMA_URL no longer read) / DeepSeek / Qwen / OpenAI / Anthropic / Groq. Ollama vision is still one flag for the whole provider (providers.py line 77; item 9c). Anthropic and Gemini geo-restricted on the dev machine |
 
@@ -70,7 +70,6 @@ Issue numbers below match `README.md` > Known Issues.
 |----|-------|----------|------------|
 | 2  | WeasyPrint not installed; PDF report falls back to HTML | Medium | |
 | 3  | Anthropic and Gemini geo-restricted from dev machine | Low | VPN or skip. Blocks the planned Anthropic -> Gemini switch. |
-| 70 | Appraisal: GRADE level now calculated by the app (Session 53 cont. 30); open: live Ang rerun, upgrades not calculated, the Evidence Quality Statement can still give the model's level | High | Next work item 23. |
 
 ---
 
@@ -271,6 +270,13 @@ Appraisal
     (scoring-criteria.md allows them for observational studies; decide whether
     the app supports them); g) the Evidence Quality Statement and plain-language
     summary can still state the model's level (the app line flags, not rewrites).
+    CLOSED Session 53 (cont. 32), Known Issue 70 closed: e) live run 125445
+    passed; g) app note under the Evidence Quality Statement on a mismatch;
+    h) guide: a surrogate outcome alone = downgrade 1 (cont. 28 decision; run
+    125445 chose 2). Kept as limitations, not bugs: f) upgrades -> 'GRADE not
+    calculated' (safe); i) gemma4:e4b still invents small risk-of-bias details
+    (run 125445: dropouts 'one from each group', 'one rescheduled'); the
+    reviewer checks them against the PDF (DISCLOSURE).
 
 Other
 18. Menu 7 Data Analysis: design questions first.
@@ -4993,3 +4999,23 @@ rate:'. Same wording in the 'Not understood' message, the ask_rates
 docstring and readme_ocr_pipeline.txt step 4; 'CODE RATE' no longer appears
 in finance.py or the readme. test_s50_ocr_finance2.py readme phrase updated
 (same test). Tests +3 tests/test_ocr_rate_prompt.py; 2753 passed. No logic change.
+
+## Session 53 (cont. 32) - 2026-12-01
+
+Branch s53-finish-ocr-appraisal (PR number: record at next session open).
+- OCR Finance: PR #158 merged (clearer rate prompt). Second prompt, after a
+  rate is accepted, is now short: 'Another currency and new rate, or press
+  Enter to continue:'; after 'Not understood' the full prompt shows again
+  (finance.py RATE_PROMPT / ANOTHER_PROMPT). User saw the full prompt twice.
+- Appraisal: live run 20261201_125445 (gemma4:e4b, new guide) PASSED item 23 e: app
+  line first under '## 7. Overall Judgement', Very Low, model's Moderate
+  (High - 4 = Moderate) flagged. Model now writes 'Downgrade 1/2'.
+- g) on a mismatch the app adds 'Note from the app: the GRADE level is X, not
+  Y as written below (see section 7).' under the Evidence Quality Statement.
+- h) guide: 'a surrogate outcome alone is "downgrade 1" (serious)'.
+- Known Issue 70 closed (rows removed from HANDOFF Open Issues and README
+  Known Issues). Limitations kept: upgrades not calculated; invented small
+  risk-of-bias details on gemma4:e4b (reviewer checks against the PDF).
+- input/sr/study_overrides.yaml still present after the run.
+- Tests +7 (test_s53_finish.py 5, failed first 4 of 5; test_grade_live_125445.py
+  2, pins the live report); fixture appraisal_ang_20261201_125445.md. 2760 passed.
