@@ -407,3 +407,20 @@ Group_Participants_wk52 agrees with Group_random_wk52 for 63 of 109 (58%): most
 likely the patient's guess (blinding check), NOT the treatment received - to be
 confirmed by the study team. Do not use it to exclude patients.
 Column table: names with Chinese characters (e.g. 注射日期wk0_injdate) line up.
+
+Session 53 (PR #169) - data file + description file pairs
+- Some data sets come as two files: a table with no header row (for example wdbc.data)
+  and a text file that describes the columns (wdbc.names, UCI style "Attribute information").
+- Put both in input/data_analysis/. When the file list is made, the pipeline reads the table
+  with the column names and value codes from the description (for example diagnosis
+  M = Malignant, B = Benign), leaves out an ID column (a different value in every row) and
+  writes <name>_with_names.csv in the same folder. Choose that file in the list.
+- The two original files are never changed; the .csv is made again when either file changes.
+- Accepted: <name>.data / .dat / .txt (or .data.txt) with <name>.names (or .names.txt);
+  comma, tab or space separated; ? = missing. [PAIR] lines on screen say what was done.
+- If the description has no column list, columns are named col1, col2, ... and a [PAIR] line says so.
+- Trial tables (option 5) settings: <data file name>.study.json is made automatically next to the
+  data file the first time option 5 runs on that file. Open it in VS Code to check group column,
+  arm labels (set arms_confirmed to true when confirmed), visits, outcomes and baseline variables.
+  Option 5 only fits a two-arm trial: one row per patient, the same measure at each visit in
+  columns with a visit prefix (wk0_..., wk16_...). WDBC is not a trial: use options 1-4.

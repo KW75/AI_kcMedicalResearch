@@ -61,6 +61,11 @@ def _is_hidden(name: str) -> bool:
 def list_inputs(folder: Path) -> tuple[list[str], list[str]]:
     """(usable, skipped) file names, sorted without regard to case."""
     usable, skipped = [], []
+    try:  # PR #169: data file + description file (e.g. wdbc.data + wdbc.names)
+        from . import pairs as _pairs
+        _pairs.prepare_folder(folder)
+    except Exception as _pair_err:
+        print(f"[PAIR] skipped: {_pair_err}")
     for p in sorted(folder.iterdir(), key=lambda q: q.name.lower()):
         if not p.is_file() or _is_hidden(p.name):
             continue
