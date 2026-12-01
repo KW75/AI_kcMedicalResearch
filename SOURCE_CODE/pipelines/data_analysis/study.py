@@ -203,6 +203,7 @@ def detect(df, source=None):
         cfg = {"about": ABOUT, "group": group, "arms": arms, "arms_confirmed": False,
                "baseline": base, "followups": fups, "outcomes": outcomes,
                "baseline_variables": detect_baseline_vars(df, base, fups, group, outcomes) if base else []}
+    cfg = {**extras(df, cfg.get("group")), **cfg}
     cfg["data_file"] = Path(source).name if source else None
     return cfg
 
@@ -236,6 +237,7 @@ def setup(df, folder, source=None, say=print):
             try:
                 cfg = json.loads(path.read_text(encoding="utf-8-sig"))
                 say(f"[STUDY] settings: {path.name}")
+                cfg = _add_extras(df, cfg, path, say)
             except (OSError, ValueError) as e:
                 say(f"[STUDY] {path.name} could not be read ({e}); detected settings used, file not changed")
                 cfg = detect(df, source)
@@ -301,6 +303,58 @@ def _hint(prompt, frame):
         return prompt
     body = p.rstrip()
     return f"{body} [Enter = #{column_number(frame, g)} {g}]{p[len(body):] or ' '}"
+
+
+WITHDRAW_NAME = re.compile(r"(?i)withdr|drop.?out|discontinu|lost.?to.?follow")
+GUESS_NAME = re.compile(r"(?i)guess|blind|particip")
+
+
+def _levels(s):
+    return {code(v) for v in s} - {None}
+
+
+def extras(df, group=None):
+    """Detected withdrawal column, blinding-guess column and an off-by-default per-protocol rule ({} if none)."""
+    out = {}
+    try:
+        cols = [str(c) for c in df.columns]
+
+        def col(n):
+            return df.iloc[:, cols.index(n)]
+
+        w = next((c for c in cols if c != group and WITHDRAW_NAME.search(c) and len(_levels(col(c))) == 2), None)
+        if w:
+            vals = sorted(_levels(col(w)), key=sort_key)
+            codes = col(w).map(code)
+            wv = "1" if "1" in vals else min(vals, key=lambda k: int((codes == k).sum()))
+            out["withdraw"] = {"column": w, "value": wv, "confirmed": False,
+                               "note": "Assumed: this value = the patient withdrew. Check, then set confirmed to true."}
+            out["per_protocol"] = {"enabled": False, "exclude_column": w, "exclude_value": wv,
+                                   "note": "Set enabled to true for a per-protocol sensitivity run without these patients."}
+        if group in cols:
+            gl = _levels(col(group))
+            g = next((c for c in cols if c not in (group, w) and GUESS_NAME.search(c)
+                      and 2 <= len(_levels(col(c))) <= 4 and gl <= _levels(col(c))), None)
+            if g:
+                out["blinding_guess"] = {"column": g, "confirmed": False,
+                                         "note": "Assumed: each patient's guess of their arm, coded like the group column."}
+    except Exception:
+        return {}
+    return out
+
+
+def _add_extras(df, cfg, path, say):
+    """Add newly supported settings that the file does not have yet; existing entries are never changed."""
+    try:
+        new = {k: v for k, v in extras(df, cfg.get("group")).items() if k not in cfg}
+        if new:
+            cfg = dict(cfg, **new)
+            path.write_text(json.dumps(cfg, ensure_ascii=False, indent=2), encoding="utf-8")
+            say(f"[STUDY] added to {path.name} (assumed, open it to check): " +
+                ", ".join(f"{k} = {v.get('column') or v.get('exclude_column')}" for k, v in new.items()))
+    except Exception as e:
+        say(f"[STUDY] new settings not added ({e})")
+    return cfg
 
 
 def name_aware(input_fn, df=None):
