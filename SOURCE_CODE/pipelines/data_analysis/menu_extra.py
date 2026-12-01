@@ -40,6 +40,7 @@ SIL_SAMPLE = 3000
 MIN_SHOW = 3
 CAP_Q = (0.99, 0.999)
 SMALL_SHARE = 0.01
+LARGE_SHARE = 0.5
 TOP = 5
 MAX_LEVELS = 10
 NO_WORDS = ("n", "no")
@@ -534,15 +535,26 @@ def run_ranges(df, ask, blocks, echo=print):
                 echo("No limits given - nothing changed.")
             continue
         if lo is not None and hi is not None and lo > hi:
-            lo, hi = hi, lo
+            echo(f"  Lowest ({_g(lo)}) is higher than highest ({_g(hi)}) - not applied. "
+                 f"Type it again with the lowest value first: {c}, <lowest>, <highest>")
+            continue
         r = {"min": lo, "max": hi}
         n_lo = int((s < lo).sum()) if lo is not None else 0
         n_hi = int((s > hi).sum()) if hi is not None else 0
-        yn = str(ask(f"  {n_lo} value(s) below and {n_hi} above {range_text(r)} will be set to missing. "
-                     f"Apply? (Enter = yes, n = no): ")).strip().lower()
-        if yn in NO_WORDS:
-            echo("Not applied.")
-            continue
+        n_all = int(s.notna().sum())
+        share = (n_lo + n_hi) / n_all if n_all else 0.0
+        if share > LARGE_SHARE:
+            yn = str(ask(f"  WARNING: {n_lo + n_hi} of {n_all} values ({share:.0%}) are outside {range_text(r)} and would "
+                         f"be set to missing - check the range. Apply anyway? (y = yes, Enter = no): ")).strip().lower()
+            if yn not in ("y", "yes"):
+                echo("Not applied.")
+                continue
+        else:
+            yn = str(ask(f"  {n_lo} value(s) below and {n_hi} above {range_text(r)} will be set to missing. "
+                         f"Apply? (Enter = yes, n = no): ")).strip().lower()
+            if yn in NO_WORDS:
+                echo("Not applied.")
+                continue
         for ln in apply_ranges(df, {c: r}):
             out(ln)
         cur[c] = r
