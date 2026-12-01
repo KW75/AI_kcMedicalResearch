@@ -48,3 +48,22 @@ def test_docx_codebook_in_folder(tmp_path):
 def test_cli_calls_coding_after_read_table():
     t = (Path(__file__).resolve().parents[1] / "SOURCE_CODE/pipelines/data_analysis/cli.py").read_text(encoding="utf-8")
     assert "apply_folder_codebooks" in t
+
+
+def test_mixed_numbers_and_label_code_text():
+    df = pd.DataFrame({"wk16_GOPC1": ["有 (1)", 0, "沒有 (0)", 1, None]})
+    out, notes = coding.apply_coding(df, {"wk0_GOPC1": {0: "No", 1: "Yes"}})
+    assert list(out["wk16_GOPC1"].dropna()) == [1, 0, 0, 1]
+    assert not any("values not in the codebook" in n for n in notes)
+
+
+def test_mixed_with_other_text_left_alone():
+    df = pd.DataFrame({"x": ["有 (1)", 0, "maybe"]})
+    out, _ = coding.apply_coding(df, {})
+    assert list(out["x"]) == ["有 (1)", 0, "maybe"]
+
+
+def test_digit_text_with_label_code_text():
+    df = pd.DataFrame({"x": ["有 (1)", "0"]})
+    out, _ = coding.apply_coding(df, {})
+    assert list(out["x"]) == [1, 0]
