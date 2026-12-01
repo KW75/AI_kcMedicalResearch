@@ -43,7 +43,8 @@ def test_guide_grade_domains_come_before_the_steps():
 def test_guide_final_level_matches_downgrades():
     g = _read(GUIDE)
     assert "The final level must match the number of downgrades" in g
-    assert 'write "downgrade" or "no downgrade"' in g
+    # Known Issue #70: the size of each downgrade, as in scoring-criteria.md
+    assert '"no downgrade", "downgrade 1" (serious) or "downgrade 2" (very serious)' in g
 
 
 def test_guide_judges_on_clinical_outcomes_not_surrogates():

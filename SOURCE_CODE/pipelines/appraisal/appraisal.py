@@ -28,6 +28,7 @@ SOURCE_CODE_DIR = PROJECT_ROOT / "SOURCE_CODE"
 sys.path.insert(0, str(SOURCE_CODE_DIR))
 
 from utils.path_utils import PATH_MANAGER, get_input_dir, get_output_dir
+from pipelines.appraisal.grade_calc import apply_grade_check  # Known Issue #70
 
 # ---------------------------------------------------------------------------
 # Optional dependencies
@@ -404,6 +405,9 @@ def run_appraisal(
             f"Appraising {stem[:40]}",
         )
         appraisal_out = _strip_fences(appraisal_out)
+        # Known Issue #70: the app, not the model, sets the GRADE level.
+        appraisal_out, grade = apply_grade_check(appraisal_out)
+        print(f"  [GRADE] {grade.message()}")
 
         # Write full report to output/
         out_md   = paths["output"] / f"APPRAISAL_{stem}_{timestamp}.md"

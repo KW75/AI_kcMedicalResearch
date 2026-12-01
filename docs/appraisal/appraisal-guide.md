@@ -70,8 +70,8 @@ Summarise the key bias domains that drove the rating.
   not on a surrogate outcome alone.
 
 ### 7. Overall Judgement
-- Check all five GRADE domains for the main outcome first: risk of bias, inconsistency, indirectness (a surrogate outcome counts: a lab, physiological or imaging measure, such as a reflex threshold or a blood marker, used in place of how patients feel, function or survive), imprecision (small sample or wide CI), publication bias. For each domain write "downgrade" or "no downgrade" and one reason.
-- Show the GRADE steps for the main outcome as in scoring-criteria.md: the start level, then minus 1 for every domain marked "downgrade" above, e.g. High - 1 (risk of bias) - 1 (inconsistency) = Low. The final level must match the number of downgrades.
+- Check all five GRADE domains for the main outcome first: risk of bias, inconsistency, indirectness (a surrogate outcome counts: a lab, physiological or imaging measure, such as a reflex threshold or a blood marker, used in place of how patients feel, function or survive), imprecision (small sample or wide CI), publication bias. For each domain write "no downgrade", "downgrade 1" (serious) or "downgrade 2" (very serious), and one reason.
+- Show the GRADE steps for the main outcome as in scoring-criteria.md: the start level, then minus 1 or 2 for each domain as marked above, e.g. High - 1 (risk of bias) - 2 (imprecision) = Very Low. The final level must match the number of downgrades.
 - Quality of evidence: the final level from the steps (High / Moderate / Low / Very Low, GRADE language).
 - Write your results, not these instructions.
 - Should this evidence change practice? (Yes / No / Uncertain — with brief justification)
