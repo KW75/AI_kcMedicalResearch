@@ -14,6 +14,16 @@ import pandas as pd
 from pandas.api.types import (is_bool_dtype, is_datetime64_any_dtype,
                               is_numeric_dtype)
 
+import unicodedata as _ud
+
+
+def _wpad(value, width):
+    """Left-align text by its width on screen (Chinese/Japanese/Korean characters count as 2)."""
+    s = str(value)
+    w = sum(0 if _ud.combining(ch) else 2 if _ud.east_asian_width(ch) in ("W", "F") else 1 for ch in s)
+    return s + " " * max(0, int(width) - w)
+
+
 CATEGORICAL_MAX_LEVELS = 10   # whole numbers with at most this many values = codes
 MOSTLY_NUMBERS = 0.8          # a text column this full of numbers gets a note
 NAME_WIDTH = 30
@@ -133,11 +143,11 @@ def report_lines(file_name: str, df: pd.DataFrame, sheet=None) -> list[str]:
     lines.append(f"Rows with at least one missing value: {rows_with_missing(df)} of {n_rows}")
     lines.append("")
     w = max([6] + [len(_short(c["name"])) for c in cols])
-    lines.append(f"  #  {'Column':<{w}}  {'Type':<11}  {'Missing':<14}  Why")
+    lines.append(f"  #  {_wpad('Column', w)}  {_wpad('Type', 11)}  {_wpad('Missing', 14)}  Why")
     for i, c in enumerate(cols, 1):
         m = c["missing"]
         miss = f"{m} ({m / c['n'] * 100:.1f}%)" if m and c["n"] else str(m)
-        lines.append(f"{i:3d}  {_short(c['name']):<{w}}  {c['kind']:<11}  {miss:<14}  {c['why']}")
+        lines.append(f"{i:3d}  {_wpad(_short(c['name']), w)}  {_wpad(c['kind'], 11)}  {_wpad(miss, 14)}  {c['why']}")
     noted = [(c["name"], note) for c in cols for note in c["notes"]]
     if noted:
         lines.append("")

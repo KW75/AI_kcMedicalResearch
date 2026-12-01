@@ -385,3 +385,25 @@ Also in PR #167:
 - Group prompts show the Enter default, e.g. [Enter = #518 Group_random_wk52].
 - Hidden characters in column names (zero-width, non-breaking spaces) are removed
   when the file is read; the changed names are listed in a [STUDY] line.
+
+------------------------------------------------------------------------------
+Session 53 cont. 41 (PR #168): participant flow, blinding check, per-protocol
+------------------------------------------------------------------------------
+Trial tables (menu 5) now also show (and save as sheets Flow / Blinding):
+- Participant flow (CONSORT): per arm randomised, withdrew, seen at each
+  follow-up visit (any outcome recorded), withdrew but has some follow-up data.
+- Blinding check: per arm how many guessed their own arm and the Bang blinding
+  index (0 = like random guessing, 1 = all guessed their own arm), 95% CI.
+- Per-protocol sensitivity: OFF by default. Set "per_protocol": {"enabled": true}
+  in the .study.json file to add the ANCOVA results without the excluded patients.
+Settings (added automatically to an existing .study.json; existing entries are
+never changed; all marked confirmed: false until you check them):
+  "withdraw": {"column", "value"}   e.g. Withdraw = 1
+  "blinding_guess": {"column"}      patient's guess of their arm, coded like the group
+  "per_protocol": {"enabled", "exclude_column", "exclude_value"}
+Ankle study (from counts only): Withdraw = 1 for 6 patients (4 in group 1, 2 in
+group 0); 5 of 6 have no follow-up data, so per-protocol changes almost nothing.
+Group_Participants_wk52 agrees with Group_random_wk52 for 63 of 109 (58%): most
+likely the patient's guess (blinding check), NOT the treatment received - to be
+confirmed by the study team. Do not use it to exclude patients.
+Column table: names with Chinese characters (e.g. 注射日期wk0_injdate) line up.
