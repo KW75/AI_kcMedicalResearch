@@ -445,3 +445,11 @@ Session 53 (PR #171) - settings file only for trial-like data
   come from an example file. For data like WDBC the screen says "no settings file saved".
 - You never have to create the file yourself; open it in VS Code to check and correct it.
 - An existing settings file is still read and kept as before.
+
+Session 53 (PR #172) - clearer folder list and prompts
+- File and sheet prompts show which numbers you can type (any number in the list; Enter = 1; 0 = stop).
+- Files that are not tables but are used automatically are listed under 'Also in the folder':
+  <data>.study.json = settings for that data file; .docx = codebook; <name>.data + <name>.names =
+  combined into <name>_with_names.csv. 'Skipped' now lists only files that are really not read
+  (for example .xls: save it as .xlsx).
+- Data with no group column or visit columns (like WDBC): one [STUDY] line, 'no settings file saved'.
