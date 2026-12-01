@@ -67,3 +67,45 @@ def test_digit_text_with_label_code_text():
     df = pd.DataFrame({"x": ["有 (1)", "0"]})
     out, _ = coding.apply_coding(df, {})
     assert list(out["x"]) == [1, 0]
+
+
+def test_multi_bracket_cells_are_not_codes():
+    df = pd.DataFrame({"visits": ["1", "皮膚科 (1)／內科 (1)／精神科 (1)"],
+                       "cost": ["3000", "大腸 (1750) 耳鼻喉 (30)"],
+                       "tcm": ["500", "中藥 （120）／針灸 （120）／跌打（300）"]})
+    out, _ = coding.apply_coding(df, {})
+    assert list(out["visits"]) == ["1", "皮膚科 (1)／內科 (1)／精神科 (1)"]
+    assert list(out["cost"]) == ["3000", "大腸 (1750) 耳鼻喉 (30)"]
+    assert list(out["tcm"])[1].startswith("中藥")
+
+
+def test_digit_label_is_not_a_code():
+    df = pd.DataFrame({"x": ["500 (2)", "有 (1)"]})
+    out, _ = coding.apply_coding(df, {})
+    assert list(out["x"]) == ["500 (2)", "有 (1)"]
+
+
+def test_bare_label_takes_code_from_same_column():
+    df = pd.DataFrame({"wk16_UHS": ["有 (1)", "沒有 (0)", "沒有", "有", None]})
+    out, _ = coding.apply_coding(df, {})
+    assert list(out["wk16_UHS"].dropna()) == [1, 0, 0, 1]
+
+
+def test_bare_label_learned_from_other_column():
+    df = pd.DataFrame({"a": ["有 (1)", "沒有 (0)"], "b": ["有 (1)", "沒有"]})
+    out, _ = coding.apply_coding(df, {})
+    assert list(out["b"]) == [1, 0]
+
+
+def test_number_outside_label_codes_is_flagged():
+    df = pd.DataFrame({"wk52_UHS": ["有 (1)", "沒有 (0)", "95.0"]})
+    out, notes = coding.apply_coding(df, {})
+    assert list(out["wk52_UHS"]) == [1, 0, 95]
+    assert any("outside the column's label codes" in n and "wk52_UHS (1)" in n for n in notes)
+
+
+def test_single_label_with_digit_strings_converts_without_flag():
+    df = pd.DataFrame({"wk52_FAAM16": ["4", "3", "無法做到 (0)"]})
+    out, notes = coding.apply_coding(df, {})
+    assert list(out["wk52_FAAM16"]) == [4, 3, 0]
+    assert not any("outside" in n for n in notes)

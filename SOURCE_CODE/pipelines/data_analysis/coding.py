@@ -3,16 +3,23 @@
 Reads a codebook (.docx/.md/.txt) next to the data file and applies it.
 Pattern in the codebook: (var; 1=label, 0=label) in half- or full-width
 brackets. A wk0_ entry also applies to every other wkN_ prefix.
-Separately, text cells 'label (n)' (e.g. '有 (1)') become the number n.
+
+Text cells 'label (n)' (e.g. '有 (1)') become the number n, but only when the
+label has no digits and the cell has one bracket (so '500 (2)' or
+'A (1)／B (1)' are never read as codes). A bare label ('有') takes the code
+that label has everywhere else in the file, if that code is unique.
+A column with any other text is left unchanged (and flagged by the table).
 No cell value is ever printed: only column names and counts.
 """
+import numbers
 import re
 from pathlib import Path
 
 CODEBOOK_SUFFIXES = (".docx", ".md", ".txt")
 _ENTRY = re.compile(r"[(（]\s*([A-Za-z][\w+]*)\s*[;；]\s*([^()（）]*?=[^()（）]*)[)）]")
 _PAIR = re.compile(r"^\s*(-?\d+(?:\.\d+)?)\s*=\s*(.+?)\s*$")
-_LABEL_CODE = re.compile(r"^\s*.*?[(（]\s*(-?\d+(?:\.\d+)?)\s*[)）]\s*$")
+_LABEL_CODE = re.compile(r"^\s*([^\d()（）／/,，;；]+?)\s*[(（]\s*(-?\d+(?:\.\d+)?)\s*[)）]\s*$")
+_PLAIN_NUM = re.compile(r"^\s*-?\d+(?:\.\d+)?\s*$")
 _WK = re.compile(r"^wk\d+(?=[_A-Za-z])")
 
 
@@ -75,48 +82,80 @@ def lookup(book, column):
     return None
 
 
-_PLAIN_NUM = re.compile(r"^\s*-?\d+(?:\.\d+)?\s*$")
+def learn_labels(df):
+    """{label: code} from every 'label (n)' cell in the table; ambiguous labels dropped."""
+    seen = {}
+    for col in df.columns:
+        for v in df[col].dropna():
+            if isinstance(v, str):
+                m = _LABEL_CODE.match(v)
+                if m:
+                    seen.setdefault(m.group(1).strip(), set()).add(_num(m.group(2)))
+    return {k: next(iter(c)) for k, c in seen.items() if len(c) == 1}
 
 
-def label_code_to_number(series):
-    """'有 (1)' -> 1. Mixed columns (label text + plain numbers) are converted
-    too; a column with any other text is left unchanged."""
-    import numbers
+class _NotCode(Exception):
+    pass
+
+
+def code_column(series, bare=None):
+    """Return (series, converted, odd). odd = numbers outside the column's label
+    codes, counted only when the labels give at least two codes (e.g. 0/1)."""
+    import pandas as pd
+    bare = bare or {}
     vals = series.dropna()
     texts = [v for v in vals if isinstance(v, str)]
-    if not texts or not any(_LABEL_CODE.match(v) for v in texts):
-        return series, False
-    for v in vals:
-        if isinstance(v, str):
-            if not (_LABEL_CODE.match(v) or _PLAIN_NUM.match(v)):
-                return series, False
-        elif isinstance(v, bool) or not isinstance(v, numbers.Number):
-            return series, False
+    matches = [m for m in (_LABEL_CODE.match(v) for v in texts) if m]
+    if not matches:
+        return series, False, 0
+    codes = {_num(m.group(2)) for m in matches}
 
     def conv(v):
         if isinstance(v, str):
             m = _LABEL_CODE.match(v)
-            return _num(m.group(1)) if m else _num(v)
+            if m:
+                return _num(m.group(2))
+            s = v.strip()
+            if s in bare:
+                return bare[s]
+            if _PLAIN_NUM.match(s):
+                return _num(s)
+            raise _NotCode
+        if isinstance(v, bool) or not isinstance(v, numbers.Number):
+            raise _NotCode
         return v
-    return series.map(conv), True
+
+    try:
+        new_vals = [conv(v) for v in vals]
+    except _NotCode:
+        return series, False, 0
+    odd = sum(1 for v in new_vals if v not in codes) if len(codes) >= 2 else 0
+    return series.map(lambda v: v if pd.isna(v) else conv(v)), True, odd
+
+
+def label_code_to_number(series, bare=None):
+    new, done, _ = code_column(series, bare)
+    return new, done
 
 
 def apply_coding(df, book):
     """Return (df, notes). Notes are names and counts only."""
     notes = []
-    converted, coded, off = [], [], []
+    converted, coded, off, odd_cols = [], [], [], []
     df = df.copy()
+    bare = learn_labels(df)
     for col in df.columns:
-        new, done = label_code_to_number(df[col])
+        new, done, odd = code_column(df[col], bare)
         if done:
             df[col] = new
             converted.append(str(col))
+            if odd:
+                odd_cols.append(f"{col} ({odd})")
         codes = lookup(book, str(col)) if book else None
         if codes:
             coded.append(str(col))
-            vals = df[col].dropna()
             bad = 0
-            for v in vals:
+            for v in df[col].dropna():
                 try:
                     if _num(v) not in codes:
                         bad += 1
@@ -127,6 +166,9 @@ def apply_coding(df, book):
     if converted:
         notes.append(f"[CODING] 'label (n)' text -> number in {len(converted)} column(s): "
                      + ", ".join(converted[:15]) + (" ..." if len(converted) > 15 else ""))
+    if odd_cols:
+        notes.append("[CODING] numbers outside the column's label codes (count) - check in Excel: "
+                     + ", ".join(odd_cols))
     if book:
         notes.append(f"[CODING] codebook covers {len(coded)} of {len(df.columns)} column(s)")
         if off:
