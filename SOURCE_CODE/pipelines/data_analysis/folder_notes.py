@@ -7,6 +7,7 @@ from __future__ import annotations
 from pathlib import Path
 
 STUDY_SUFFIX = ".study.json"
+RANGES_SUFFIX = ".ranges.json"
 
 
 def describe(folder, usable, skipped):
@@ -34,6 +35,10 @@ def describe(folder, usable, skipped):
             stem = name[: -len(STUDY_SUFFIX)].lower()
             data = next((u for u in usable if Path(u).stem.lower() == stem), None)
             used.append((name, f"settings for {data}" if data else "settings (its data file is not in the folder)"))
+        elif low.endswith(RANGES_SUFFIX):
+            stem = name[: -len(RANGES_SUFFIX)].lower()
+            data = next((u for u in usable if Path(u).stem.lower() == stem), None)
+            used.append((name, f"plausible ranges for {data}" if data else "plausible ranges (its data file is not in the folder)"))
         elif low.endswith(".docx"):
             used.append((name, "codebook (read when a table is loaded)"))
         else:
