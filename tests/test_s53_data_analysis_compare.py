@@ -293,8 +293,8 @@ def test_menu_shows_why_a_comparison_was_not_run(tmp_path):
 
 
 def test_menu_invalid_choice(tmp_path):
-    out, _, _ = _run_cli(tmp_path, _csv(), ["5", "0"])
-    assert "Not a valid choice: 5" in out
+    out, _, _ = _run_cli(tmp_path, _csv(), ["9", "0"])
+    assert "Not a valid choice: 9" in out
 
 
 def test_menu_never_shows_a_single_cell(tmp_path):

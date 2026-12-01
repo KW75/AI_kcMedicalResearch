@@ -31,7 +31,7 @@ LOCAL_LINE = ("[LOCAL] No AI model is used: every number is computed by "
               "Python on this machine. Your data does not leave it.")
 XLS_HINT = " - old Excel format: open it in Excel and save it as .xlsx"
 MENU_PROMPT = ("Analysis (1 = Comparison, 2 = Effect size, 3 = Correlation, "
-               "4 = Random forest, Enter or 0 = stop): ")
+               "4 = Random forest, 5 = Trial tables, Enter or 0 = stop): ")
 NO_REPORT = "No analysis was run, so no report was written."
 
 
@@ -112,11 +112,11 @@ def pick_column(df, prompt, input_fn=input, say=print):
     return None
 
 
-def analysis_menu(df, input_fn=input, say=print) -> list:
+def analysis_menu(df, input_fn=input, say=print, out_dir=None) -> list:
     """1 = Comparison, 2 = Effect size, 3 = Correlation, 4 = Random forest (all
     repeatable); Enter or 0 = stop. Returns [(name, lines)], one per analysis
     that ran, in order (B7: the report)."""
-    from . import compare, correlate, effect, forest
+    from . import compare, correlate, effect, forest, trial
 
     blocks = []
     while True:
@@ -124,12 +124,27 @@ def analysis_menu(df, input_fn=input, say=print) -> list:
         answer = input_fn(MENU_PROMPT).strip()
         if answer in ("", "0"):
             return blocks
-        if answer not in ("1", "2", "3", "4"):
+        if answer not in ("1", "2", "3", "4", "5"):
             say(f"Not a valid choice: {answer}.")
             continue
         what = {"1": "Comparison", "2": "Effect size", "3": "Correlation",
-                "4": "Random forest"}[answer]
+                "4": "Random forest", "5": "Trial tables"}[answer]
         say(f"{what}: choose the columns by their # in the table above.")
+        if answer == "5":
+            gi = pick_column(df, "Group column number (2 groups, e.g. the randomised arm): ",
+                             input_fn, say)
+            if gi is None:
+                continue
+            try:
+                res = trial.trial_tables(df, gi, out_dir=out_dir)
+            except compare.CompareError as e:
+                say(f"{what} not run: {e}")
+                continue
+            say("")
+            for line in res["lines"]:
+                say(line)
+            blocks.append((what, list(res["lines"])))
+            continue
         if answer == "4":
             oi = pick_column(df, "Outcome column number: ", input_fn, say)
             if oi is None:
@@ -249,7 +264,7 @@ def run(base_dir, *, say=print, input_fn=input, now=None) -> list[str]:
         df = table.read_table(path, sheet)
         from . import coding as _coding  # data coding (codebook) intake
         from pathlib import Path as _Path
-        df = _coding.apply_folder_codebooks(df, _Path(path).parent, source=_Path(path))
+        df = _coding.apply_folder_codebooks(df, _Path(path).parent, say=show, source=_Path(path))
     except table.TableError as e:
         show(f"Could not read {name}: {e}")
         _write_log(run_dir, log)
@@ -259,7 +274,7 @@ def run(base_dir, *, say=print, input_fn=input, now=None) -> list[str]:
     table_lines = list(table.report_lines(name, df, sheet))
     for line in table_lines:
         show(line)
-    blocks = analysis_menu(df, input_fn, show)
+    blocks = analysis_menu(df, input_fn, show, out_dir=output_dir(base_dir) / run_id)
     show("")
     if blocks:
         source = name if sheet is None else f"{name}, sheet {sheet}"
