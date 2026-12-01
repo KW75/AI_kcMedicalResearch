@@ -364,3 +364,24 @@ New data set, step by step:
    outcomes; set arms_confirmed true; save.
 4. Run again; choose 5 = Trial tables; Enter at the group prompt.
 Not yet: mixed model across visits, binary outcomes (RD/RR/OR), per-protocol.
+
+------------------------------------------------------------------------------
+Session 53 cont. 40 (PR #167): mixed model = Table 4 of Trial tables
+------------------------------------------------------------------------------
+Trial tables (menu 5) now add Table 4: one mixed model per outcome using every
+follow-up visit together:
+  follow-up value ~ visit x group + baseline value, random intercept per patient
+  (statsmodels MixedLM, REML, z-based 95% CI).
+Shown per outcome: group difference at each follow-up visit, the average over
+visits, and the group x visit p (does the difference change over time?).
+Patients with some missing follow-up visits stay in (missing at random assumed);
+ANCOVA (Table 2) uses only patients seen at that visit, so numbers differ a little.
+Needs at least 2 follow-up visits; p values NOT adjusted for multiple comparisons.
+Saved in trial_tables.xlsx (sheet Table4_mixed_model) and trial_tables.md.
+ANCOVA or mixed model? Use the one named in the protocol / analysis plan as the
+primary analysis and the other as a sensitivity analysis.
+If statsmodels is missing, Table 4 says "not run"; the other tables still work.
+Also in PR #167:
+- Group prompts show the Enter default, e.g. [Enter = #518 Group_random_wk52].
+- Hidden characters in column names (zero-width, non-breaking spaces) are removed
+  when the file is read; the changed names are listed in a [STUDY] line.

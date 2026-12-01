@@ -65,3 +65,4 @@ pytest-cov==7.1.0
 #              paper text for a PDF.
 # weasyprint : the SR report as PDF (needs GTK/Pango on Windows); without it
 #              the SR report is written as .html and .docx.
+statsmodels==0.15.0

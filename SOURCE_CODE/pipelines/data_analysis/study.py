@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import json
 import re
+import unicodedata
 from pathlib import Path
 
 import pandas as pd
@@ -229,6 +230,7 @@ def setup(df, folder, source=None, say=print):
     """Load or create the settings for this data file. Never raises."""
     _STATE.clear()
     try:
+        clean_names(df, say)
         path = settings_path(folder, source)
         if path.exists():
             try:
@@ -266,11 +268,46 @@ def current():
     return _STATE.get("cfg")
 
 
+def clean_names(df, say=print):
+    """Remove hidden characters (zero-width, BOM, control) and odd spaces from column names, in place."""
+    try:
+        cols = list(df.columns)
+        names = [str(c) for c in cols]
+        changed = []
+        for i, c in enumerate(names):
+            t = "".join(" " if unicodedata.category(ch) == "Zs" else ch
+                        for ch in c if unicodedata.category(ch) not in ("Cf", "Cc"))
+            t = re.sub(r" {2,}", " ", t).strip()
+            if t and t != c and t not in names:
+                names[i] = t
+                cols[i] = t
+                changed.append(t)
+        if changed:
+            df.columns = cols
+            say(f"[STUDY] column names cleaned (hidden characters or odd spaces removed) in {len(changed)} column(s): "
+                + ", ".join(changed[:12]) + (" ..." if len(changed) > 12 else ""))
+    except Exception as e:
+        say(f"[STUDY] column names not cleaned ({e})")
+    return df
+
+
+def _hint(prompt, frame):
+    """Show the saved group column as the Enter default in group prompts (same table as setup only)."""
+    p = str(prompt)
+    g = (_STATE.get("cfg") or {}).get("group")
+    if (frame is None or _STATE.get("df") is not frame or not g or g not in map(str, frame.columns)
+            or not GROUP_PROMPT.search(p) or not COLUMN_PROMPT.search(p) or p.startswith("Analysis (")
+            or "Enter =" in p):
+        return prompt
+    body = p.rstrip()
+    return f"{body} [Enter = #{column_number(frame, g)} {g}]{p[len(body):] or ' '}"
+
+
 def name_aware(input_fn, df=None):
     """Wrap input so column prompts accept a name/part of a name; Enter at a group prompt = saved group."""
     def ask(prompt=""):
         while True:
-            ans = input_fn(prompt)
+            ans = input_fn(_hint(prompt, df if df is not None else _STATE.get("df")))
             frame = df if df is not None else _STATE.get("df")
             if frame is None or not COLUMN_PROMPT.search(str(prompt)) or str(prompt).startswith("Analysis ("):
                 return ans
