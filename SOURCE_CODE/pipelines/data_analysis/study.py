@@ -244,11 +244,19 @@ def setup(df, folder, source=None, say=print):
         else:
             cfg = detect(df, source)
             how = f"example {cfg.pop('_example')}" if cfg.get("_example") else "column names"
+            _pr171_save = how != "column names" or _pr171_worth_saving(cfg)  # PR #171
             try:
-                path.write_text(json.dumps(cfg, ensure_ascii=False, indent=2), encoding="utf-8")
-                say(f"[STUDY] settings detected from {how}, saved: {path.name} (open it to correct)")
+                if _pr171_save:  # PR #171
+                    path.write_text(json.dumps(cfg, ensure_ascii=False, indent=2), encoding="utf-8")
+                if _pr171_save:  # PR #171
+                    say(f"[STUDY] settings detected from {how}, saved: {path.name} (open it to correct)")
+                else:
+                    say('[STUDY] no group column or visit columns found in the column names - no settings file saved (Trial tables will ask for the group)')
             except OSError as e:
-                say(f"[STUDY] settings detected from {how}, not saved ({e})")
+                if _pr171_save:  # PR #171
+                    say(f"[STUDY] settings detected from {how}, not saved ({e})")
+                else:
+                    say('[STUDY] no group column or visit columns found in the column names - no settings file saved (Trial tables will ask for the group)')
         cfg.pop("_example", None)
         cfg = check(df, cfg, say)
         _STATE.update(cfg=cfg, df=df)
@@ -349,7 +357,8 @@ def _add_extras(df, cfg, path, say):
         new = {k: v for k, v in extras(df, cfg.get("group")).items() if k not in cfg}
         if new:
             cfg = dict(cfg, **new)
-            path.write_text(json.dumps(cfg, ensure_ascii=False, indent=2), encoding="utf-8")
+            if path.exists() or _pr171_worth_saving(cfg):  # PR #171
+                path.write_text(json.dumps(cfg, ensure_ascii=False, indent=2), encoding="utf-8")
             say(f"[STUDY] added to {path.name} (assumed, open it to check): " +
                 ", ".join(f"{k} = {v.get('column') or v.get('exclude_column')}" for k, v in new.items()))
     except Exception as e:
@@ -381,3 +390,31 @@ def name_aware(input_fn, df=None):
                 print("  Matches: " + ", ".join(f"#{column_number(frame, h)} {h}" for h in hits[:15]) +
                       (" ..." if len(hits) > 15 else ""))
     return ask
+
+
+# ---- PR #171: a settings file is only written when the column names showed a trial
+_PR171_KEYS = ("group", "baseline", "follow", "outcome", "visit")
+
+
+def _pr171_filled(v):
+    if v is None:
+        return False
+    if isinstance(v, bool):
+        return v
+    if isinstance(v, str):
+        return bool(v.strip()) and v.strip() not in ("-", "None")
+    if isinstance(v, dict):
+        return any(_pr171_filled(x) for x in v.values())
+    if isinstance(v, (list, tuple, set)):
+        return any(_pr171_filled(x) for x in v)
+    return True
+
+
+def _pr171_worth_saving(settings):
+    """False only when every group / visit / outcome field is empty (nothing trial-like found)."""
+    if not isinstance(settings, dict):
+        return True
+    keys = [k for k in settings if any(w in str(k).lower() for w in _PR171_KEYS)]
+    if not keys:
+        return True
+    return any(_pr171_filled(settings[k]) for k in keys)
