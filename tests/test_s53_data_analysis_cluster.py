@@ -76,7 +76,7 @@ def test_pick_many():
 
 def test_clustering_fixed_k():
     df, blocks = _blobs(), []
-    mx.run_clustering(df, Fake(["1-3", "2", "grp", ""]), blocks, echo=QUIET)
+    mx.run_clustering(df, Fake(["1-3", "n", "2", "grp", ""]), blocks, echo=QUIET)
     name, lines = blocks[0]
     assert name == "Clustering"
     assert any("Cluster sizes: C1 30 (50.0%), C2 30 (50.0%)" in ln for ln in lines)
@@ -86,7 +86,7 @@ def test_clustering_fixed_k():
 
 def test_clustering_scan_and_suggestion():
     df, blocks = _blobs(), []
-    mx.run_clustering(df, Fake(["", "", ""]), blocks, echo=QUIET)
+    mx.run_clustering(df, Fake(["", "", "", ""]), blocks, echo=QUIET)
     assert any("Suggested k = 2" in ln for ln in blocks[0][1])
     assert "cluster_k2" in df.columns
 

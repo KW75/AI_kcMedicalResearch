@@ -467,3 +467,13 @@ Session 53 (PR #173) - clustering and plausible ranges (menu options 6 and 7)
   in <data file name>.ranges.json next to the data file and applied every time that file is loaded
   ([RANGE] lines). Both limits Enter = remove the range. The data file itself is never changed.
 - Results of options 6 and 7 are added to the report (after the other analyses of the run).
+
+Session 53 (PR #174) - quieter codebook line, safer clustering, one-line ranges
+- A codebook (.docx) that matches no column of the loaded table now gives one line:
+  "[CODING] <file>: matches no column of this table - not used". The Ankle data is unchanged.
+- Clustering asks "Cap extreme values first?" (Enter = yes): each column is limited to its 99th
+  percentile (rare values: the next value above the most common one) so a few extreme rows cannot
+  get a cluster of their own. The data is not changed.
+- A cluster under 1% of the rows gets a warning; a cluster with fewer than 3 rows is left out of
+  the cluster_k<k> column (those rows are missing there), so Comparison never gets a group of 1.
+- Plausible ranges (option 7) can be typed on one line: age, 13, 20 (age, , 20 = no lower limit).

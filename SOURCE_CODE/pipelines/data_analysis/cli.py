@@ -317,3 +317,11 @@ try:
 except Exception as _menu_extra_err:
     print(f"[PR173] clustering / plausible ranges not available: {_menu_extra_err}")
 
+# ---- PR #174: one short [CODING] line when a codebook matches no column of the table
+try:
+    from . import coding_quiet as _coding_quiet
+    from . import coding as _coding_quiet_coding
+    _coding_quiet_coding.apply_folder_codebooks = _coding_quiet.quiet(_coding_quiet_coding.apply_folder_codebooks)
+except Exception as _coding_quiet_err:
+    print(f"[PR174] codebook note not available: {_coding_quiet_err}")
+

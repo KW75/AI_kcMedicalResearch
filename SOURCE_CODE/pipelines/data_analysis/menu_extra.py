@@ -38,6 +38,8 @@ K_MIN, K_MAX = 2, 10
 K_SCAN = tuple(range(2, 9))
 SIL_SAMPLE = 3000
 MIN_SHOW = 3
+CAP_Q = (0.99, 0.999)
+SMALL_SHARE = 0.01
 TOP = 5
 MAX_LEVELS = 10
 NO_WORDS = ("n", "no")
@@ -314,6 +316,35 @@ def _profile(s, labels, names):
     return out
 
 
+def _limits(s):
+    """(low, high) caps: 1st / 99th percentile; for rare values the next value past the median."""
+    med = s.median()
+    hi = next((v for v in (s.quantile(q, interpolation="lower") for q in CAP_Q) if v > med), None)
+    if hi is None:
+        above = s[s > med]
+        hi = above.min() if len(above) else None
+    lo = next((v for v in (s.quantile(1 - q, interpolation="higher") for q in CAP_Q) if v < med), None)
+    if lo is None:
+        below = s[s < med]
+        lo = below.max() if len(below) else None
+    return lo, hi
+
+
+def _cap(X):
+    """Copy of X with extreme values capped; (X, values capped, columns with a cap used)."""
+    X = X.copy()
+    total = ncols = 0
+    for c in X.columns:
+        s = X[c]
+        lo, hi = _limits(s)
+        n = int((s > hi).sum() if hi is not None else 0) + int((s < lo).sum() if lo is not None else 0)
+        if n:
+            X[c] = s.clip(lower=lo, upper=hi)
+            total += n
+            ncols += 1
+    return X, total, ncols
+
+
 def run_clustering(df, ask, blocks, echo=print):
     lines = []
 
@@ -343,6 +374,13 @@ def run_clustering(df, ask, blocks, echo=print):
         raise ValueError("choose at least 2 number columns")
     X = pd.DataFrame({c: _numeric(df[c]) for c in use}, index=df.index)
     X = X[X.notna().all(axis=1)]
+    capped = ""
+    yn = str(ask("Cap extreme values first? Each column is limited to its 99th percentile, so a few extreme rows "
+                 "cannot get a cluster of their own; your data is not changed (Enter = yes, n = no): ")).strip().lower()
+    if yn not in NO_WORDS and len(X):
+        X, n_cap, n_cols = _cap(X)
+        capped = (f"Extreme values capped: {n_cap} value(s) in {n_cols} column(s) (99th percentile per column; "
+                  f"rare values: the next value above the most common one)")
     sd = X.std(ddof=0)
     flat = [c for c in use if not sd[c] > 0]
     if flat:
@@ -380,12 +418,20 @@ def run_clustering(df, ask, blocks, echo=print):
     out(f"Clustering: k-means, k = {k} (10 random starts, fixed seed so the result repeats)")
     out(f"Columns: {len(use)}, standardised to z-scores (0 = average, +1 = one SD above average)")
     out(f"Rows used: {n} of {len(df)}" + (" (rows with a missing value in these columns left out)" if n < len(df) else ""))
+    if capped:
+        out(capped)
     if flat:
         out(f"Left out (same value in every row used): {', '.join(map(str, flat))}")
     lines.extend(scan_lines)
     note = f" (sample of {SIL_SAMPLE} rows)" if n > SIL_SAMPLE else ""
     out(f"Silhouette: {sil:.3f}{note} - {_sil_word(sil)} (from -1 to 1)")
     out("Cluster sizes: " + ", ".join(f"{nm} {int(sz)} ({sz / n:.1%})" for nm, sz in zip(names, sizes)))
+    small = [j for j in range(k) if sizes[j] < max(MIN_SHOW, SMALL_SHARE * n)]
+    if small:
+        out("Warning: " + ", ".join(f"{names[j]} has {int(sizes[j])} row(s)" for j in small)
+            + " - very small (under 1% of the rows used): probably a few extreme rows, not a real group. "
+            + ("Try a smaller k." if capped else
+               "Run Clustering again and press Enter (yes) at 'Cap extreme values', or try a smaller k."))
     means = Z.groupby(labels).mean()
     out("What stands out in each cluster (columns furthest from average, mean z-score):")
     for j, nm in enumerate(names):
@@ -404,11 +450,15 @@ def run_clustering(df, ask, blocks, echo=print):
         out("  " + str(c).ljust(width) + cells)
     name = f"{CLUSTER_PREFIX}{k}"
     full = pd.Series(np.nan, index=df.index, dtype=object)
-    full.loc[X.index] = [names[x] for x in labels]
+    tiny = {names[j] for j in range(k) if sizes[j] < MIN_SHOW}
+    full.loc[X.index] = [None if names[x] in tiny else names[x] for x in labels]
     df[name] = full
     pos = list(df.columns).index(name) + 1
     out(f"[CLUSTER] column #{pos} {name} added for this session (your file is not changed): "
         f"use it as the group in Comparison, e.g. outcome age, group {name}")
+    if tiny:
+        out(f"[CLUSTER] {', '.join(sorted(tiny))} left out of {name} (fewer than {MIN_SHOW} rows - too few to compare); "
+            f"those rows are missing in {name}")
     for _ in range(30):
         a = str(ask("Describe the clusters by another column (#/name, e.g. gender or age; Enter = done): ")).strip()
         if not a:
@@ -442,9 +492,22 @@ def run_ranges(df, ask, blocks, echo=print):
     cols = list(df.columns)
     changed = False
     for _ in range(50):
-        a = str(ask("Column for a plausible range (#/name; Enter = done): ")).strip()
+        a = str(ask("Column for a plausible range (#/name, or all at once e.g. age, 13, 20; Enter = done): ")).strip()
         if not a:
             break
+        one = None
+        if "," in a:
+            parts = [p.strip() for p in a.split(",")]
+            if len(parts) != 3:
+                echo("Type the column alone, or column, lowest, highest with two commas "
+                     "(e.g. age, 13, 20; leave a limit empty for none: age, , 20).")
+                continue
+            bad = [p for p in parts[1:] if p and _num(p) is None]
+            if bad:
+                echo(f"Not a number: {', '.join(bad)} (e.g. age, 13, 20)")
+                continue
+            a = parts[0]
+            one = (_num(parts[1]) if parts[1] else None, _num(parts[2]) if parts[2] else None)
         i = _resolve(a, cols)
         if i is None:
             echo("Not a valid column number or name.")
@@ -454,11 +517,14 @@ def run_ranges(df, ask, blocks, echo=print):
         if s is None:
             echo(f"{c} is not a number column; ranges are for numbers.")
             continue
-        v = s.dropna()
-        if len(v) >= MIN_SHOW:
-            echo(f"{c}: {len(v)} values, median {_g(v.median())}, middle half {_g(v.quantile(.25))} to {_g(v.quantile(.75))}")
-        lo = _ask_num(ask, f"  Lowest plausible value for {c} (Enter = no lower limit): ", echo)
-        hi = _ask_num(ask, f"  Highest plausible value for {c} (Enter = no upper limit): ", echo)
+        if one is not None:
+            lo, hi = one
+        else:
+            v = s.dropna()
+            if len(v) >= MIN_SHOW:
+                echo(f"{c}: {len(v)} values, median {_g(v.median())}, middle half {_g(v.quantile(.25))} to {_g(v.quantile(.75))}")
+            lo = _ask_num(ask, f"  Lowest plausible value for {c} (Enter = no lower limit): ", echo)
+            hi = _ask_num(ask, f"  Highest plausible value for {c} (Enter = no upper limit): ", echo)
         if lo is None and hi is None:
             if c in cur:
                 del cur[c]
