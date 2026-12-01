@@ -16,6 +16,7 @@ from scipy import stats
 
 from . import study
 from .compare import CompareError
+from . import mixed
 
 ALPHA = 0.05
 KNOWN_ARMS = {"Group_random_wk52": {"1": "Prolotherapy, assumed", "0": "Control, assumed"}}
@@ -163,6 +164,7 @@ def trial_tables(df, group, out_dir=None, cfg=None):
                            f"(change p {_f(chg[3], 3) if chg else '-'}, raw p {_f(raw[3], 3) if raw else '-'}); "
                            f"higher in {lab[a1] if an[0] > 0 else lab[a0]}")
                 t3rows.append(dict(t2[-1], Direction=f"higher in {lab[a1] if an[0] > 0 else lab[a0]}", Result=sig[-1].strip()))
+    t4, t4lines = mixed.mixed_table(df, codes, a1, a0, base, fups, outcomes, lab)
     ntests = sum(1 for r in t2 if r["ANCOVA n"])
     note = (f"Differences = {lab[a1]} - {lab[a0]}. " +
             (cfg.get("arms_note") or "") +
@@ -174,6 +176,7 @@ def trial_tables(df, group, out_dir=None, cfg=None):
     if not any(k in arms for k in order):
         lines.append(f"Group codes only: {group} has no arm labels; differences = {lab[a1]} - {lab[a0]}. "
                      "Add labels in the .study.json file.")
+    lines += t4lines
     if out_dir:
         out = Path(out_dir)
         out.mkdir(parents=True, exist_ok=True)
@@ -182,6 +185,7 @@ def trial_tables(df, group, out_dir=None, cfg=None):
             pd.DataFrame(t1).to_excel(w, sheet_name="Table1_baseline", index=False)
             pd.DataFrame(t2).to_excel(w, sheet_name="Table2_outcomes", index=False)
             t3.to_excel(w, sheet_name="Table3_significant", index=False)
+            pd.DataFrame(t4).to_excel(w, sheet_name="Table4_mixed_model", index=False)
             pd.DataFrame({"Note": [note]}).to_excel(w, sheet_name="Notes", index=False)
         md = ["# Trial tables", "", note, ""]
         for title, t in (("Table 1. Baseline", t1), ("Table 2. Outcomes", t2)):
@@ -192,12 +196,13 @@ def trial_tables(df, group, out_dir=None, cfg=None):
                 md += ["| " + " | ".join(str(r.get(k, "")) for k in keys) + " |" for r in t]
             md.append("")
         md += ["## Table 3. ANCOVA p < 0.05 (not adjusted)", ""] + [s.strip() for s in sig]
+        md += [""] + mixed.md_lines(t4, t4lines)
         (out / "trial_tables.md").write_text("\n".join(md) + "\n", encoding="utf-8")
         lines += ["", f"Saved: trial_tables.xlsx and trial_tables.md in {out}"]
     lines += [f"Table 3 lists ANCOVA p < {ALPHA}; NOT adjusted for multiple comparisons ({ntests} ANCOVA tests). " + note]
     if ECHO:
         print("\n".join(lines))
-    return {"lines": lines, "table1": t1, "table2": t2, "table3": t3rows,
+    return {"lines": lines, "table1": t1, "table2": t2, "table3": t3rows, "table4": t4,
             "note": note, "group": group, "arms": lab, "n_tests": ntests,
             "files": [str(Path(out_dir) / f) for f in ("trial_tables.xlsx", "trial_tables.md")] if out_dir else []}
 
