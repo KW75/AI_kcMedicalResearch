@@ -453,3 +453,17 @@ Session 53 (PR #172) - clearer folder list and prompts
   combined into <name>_with_names.csv. 'Skipped' now lists only files that are really not read
   (for example .xls: save it as .xlsx).
 - Data with no group column or visit columns (like WDBC): one [STUDY] line, 'no settings file saved'.
+
+Session 53 (PR #173) - clustering and plausible ranges (menu options 6 and 7)
+- 6 = Clustering: k-means on the number columns you choose (#, names or ranges like 5-40;
+  Enter = all number columns), standardised to z-scores (0 = average, +1 = one SD above).
+  k: type 2-10, or Enter to try k = 2 to 8 with a silhouette score and a suggested k.
+  Shows cluster sizes, what stands out in each cluster, a table of mean z-scores, and the clusters
+  described by other columns (for example gender as %, age as mean/median). Each row's cluster is
+  added as column cluster_k<k> for this session only: use it as the group in Comparison.
+  Rows with a missing value in the chosen columns are left out. Fixed seed, so results repeat.
+- 7 = Plausible ranges: type a column and its lowest / highest plausible value (for example age 13
+  and 20). Values outside become missing (the app shows how many and asks first). Saved by the app
+  in <data file name>.ranges.json next to the data file and applied every time that file is loaded
+  ([RANGE] lines). Both limits Enter = remove the range. The data file itself is never changed.
+- Results of options 6 and 7 are added to the report (after the other analyses of the run).

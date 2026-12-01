@@ -307,3 +307,13 @@ def run(base_dir, *, say=print, input_fn=input, now=None) -> list[str]:
     p = _write_log(run_dir, log)
     say(f"Run log: {p}")
     return usable
+
+# ---- PR #173: menu options 6 = Clustering, 7 = Plausible ranges; saved ranges applied when a table is loaded
+try:
+    from . import menu_extra as _menu_extra
+    from . import coding as _menu_extra_coding
+    analysis_menu = _menu_extra.extend_menu(analysis_menu)
+    _menu_extra_coding.apply_folder_codebooks = _menu_extra.extend_load(_menu_extra_coding.apply_folder_codebooks)
+except Exception as _menu_extra_err:
+    print(f"[PR173] clustering / plausible ranges not available: {_menu_extra_err}")
+
