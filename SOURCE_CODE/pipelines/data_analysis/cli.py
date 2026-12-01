@@ -31,6 +31,7 @@ INPUT_EXT = {".csv", ".xlsx"}
 LOCAL_LINE = ("[LOCAL] No AI model is used: every number is computed by "
               "Python on this machine. Your data does not leave it.")
 XLS_HINT = " - old Excel format: open it in Excel and save it as .xlsx"
+MINITAB_HINT = " - Minitab worksheet: Python cannot read it; in Minitab use File > Save Worksheet As > Excel (*.xlsx)"
 MENU_PROMPT = ("Analysis (1 = Comparison, 2 = Effect size, 3 = Correlation, "
                "4 = Random forest, 5 = Trial tables, Enter or 0 = stop): ")
 NO_REPORT = "No analysis was run, so no report was written."
@@ -114,7 +115,10 @@ def pick_column(df, prompt, input_fn=input, say=print):
     answer = input_fn(prompt).strip()
     if answer.isdigit() and 1 <= int(answer) <= df.shape[1]:
         return int(answer) - 1
-    say(f"Not a valid column number: {answer or '(empty)'}.")
+    if str(answer).strip() == "0":  # PR #176: 0 = cancel
+        say('Cancelled (0) - back to the menu.')
+    else:
+        say(f"Not a valid column number: {answer or '(empty)'}.")
     return None
 
 
@@ -264,7 +268,7 @@ def run(base_dir, *, say=print, input_fn=input, now=None) -> list[str]:
         if _other:
             show(f"Skipped ({len(_other)}; only .csv and .xlsx are read):")
             for name in _other:
-                hint = XLS_HINT if name.lower().endswith(".xls") else ""
+                hint = XLS_HINT if name.lower().endswith(".xls") else (MINITAB_HINT if name.lower().endswith((".mwx", ".mtw")) else "")
                 show(f"  {name}{hint}")
     if not usable:
         return usable
@@ -324,4 +328,14 @@ try:
     _coding_quiet_coding.apply_folder_codebooks = _coding_quiet.quiet(_coding_quiet_coding.apply_folder_codebooks)
 except Exception as _coding_quiet_err:
     print(f"[PR174] codebook note not available: {_coding_quiet_err}")
+
+# ---- PR #176: tables of counts (e.g. Minitab worksheets saved as .xlsx) -> <name>_long.csv; reminder on load
+try:
+    from . import counts as _counts
+    from . import pairs as _counts_pairs
+    from . import coding as _counts_coding
+    _counts_pairs.prepare_folder = _counts.extend_prepare(_counts_pairs.prepare_folder)
+    _counts_coding.apply_folder_codebooks = _counts.extend_load(_counts_coding.apply_folder_codebooks)
+except Exception as _counts_err:
+    print(f"[PR176] tables of counts not handled: {_counts_err}")
 

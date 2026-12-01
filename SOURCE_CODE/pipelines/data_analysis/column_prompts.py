@@ -47,8 +47,15 @@ def kind(s):
     return "categorical" if whole and s.nunique() <= MAX_LEVELS else "continuous"
 
 
-def resolve(answer, cols):
+def _clean(answer):
+    """'#2' (as shown in the suggestions) -> '2' (PR #176)."""
     a = str(answer).strip()
+    m = re.fullmatch(r"#\s*(\d+)", a)
+    return m.group(1) if m else a
+
+
+def resolve(answer, cols):
+    a = _clean(answer)
     if not a:
         return None
     if a.isdigit():
@@ -170,9 +177,10 @@ def wrap(input_fn, df, echo=print):
             return ans
         if st["choice"] in PAIR_CHOICES:
             if OUT_KEY in text:
-                return outcome(prompt)
+                return _clean(outcome(prompt))
             if GRP_KEY in text:
-                return group(prompt)
-        return input_fn(prompt)
+                return _clean(group(prompt))
+        ans = input_fn(prompt)
+        return _clean(ans) if "column" in text.lower() else ans
 
     return ask

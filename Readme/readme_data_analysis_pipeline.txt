@@ -486,3 +486,19 @@ Session 53 (PR #175) - safer plausible ranges, better group prompt
   made in the session (cluster_k<k> from Clustering) is offered as [Enter = #n cluster_k<k>].
   Suggestions list cluster columns first, then text columns, then small whole-number counts.
 - Enter at the group prompt with no default asks again (0 = cancel).
+
+Session 53 (PR #176) - Minitab files and tables of counts
+- REMINDER: the app cannot read Minitab files (.mwx, .mtw). In Minitab use File > Save Worksheet As >
+  Excel (*.xlsx) and put the .xlsx in input/data_analysis/. The folder list gives this hint for .mwx/.mtw files.
+- An .xlsx saved from Minitab is NOT handled correctly unless one of these is true:
+  a) it has one row per observation (e.g. one row per handle, columns Machine and Shift): use it directly;
+  b) it is a simple table of counts (e.g. UmbrellaHandles: machines x shifts, each cell = number of
+     handles). The app writes <name>_long.csv (one row per item) when the file list is made; choose that
+     file. Conditions: data on the first sheet; first column = row labels, all different; at least 2 other
+     columns; every cell a whole number 0 or more, no blank cells; at most 30 rows and 30 count columns;
+     on average at least 5 per cell. A Total row or column is left out.
+- Anything else (several label columns, percentages, blank cells, two tables on one sheet, data not on
+  the first sheet) is not handled: rearrange it in Excel first.
+- Choosing the counts table itself prints a [COUNTS] REMINDER that Comparison / chi-square on it is not valid.
+- If a small table is wrongly taken for a table of counts, ignore its _long.csv and delete it.
+- Column prompts accept '#2' as well as '2'. 0 at a column prompt = cancel (back to the menu).

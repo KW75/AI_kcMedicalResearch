@@ -201,6 +201,8 @@ def extend_load(fn):
 # ---------------- column answers
 def _resolve(answer, cols):
     a = str(answer).strip()
+    if re.fullmatch(r"#\s*\d+", a):
+        a = a.lstrip("#").strip()
     if not a:
         return None
     if a.isdigit():
