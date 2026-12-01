@@ -122,6 +122,11 @@ def analysis_menu(df, input_fn=input, say=print, out_dir=None) -> list:
     """1 = Comparison, 2 = Effect size, 3 = Correlation, 4 = Random forest (all
     repeatable); Enter or 0 = stop. Returns [(name, lines)], one per analysis
     that ran, in order (B7: the report)."""
+    try:  # PR #170: easier Comparison / Effect size column prompts
+        from . import column_prompts as _column_prompts
+        input_fn = _column_prompts.wrap(input_fn, df)
+    except Exception:
+        pass
     input_fn = _study.name_aware(input_fn, df)
     from . import compare, correlate, effect, forest, trial
 

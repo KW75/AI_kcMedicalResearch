@@ -419,8 +419,22 @@ Session 53 (PR #169) - data file + description file pairs
 - Accepted: <name>.data / .dat / .txt (or .data.txt) with <name>.names (or .names.txt);
   comma, tab or space separated; ? = missing. [PAIR] lines on screen say what was done.
 - If the description has no column list, columns are named col1, col2, ... and a [PAIR] line says so.
-- Trial tables (option 5) settings: <data file name>.study.json is made automatically next to the
-  data file the first time option 5 runs on that file. Open it in VS Code to check group column,
+- Trial tables (option 5) settings: <data file name>.study.json is made automatically when the data file is loaded (PR #170: only if a group column
+  or visit columns are found). Open it in VS Code to check group column,
   arm labels (set arms_confirmed to true when confirmed), visits, outcomes and baseline variables.
   Option 5 only fits a two-arm trial: one row per patient, the same measure at each visit in
   columns with a visit prefix (wk0_..., wk16_...). WDBC is not a trial: use options 1-4.
+
+Session 53 (PR #170) - easier column prompts; settings file only for trial-like data
+- Comparison and Effect size: the outcome prompt shows an example measurement
+  (e.g. "#2 radius_mean"); the group prompt offers the group column when there is only one
+  ([Enter = #1 diagnosis]). Column prompts accept the # or the column name.
+- If you type a category column (for example diagnosis) as the outcome, the app asks whether you
+  meant it as the group (Enter = yes, then type the measurement; n = keep it as the outcome).
+- A measurement typed as the group is refused at once and the prompt is asked again.
+- Random forest, Correlation and Trial tables prompts are unchanged.
+- Study settings file (<data file name>.study.json): made automatically by the app when a data file
+  is loaded, only if a group column or visit columns (wk0_, wk16_, ...) are found in the column
+  names; nothing is written for data like WDBC. You never have to create it: open it in VS Code to
+  check and correct the group column, arm labels (arms_confirmed = true when confirmed), visits,
+  outcomes and baseline variables. A settings file the app cannot read is never overwritten.
