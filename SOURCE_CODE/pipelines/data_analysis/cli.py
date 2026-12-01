@@ -81,7 +81,7 @@ def choose_file(files, input_fn=input, say=print):
     if len(files) == 1:
         say(f"Using the only data file: {files[0]}")
         return files[0]
-    answer = input_fn("File number (Enter = 1, 0 = stop): ").strip()
+    answer = input_fn(f"File number (1-{len(files)}; Enter = 1, 0 = stop): ").strip()
     if not answer:
         return files[0]
     if answer == "0":
@@ -100,7 +100,7 @@ def choose_sheet(sheets, input_fn=input, say=print):
     say("Sheets in this workbook:")
     for i, name in enumerate(sheets, 1):
         say(f"  {i}. {name}")
-    answer = input_fn("Sheet number (Enter = 1): ").strip()
+    answer = input_fn(f"Sheet number (1-{len(sheets)}; Enter = 1): ").strip()
     if not answer:
         return sheets[0]
     if answer.isdigit() and 1 <= int(answer) <= len(sheets):
@@ -251,11 +251,21 @@ def run(base_dir, *, say=print, input_fn=input, now=None) -> list[str]:
             show(f"  {i}. {name}")
     else:
         show("No .csv or .xlsx file found. Put your data table in the folder above.")
-    if skipped:
-        show(f"Skipped ({len(skipped)}; only .csv and .xlsx are read):")
-        for name in skipped:
-            hint = XLS_HINT if name.lower().endswith(".xls") else ""
-            show(f"  {name}{hint}")
+    if skipped:  # PR #172: say what the other files are for
+        try:
+            from . import folder_notes as _folder_notes
+            _used, _other = _folder_notes.describe(folder, usable, skipped)
+        except Exception:
+            _used, _other = [], list(skipped)
+        if _used:
+            show("Also in the folder (used automatically, not listed as tables):")
+            for _line in _used:
+                show(f"  {_line}")
+        if _other:
+            show(f"Skipped ({len(_other)}; only .csv and .xlsx are read):")
+            for name in _other:
+                hint = XLS_HINT if name.lower().endswith(".xls") else ""
+                show(f"  {name}{hint}")
     if not usable:
         return usable
 

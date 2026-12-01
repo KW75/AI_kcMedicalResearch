@@ -229,6 +229,7 @@ def check(df, cfg, say=lambda *_: None):
 
 def setup(df, folder, source=None, say=print):
     """Load or create the settings for this data file. Never raises."""
+    _PR172["quiet"] = False  # PR #172
     _STATE.clear()
     try:
         clean_names(df, say)
@@ -245,6 +246,7 @@ def setup(df, folder, source=None, say=print):
             cfg = detect(df, source)
             how = f"example {cfg.pop('_example')}" if cfg.get("_example") else "column names"
             _pr171_save = how != "column names" or _pr171_worth_saving(cfg)  # PR #171
+            _PR172["quiet"] = not _pr171_save  # PR #172
             try:
                 if _pr171_save:  # PR #171
                     path.write_text(json.dumps(cfg, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -266,9 +268,11 @@ def setup(df, folder, source=None, say=print):
                 ", ".join(f"{k} = {v}" for k, v in (cfg.get("arms") or {}).items()) +
                 ("" if cfg.get("arms_confirmed") else " (labels not confirmed)"))
         else:
-            say("[STUDY] no group column found; type it at the Trial tables prompt")
-        say(f"[STUDY] visits: baseline {cfg.get('baseline')}, follow-ups {', '.join(cfg.get('followups') or []) or '-'}; "
-            f"{len(cfg.get('outcomes') or [])} outcome(s), {len(cfg.get('baseline_variables') or [])} baseline variable(s)")
+            if not _PR172["quiet"]:  # PR #172
+                say("[STUDY] no group column found; type it at the Trial tables prompt")
+        if not _PR172["quiet"]:  # PR #172
+            say(f"[STUDY] visits: baseline {cfg.get('baseline')}, follow-ups {', '.join(cfg.get('followups') or []) or '-'}; "
+                f"{len(cfg.get('outcomes') or [])} outcome(s), {len(cfg.get('baseline_variables') or [])} baseline variable(s)")
     except Exception as e:  # never stop the analysis
         say(f"[STUDY] settings not used ({e})")
     return df
@@ -418,3 +422,7 @@ def _pr171_worth_saving(settings):
     if not keys:
         return True
     return any(_pr171_filled(settings[k]) for k in keys)
+
+
+# ---- PR #172: True while a file without group/visit columns is loaded; then only the "no settings file saved" line is shown
+_PR172 = {"quiet": False}
