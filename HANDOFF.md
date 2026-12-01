@@ -48,7 +48,7 @@ so those catches happen at session open, not mid-work.
 
 | Component      | Status |
 |----------------|--------|
-| Tests | 2750 passed, 10 deselected (Session 53 (cont. 30), +34: test_grade_calc.py 17, test_grade_real_report.py 10, test_grade_wiring.py 4, test_grade_guide_wording.py 3) |
+| Tests | 2753 passed, 10 deselected (Session 53 (cont. 30), +34: test_grade_calc.py 17, test_grade_real_report.py 10, test_grade_wiring.py 4, test_grade_guide_wording.py 3; cont. 31: +3 test_ocr_rate_prompt.py) |
 | Branch | PR #156: main = d808578. Before it: PR #155 eb7cbe7, PR #154 d3c6745, PR #153 488f15f |
 | CI | PR #9: green (2 of 2) at every Session 41 commit checked and at 545af00, 678fadc, 265fe63 and fc3e79e and b56845d and 569fbb8 and b0cd52a, 86d9a9c, 38ea78a (Session 42), 9b5bc25, e6eb7f6, 359d307, 111178c, cc09801, 1f871ab, d318293, 48a306d, 77c0a4f, 62f3fc5, 6f10383, f38c39b, a573c99, 3055352, 6a84f95, 84e8a6b, 431b9cc, d60aa4a, f7fb082, 6d8fd1b, 4e6ec48, c76dc0e, b9b7204, 87f753e, da71fd5, 932b2f1, 8ed5b11, 40e0fce, 769c51b, 2868e90, 8dc7213, fdc59f7, 3c8c4fb, ad97ab8 (Sessions 43-46; 4487f13 failed CI and was reverted by 3055352). Earlier red at 6d61ed2 (CI .env default reached the SR provider check; fixed via ns.provider_explicit). main: green at d5cdb05 (PR #9, 44147187803), 109d971 (44147671111), 34f710f (PR #10, 44200691154), 8ecbdda (PR #11, 44207187118), b0061b8 (PR #12, 44217821419); earlier aa929ec (PR #8, 1282 passed, 10 deselected, both jobs). Runs only on push to main and PRs to main (ci.yml lines 4-7) |
 | Version | 3.0.0 (bumped Session 50 from 2.8.1 at the user's request: OCR -> Finance PR #94-#95, the OCR menu tweaks, and the author's signature 'Dr. Keith KW CHAN' + https://kw75.github.io/Credential/ (link in magenta) in the banners. Tag v3.0.0 on 3e32b98 (PR #96 merge); GitHub release 'v3.0.0 (Session 50)', Latest, published 2026-11-27 by D:\publish_v300.py after main showed VERSION 3.0.0. The user wrote '3.0'; 3.0.0 is the three-part form every version place uses. 2.8.1: tag v2.8.1 on 859834a, release 'v2.8.1 (Session 50)'.) |
@@ -4982,3 +4982,14 @@ Next work item 23 / Known Issue #70: the app calculates the GRADE final level.
   working folder (restored with git restore; cause not found; first suspect:
   cont. 28 'clearing old results'). Watch for it after the next run.
 Open: item 23 e-g.
+
+## Session 53 (cont. 31) - 2026-12-01
+
+Branch s53-ocr-rate-prompt. OCR Finance rate wording made clear for users
+(user request): the one-run prompt now reads 'To override default rate for
+this run only; key in currency and new rate (e.g. USD 7.79) after the ":"
+at end of line and press enter. Enter with empty line will use the default
+rate:'. Same wording in the 'Not understood' message, the ask_rates
+docstring and readme_ocr_pipeline.txt step 4; 'CODE RATE' no longer appears
+in finance.py or the readme. test_s50_ocr_finance2.py readme phrase updated
+(same test). Tests +3 tests/test_ocr_rate_prompt.py; 2753 passed. No logic change.

@@ -248,7 +248,8 @@ def test_readme_describes_rates_and_eml():
     text = " ".join((ROOT / "Readme" / "readme_ocr_pipeline.txt")
                     .read_text(encoding="utf-8").split())
     for phrase in ("docs/OCR/default_exchange_rates.txt",
-                   "Enter = use these rates", ".eml", "not a real calendar date"):
+                   "Pressing Enter on an empty line uses the default rate", ".eml",
+                   "not a real calendar date"):
         assert phrase in text, phrase
 
 
