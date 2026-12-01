@@ -502,3 +502,18 @@ Session 53 (PR #176) - Minitab files and tables of counts
 - Choosing the counts table itself prints a [COUNTS] REMINDER that Comparison / chi-square on it is not valid.
 - If a small table is wrongly taken for a table of counts, ignore its _long.csv and delete it.
 - Column prompts accept '#2' as well as '2'. 0 at a column prompt = cancel (back to the menu).
+
+== Tables of counts: choosing the _long.csv file (Session 53, PR #177) ==
+A table of counts (for example a Minitab worksheet saved as .xlsx: one row per machine,
+one column per shift, each cell a count) cannot be used directly for Comparison, Effect
+size or chi-square. Since PR #176 the app writes <name>_long.csv (one row per observation)
+next to it BEFORE the file list is shown, so both files are in the list of the same run.
+PR #177:
+- under the file list: "[COUNTS] 3. UmbrellaHandles.xlsx is a table of counts - for
+  Comparison / Effect size / chi-square choose 4. UmbrellaHandles_long.csv"
+- if you choose the counts table anyway the app asks
+  "Use UmbrellaHandles_long.csv instead ...? (Enter = yes, n = keep the counts table)".
+  Enter switches to the _long.csv file at once - no need to restart the app.
+- if you answer n, the app reminds you: type 0 at the analysis menu to stop, run the app
+  again and choose the _long.csv file (its number is shown).
+Your files are never changed. Minitab .mwx/.mtw must still be saved as .xlsx in Minitab.

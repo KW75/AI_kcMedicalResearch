@@ -339,3 +339,6 @@ try:
 except Exception as _counts_err:
     print(f"[PR176] tables of counts not handled: {_counts_err}")
 
+# PR #177: table of counts chosen -> offer the _long.csv copy, or remind to run again
+from . import counts_switch as _counts_switch  # noqa: E402
+choose_file = _counts_switch.wrap(choose_file)
