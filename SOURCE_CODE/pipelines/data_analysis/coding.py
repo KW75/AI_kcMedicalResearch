@@ -209,6 +209,12 @@ def apply_folder_codebooks(df, folder, say=print, source=None):
             book.update(found)
         df, notes = apply_coding(df, book, changes)
         df, n_num = clean.to_numbers(df)
+        from . import scores
+        try:
+            df, score_notes = scores.add_scores(df)
+        except Exception as exc:
+            score_notes = [f"[SCORE] skipped: {type(exc).__name__}: {exc}"]
+        notes = notes + score_notes
         for n in notes:
             say(n)
         if changes:
