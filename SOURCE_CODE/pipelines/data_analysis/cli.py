@@ -25,6 +25,7 @@ from __future__ import annotations
 
 from datetime import datetime
 from pathlib import Path
+from . import study as _study
 
 INPUT_EXT = {".csv", ".xlsx"}
 LOCAL_LINE = ("[LOCAL] No AI model is used: every number is computed by "
@@ -116,6 +117,7 @@ def analysis_menu(df, input_fn=input, say=print, out_dir=None) -> list:
     """1 = Comparison, 2 = Effect size, 3 = Correlation, 4 = Random forest (all
     repeatable); Enter or 0 = stop. Returns [(name, lines)], one per analysis
     that ran, in order (B7: the report)."""
+    input_fn = _study.name_aware(input_fn, df)
     from . import compare, correlate, effect, forest, trial
 
     blocks = []
@@ -265,6 +267,7 @@ def run(base_dir, *, say=print, input_fn=input, now=None) -> list[str]:
         from . import coding as _coding  # data coding (codebook) intake
         from pathlib import Path as _Path
         df = _coding.apply_folder_codebooks(df, _Path(path).parent, say=show, source=_Path(path))
+        _study.setup(df, _Path(path).parent, source=_Path(path), say=show)
     except table.TableError as e:
         show(f"Could not read {name}: {e}")
         _write_log(run_dir, log)

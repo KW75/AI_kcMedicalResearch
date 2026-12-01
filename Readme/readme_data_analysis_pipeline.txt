@@ -305,3 +305,62 @@ written and the run ends with run.log only.
   settings (500 trees, other scikit-learn defaults) are not tuned.
 - The report repeats the screen lines: no chart and no table of the data,
   in English only. It is written only when at least one analysis ran.
+
+==============================================================================
+Session 53 (2026-12-01): codebook, cleaning, scores, Trial tables, study settings
+(PRs #160-#166)
+==============================================================================
+What happens after a data file is read (all local, no AI, no cell value printed):
+1. Codebook   [CODING]  A .docx/.md/.txt next to the data with entries like
+   (Sex; 1=Female, 0=Male). A wk0_ entry also applies to wk16_/wk26_/wk52_.
+   Text cells 'label (n)' such as '有 (1)' become the number n.
+2. Cleaning   [CLEAN]   FAAM answer words -> score; several bracketed amounts
+   -> their sum; ranges like 30-40 -> missing; numbers outside a column's codes
+   -> missing; number text -> numbers. Your original file is never changed.
+   Cleaned copy: output/data_analysis/cleaned/; change list (column, Case_id,
+   old, new, rule): reports/data_analysis/cleaning/.
+3. Scores     [SCORE]   CAIT total, FAAM ADL/Sport %, SEBT % leg length per
+   visit, only when their item columns exist (added at the end of the table).
+4. Study settings [STUDY] (PR #166) - see below.
+
+Analysis menu: 1 Comparison, 2 Effect size, 3 Correlation, 4 Random forest,
+5 Trial tables.
+
+Comparison or Trial tables?
+- Trial tables (5): randomised trial, 2 arms, a baseline visit. Main results:
+  Table 1 baseline (SMD), Table 2 every outcome x follow-up (Welch raw and
+  change, ANCOVA follow-up ~ group + baseline, 95% CI, Cohen's d), Table 3
+  ANCOVA p < 0.05, NOT adjusted for multiple comparisons. Saved as
+  trial_tables.xlsx / .md in output/data_analysis/<run_id>/.
+- Comparison (1, then 2): any table, any categorical grouping (2+ groups),
+  one outcome, no baseline adjustment. Use for side/subgroup questions,
+  e.g. week-0 CAIT by sex.
+Rule: groups from randomisation + reporting outcomes -> Trial tables;
+anything else -> Comparison.
+
+Study settings file (one per data file, next to it):
+  input/data_analysis/<data file name>.study.json
+Holds: group column, arm labels (first arm minus second arm = differences),
+arms_confirmed, baseline visit prefix, follow-up prefixes, outcomes (column
+name after the visit prefix + label), baseline variables.
+- Missing file: built from a matching example
+  (SOURCE_CODE/pipelines/data_analysis/examples/, e.g. the Ankle study) or
+  detected from column names (group: 2-value column named group/arm/random/
+  alloc/treat; visits: prefixes like wk0_, V1_, m6_, baseline_; outcomes:
+  numeric columns present at baseline and a follow-up), then saved.
+- The next run uses the file and asks nothing. Edit it in VS Code to correct
+  it; a file that cannot be read is never overwritten (detected settings are
+  used for that run).
+- Ankle study: group Group_random_wk52, 1 = dextrose prolotherapy, 0 = control
+  (ASSUMED; set "arms_confirmed": true once checked).
+
+Column prompts accept the # or a column name / part of a name ('random' ->
+#518). Enter at the group prompt picks the saved group column.
+
+New data set, step by step:
+1. Put the .xlsx/.csv (and its codebook, if any) in input/data_analysis/.
+2. Run menu 7 (or --mode data_analysis); read the [STUDY] lines.
+3. Open <data file>.study.json in VS Code; check group, arm labels, visits,
+   outcomes; set arms_confirmed true; save.
+4. Run again; choose 5 = Trial tables; Enter at the group prompt.
+Not yet: mixed model across visits, binary outcomes (RD/RR/OR), per-protocol.

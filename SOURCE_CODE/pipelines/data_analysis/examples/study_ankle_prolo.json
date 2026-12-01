@@ -1,0 +1,89 @@
+{
+  "about": "Study settings for data_analysis Trial tables (menu 5). Edit and save; the next run uses them. Differences are first arm minus second arm. Set arms_confirmed to true once the arm labels are checked.",
+  "data_file": null,
+  "group": "Group_random_wk52",
+  "arms": {
+    "1": "Prolotherapy, assumed",
+    "0": "Control, assumed"
+  },
+  "arms_confirmed": false,
+  "arms_note": "Arm labels assumed by the study team: 1 = dextrose prolotherapy, 0 = control; the data file has no label.",
+  "baseline": "wk0",
+  "followups": [
+    "wk16",
+    "wk26",
+    "wk52"
+  ],
+  "outcomes": [
+    {
+      "suffix": "CAIT_total",
+      "label": "CAIT total (0-30)"
+    },
+    {
+      "suffix": "FAAM_ADL_pct",
+      "label": "FAAM ADL (%)"
+    },
+    {
+      "suffix": "FAAM_Sport_pct",
+      "label": "FAAM Sport (%)"
+    },
+    {
+      "suffix": "FAAMScoreLiving",
+      "label": "FAAM ADL self-rated (0-100)"
+    },
+    {
+      "suffix": "FAAMScoreSport",
+      "label": "FAAM Sport self-rated (0-100)"
+    },
+    {
+      "suffix": "eq5d6",
+      "label": "EQ-5D VAS (0-100)"
+    },
+    {
+      "suffix": "SEBT_Anterior_pctLL",
+      "label": "SEBT anterior (% leg length)"
+    },
+    {
+      "suffix": "SEBT_Posteromedial_pctLL",
+      "label": "SEBT posteromedial (% leg length)"
+    },
+    {
+      "suffix": "SEBT_Posterolateral_pctLL",
+      "label": "SEBT posterolateral (% leg length)"
+    },
+    {
+      "suffix": "SEBT_composite_pctLL",
+      "label": "SEBT composite (% leg length)"
+    }
+  ],
+  "baseline_variables": [
+    {
+      "column": "age",
+      "label": "Age (years)"
+    },
+    {
+      "column": "Sex",
+      "label": "Sex (codebook: 1 = F, 0 = M)"
+    },
+    {
+      "column": "BW",
+      "label": "Height (column BW, per codebook)"
+    },
+    {
+      "column": "BH",
+      "label": "Weight (column BH, per codebook)"
+    },
+    {
+      "column": "Body_Mass_Index_wk0",
+      "label": "BMI"
+    },
+    {
+      "column": "wk0_SSA",
+      "label": "Social welfare (1 = yes)"
+    },
+    {
+      "column": "wk0_CAIT0",
+      "label": "Affected side (1 = left, 0 = right)"
+    }
+  ]
+}

@@ -1,0 +1,292 @@
+"""Study settings for the data_analysis pipeline (Session 53 cont. 39, PR #166).
+
+One settings file per data file, next to it in input/data_analysis/:
+    <data file name without extension>.study.json
+It holds the group (randomised arm) column and its labels, the visit prefixes
+(baseline + follow-ups), the outcomes and the baseline variables used by Trial
+tables (menu 5). When the file is missing, the settings come from a matching
+example in examples/ or are detected from the column names, and are saved, so
+the next run asks nothing. Open the file to correct it (for example confirm the
+arm labels and set "arms_confirmed": true). A file that cannot be read is never
+overwritten.
+
+Column prompts also accept a column name or part of a name instead of the #, and
+Enter at a group prompt picks the saved group column.
+No AI model is used; nothing here prints a cell value.
+"""
+from __future__ import annotations
+
+import json
+import re
+from pathlib import Path
+
+import pandas as pd
+
+SUFFIX = ".study.json"
+EXAMPLES = Path(__file__).resolve().parent / "examples"
+ABOUT = ("Study settings for data_analysis Trial tables (menu 5). Edit and save; the next run uses them. "
+         "Differences are first arm minus second arm. Set arms_confirmed to true once the arm labels are checked.")
+GROUP_NAME = re.compile(r"(?i)(random|alloc|group|treat|(?:^|_)arms?(?:_|$))")
+PRIORITY_NAME = re.compile(r"(?i)random|alloc")
+ID_NAME = re.compile(r"(?i)(^id$|_id$|^id_|case|subject|patient|record|serial)")
+VISIT = re.compile(r"^(?:(baseline)|([A-Za-z]+)(\d+))_(.+)$", re.I)
+COLUMN_PROMPT = re.compile(r"(?i)column|#")
+GROUP_PROMPT = re.compile(r"(?i)group|\barm")
+MIN_DISTINCT_OUTCOME = 6
+_STATE: dict = {}
+
+
+def code(v):
+    """Code as text: 1.0 -> '1', ' A ' -> 'A', blank/missing -> None."""
+    if v is None:
+        return None
+    try:
+        if pd.isna(v):
+            return None
+    except (TypeError, ValueError):
+        pass
+    try:
+        f = float(v)
+    except (TypeError, ValueError):
+        t = str(v).strip()
+        return t or None
+    if f != f:
+        return None
+    return str(int(f)) if f.is_integer() else repr(f)
+
+
+def sort_key(k):
+    try:
+        return (0, float(k), "")
+    except (TypeError, ValueError):
+        return (1, 0.0, str(k))
+
+
+def settings_path(folder, source=None):
+    if source:
+        p = Path(source)
+        return p.with_name(p.stem + SUFFIX)
+    return Path(folder) / "study.json"
+
+
+def find_columns(df, text):
+    """Exact name, then case-insensitive exact, then names containing the text."""
+    cols = [str(c) for c in df.columns]
+    t = str(text or "").strip()
+    if not t:
+        return []
+    if t in cols:
+        return [t]
+    low = t.lower()
+    same = [c for c in cols if c.lower() == low]
+    return same or [c for c in cols if low in c.lower()]
+
+
+def column_number(df, name):
+    """The # shown in the column table (1-based)."""
+    return [str(c) for c in df.columns].index(str(name)) + 1
+
+
+def detect_group(df):
+    hits = []
+    for c in df.columns:
+        name = str(c)
+        if not GROUP_NAME.search(name):
+            continue
+        if len({code(v) for v in df[c]} - {None}) == 2:
+            hits.append(name)
+    hits.sort(key=lambda n: 0 if PRIORITY_NAME.search(n) else 1)
+    return hits[0] if hits else None
+
+
+def detect_visits(columns):
+    """(baseline prefix, [follow-up prefixes]) from names like wk0_x, V1_x; (None, []) if none."""
+    counts = {}
+    for c in map(str, columns):
+        if VISIT.match(c):
+            prefix = c.split("_", 1)[0]
+            counts[prefix] = counts.get(prefix, 0) + 1
+    fam = {}
+    for prefix, n in counts.items():
+        mm = re.fullmatch(r"([A-Za-z]+)(\d+)", prefix)
+        if mm and n >= 2:
+            fam.setdefault(mm.group(1).lower(), []).append((int(mm.group(2)), prefix, n))
+    best = None
+    for items in fam.values():
+        if len(items) >= 2:
+            total = sum(n for _, _, n in items)
+            if best is None or total > best[0]:
+                best = (total, sorted(items))
+    if best is None:
+        return None, []
+    visits = [p for _, p, _ in best[1]]
+    baseline = next((p for p in counts if p.lower() == "baseline" and counts[p] >= 2), None)
+    if baseline:
+        return baseline, visits
+    return visits[0], visits[1:]
+
+
+def detect_outcomes(df, base, followups):
+    cols = {str(c) for c in df.columns}
+    out = []
+    for c in df.columns:
+        name = str(c)
+        if not base or not name.startswith(base + "_"):
+            continue
+        suffix = name[len(base) + 1:]
+        if not any(f"{v}_{suffix}" in cols for v in followups):
+            continue
+        nn = int(df[c].notna().sum())
+        num = pd.to_numeric(df[c], errors="coerce")
+        if nn == 0 or num.notna().sum() < 0.8 * nn or num.nunique() < MIN_DISTINCT_OUTCOME:
+            continue
+        out.append({"suffix": suffix, "label": suffix})
+    return out
+
+
+def detect_baseline_vars(df, base, followups, group, outcomes):
+    prefixes = {base, *followups}
+    items = []
+    for c in df.columns:
+        name = str(c)
+        if name == group or ID_NAME.search(name):
+            continue
+        if "_" in name and name.split("_", 1)[0] in prefixes:
+            continue
+        s = df[c]
+        nn = int(s.notna().sum())
+        if nn == 0:
+            continue
+        num = pd.to_numeric(s, errors="coerce")
+        if num.notna().sum() < 0.8 * nn and s.dropna().astype(str).nunique() > 12:
+            continue
+        items.append({"column": name, "label": name})
+    for o in outcomes:
+        items.append({"column": f"{base}_{o['suffix']}", "label": f"{o.get('label') or o['suffix']} ({base})"})
+    return items[:40]
+
+
+def from_example(df):
+    cols = [str(c) for c in df.columns]
+    for p in sorted(EXAMPLES.glob("*.json")):
+        try:
+            ex = json.loads(p.read_text(encoding="utf-8-sig"))
+        except (OSError, ValueError):
+            continue
+        base = ex.get("baseline")
+        if not base or not any(c.startswith(base + "_") for c in cols):
+            continue
+        has_out = any(f"{base}_{o.get('suffix')}" in cols for o in ex.get("outcomes") or [])
+        if ex.get("group") in cols or has_out:
+            if ex.get("group") not in cols:
+                ex["group"] = detect_group(df)
+                ex["arms"] = {}
+                ex.pop("arms_note", None)
+            ex["_example"] = p.name
+            return ex
+    return None
+
+
+def detect(df, source=None):
+    ex = from_example(df)
+    if ex:
+        cfg = dict(ex)
+    else:
+        group = detect_group(df)
+        base, fups = detect_visits(df.columns)
+        outcomes = detect_outcomes(df, base, fups) if base else []
+        arms = {}
+        if group:
+            levels = sorted({code(v) for v in df[group]} - {None}, key=sort_key, reverse=True)
+            arms = {k: f"Group {k}" for k in levels}
+        cfg = {"about": ABOUT, "group": group, "arms": arms, "arms_confirmed": False,
+               "baseline": base, "followups": fups, "outcomes": outcomes,
+               "baseline_variables": detect_baseline_vars(df, base, fups, group, outcomes) if base else []}
+    cfg["data_file"] = Path(source).name if source else None
+    return cfg
+
+
+def check(df, cfg, say=lambda *_: None):
+    """Keep only settings that exist in this data."""
+    cfg = dict(cfg)
+    cols = [str(c) for c in df.columns]
+    g = cfg.get("group")
+    if g not in cols:
+        if g:
+            say(f"[STUDY] group column '{g}' in the settings is not in the data")
+        cfg["group"] = None
+    base = cfg.get("baseline")
+    if base and not any(c.startswith(base + "_") for c in cols):
+        say(f"[STUDY] baseline visit '{base}' has no columns in the data")
+    cfg["followups"] = [v for v in cfg.get("followups") or [] if any(c.startswith(v + "_") for c in cols)]
+    cfg["outcomes"] = [o for o in cfg.get("outcomes") or []
+                       if base and f"{base}_{o.get('suffix')}" in cols]
+    cfg["baseline_variables"] = [b for b in cfg.get("baseline_variables") or [] if b.get("column") in cols]
+    return cfg
+
+
+def setup(df, folder, source=None, say=print):
+    """Load or create the settings for this data file. Never raises."""
+    _STATE.clear()
+    try:
+        path = settings_path(folder, source)
+        if path.exists():
+            try:
+                cfg = json.loads(path.read_text(encoding="utf-8-sig"))
+                say(f"[STUDY] settings: {path.name}")
+            except (OSError, ValueError) as e:
+                say(f"[STUDY] {path.name} could not be read ({e}); detected settings used, file not changed")
+                cfg = detect(df, source)
+        else:
+            cfg = detect(df, source)
+            how = f"example {cfg.pop('_example')}" if cfg.get("_example") else "column names"
+            try:
+                path.write_text(json.dumps(cfg, ensure_ascii=False, indent=2), encoding="utf-8")
+                say(f"[STUDY] settings detected from {how}, saved: {path.name} (open it to correct)")
+            except OSError as e:
+                say(f"[STUDY] settings detected from {how}, not saved ({e})")
+        cfg.pop("_example", None)
+        cfg = check(df, cfg, say)
+        _STATE.update(cfg=cfg, df=df)
+        g = cfg.get("group")
+        if g:
+            say(f"[STUDY] group #{column_number(df, g)} {g}: " +
+                ", ".join(f"{k} = {v}" for k, v in (cfg.get("arms") or {}).items()) +
+                ("" if cfg.get("arms_confirmed") else " (labels not confirmed)"))
+        else:
+            say("[STUDY] no group column found; type it at the Trial tables prompt")
+        say(f"[STUDY] visits: baseline {cfg.get('baseline')}, follow-ups {', '.join(cfg.get('followups') or []) or '-'}; "
+            f"{len(cfg.get('outcomes') or [])} outcome(s), {len(cfg.get('baseline_variables') or [])} baseline variable(s)")
+    except Exception as e:  # never stop the analysis
+        say(f"[STUDY] settings not used ({e})")
+    return df
+
+
+def current():
+    return _STATE.get("cfg")
+
+
+def name_aware(input_fn, df=None):
+    """Wrap input so column prompts accept a name/part of a name; Enter at a group prompt = saved group."""
+    def ask(prompt=""):
+        while True:
+            ans = input_fn(prompt)
+            frame = df if df is not None else _STATE.get("df")
+            if frame is None or not COLUMN_PROMPT.search(str(prompt)) or str(prompt).startswith("Analysis ("):
+                return ans
+            a = str(ans or "").strip()
+            cfg = _STATE.get("cfg") or {}
+            if not a and GROUP_PROMPT.search(str(prompt)) and cfg.get("group") in map(str, frame.columns):
+                return str(column_number(frame, cfg["group"]))
+            if not a or a.isdigit():
+                return ans
+            hits = find_columns(frame, a)
+            if len(hits) == 1:
+                print(f"  -> #{column_number(frame, hits[0])} {hits[0]}")
+                return str(column_number(frame, hits[0]))
+            if not hits:
+                print(f"  No column name contains '{a}'.")
+            else:
+                print("  Matches: " + ", ".join(f"#{column_number(frame, h)} {h}" for h in hits[:15]) +
+                      (" ..." if len(hits) > 15 else ""))
+    return ask
