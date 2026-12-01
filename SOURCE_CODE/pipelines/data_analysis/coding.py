@@ -75,15 +75,30 @@ def lookup(book, column):
     return None
 
 
+_PLAIN_NUM = re.compile(r"^\s*-?\d+(?:\.\d+)?\s*$")
+
+
 def label_code_to_number(series):
-    """'有 (1)' -> 1 when every non-blank text value has that shape."""
+    """'有 (1)' -> 1. Mixed columns (label text + plain numbers) are converted
+    too; a column with any other text is left unchanged."""
+    import numbers
     vals = series.dropna()
-    if vals.empty or not all(isinstance(v, str) for v in vals):
+    texts = [v for v in vals if isinstance(v, str)]
+    if not texts or not any(_LABEL_CODE.match(v) for v in texts):
         return series, False
-    if not all(_LABEL_CODE.match(v) for v in vals):
-        return series, False
-    return series.map(lambda v: _num(_LABEL_CODE.match(v).group(1))
-                      if isinstance(v, str) else v), True
+    for v in vals:
+        if isinstance(v, str):
+            if not (_LABEL_CODE.match(v) or _PLAIN_NUM.match(v)):
+                return series, False
+        elif isinstance(v, bool) or not isinstance(v, numbers.Number):
+            return series, False
+
+    def conv(v):
+        if isinstance(v, str):
+            m = _LABEL_CODE.match(v)
+            return _num(m.group(1)) if m else _num(v)
+        return v
+    return series.map(conv), True
 
 
 def apply_coding(df, book):
