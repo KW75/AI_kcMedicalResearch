@@ -100,8 +100,9 @@ def _rate_line(code, rate, when):
 
 
 def ask_rates(used, book, input_fn, log, path):
-    """List the default rates of only the currencies used; CODE RATE uses
-    another rate for this run only (Session 53: never saved). Returns
+    """List the default rates of only the currencies used; a typed currency
+    and rate (e.g. USD 7.79) overrides one for this run only (Session 53:
+    never saved). Returns
     {code: rate}, or None when cancelled (Ctrl+C)."""
     local = book["local"]
     if not used:
@@ -118,8 +119,10 @@ def ask_rates(used, book, input_fn, log, path):
     changes = {}
     while True:
         try:
-            answer = input_fn("Another rate for this run only as CODE RATE (e.g. "
-                              "USD 7.82); Enter = use these rates: ").strip()
+            answer = input_fn(
+                "To override default rate for this run only; key in currency and new "
+                "rate (e.g. USD 7.79) after the \":\" at end of line and press enter. "
+                "Enter with empty line will use the default rate: ").strip()
         except EOFError:
             log("No keyboard: rates used as listed.")
             return changes
@@ -138,8 +141,8 @@ def ask_rates(used, book, input_fn, log, path):
             if rate is not None and (not rate.is_finite() or rate <= 0):
                 rate = None
         if rate is None:
-            log(f"  Not understood: {answer!r} - type CODE RATE for a currency "
-                f"listed above, e.g. USD 7.82")
+            log(f"  Not understood: {answer!r} - key in a currency listed above "
+                f"and its new rate, e.g. USD 7.79")
             continue
         code = toks[0].upper()
         changes[code] = rate

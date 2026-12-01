@@ -168,9 +168,11 @@ How to run it:
      header of the output files) and choose the vision model.
   3. Each invoice is read ([1/N], [2/N] ...).
   4. The default exchange rates of only the currencies used are listed
-     with the date each was set, or "no rate". Type CODE RATE (e.g. USD
-     7.82) to use another rate for this run only, as often as needed;
-     Enter = use these rates. A rate typed here is not saved: change the
+     with the date each was set, or "no rate". To override the default
+     rate for this run only, key in the currency and new rate (e.g. USD
+     7.79) after the ":" at the end of the line and press Enter; repeat
+     for other currencies as needed. Pressing Enter on an empty line uses
+     the default rate. A rate typed here is not saved: change the
      defaults in launcher 10 Setup -> 5 Set default exchange rate. Nothing
      is written before this step; Ctrl+C here writes no table.
   5. CHECK lines name every row that needs a look, then the total.
