@@ -349,3 +349,7 @@ def _menu_answer(answer):
     if s.startswith("#") and s[1:].strip().isdigit():
         return s[1:].strip()
     return answer
+
+# PR #179: analysis menu option 8 = Possible causes
+from . import causes as _causes  # noqa: E402
+analysis_menu = _causes.wrap(analysis_menu)

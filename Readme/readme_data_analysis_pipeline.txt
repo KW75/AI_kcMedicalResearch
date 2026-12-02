@@ -542,3 +542,21 @@ Files in input/data_analysis
 Prompts
   Analysis menu: the number (1-7); '#1' also works. Column prompts: number, #number or name;
   Enter = the default in [brackets]; 0 = cancel. Your data files are never changed.
+
+== 8 = Possible causes (Session 53, PR #179) ==
+For users who just want the answer to "what goes with this result?".
+  1. Choose the data file (the original file is fine - e.g. a ;-separated CSV).
+  2. Type 8.
+  3. Outcome: the result you want to explain (yes/no such as NumComplains, a category such as
+     diagnosis, or a measurement such as Radio_Bearer_Drop_Ratio_AVG).
+  4. Press Enter to the questions:
+     - columns left out: ID, date/time, code columns (they can give the answer away) and
+       columns with one value;
+     - yes/no outcome with days that have only one answer (e.g. no complaints recorded
+       13-19 Nov): use only days that have both answers;
+     - a code that repeats (e.g. the cell LCID): keep whole codes out of training, so the score
+       is honest (the model cannot just recognise the same cell).
+  5. Result: "Top 3 possible causes of <outcome>", each "higher/lower when ...", and
+     "How well these predict <outcome>: good / fair / weak / no better than guessing".
+These go together with the outcome; they are not proven causes. Check them with someone who
+knows the system. Random forest (option 4) shows the full list with importances.
