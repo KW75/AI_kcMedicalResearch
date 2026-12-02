@@ -137,7 +137,7 @@ def analysis_menu(df, input_fn=input, say=print, out_dir=None) -> list:
     blocks = []
     while True:
         say("")
-        answer = input_fn(MENU_PROMPT).strip()
+        answer = _menu_answer(input_fn(MENU_PROMPT)).strip()
         if answer in ("", "0"):
             return blocks
         if answer not in ("1", "2", "3", "4", "5"):
@@ -342,3 +342,10 @@ except Exception as _counts_err:
 # PR #177: table of counts chosen -> offer the _long.csv copy, or remind to run again
 from . import counts_switch as _counts_switch  # noqa: E402
 choose_file = _counts_switch.wrap(choose_file)
+
+# PR #178: the analysis menu also accepts '#1' (same as 1)
+def _menu_answer(answer):
+    s = str(answer).strip()
+    if s.startswith("#") and s[1:].strip().isdigit():
+        return s[1:].strip()
+    return answer

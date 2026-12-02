@@ -158,3 +158,7 @@ def report_lines(file_name: str, df: pd.DataFrame, sheet=None) -> list[str]:
     lines.append("")
     lines.append(f"Types: {counts}")
     return lines
+
+# PR #178: ;-, tab- or |-separated CSV files; spaces around column names removed
+from . import csv_sniff as _csv_sniff  # noqa: E402
+pd = _csv_sniff.proxy(pd)
