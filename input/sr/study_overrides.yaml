@@ -17,4 +17,5 @@
 # To keep a study out of the meta-analysis, with the reason shown in the report:
 #   exclude_from_meta: "reason in one line"
 #
-# Worked examples: reference/sr_cbt_fibromyalgia/study_overrides.yaml
+# Worked example (for reading only, the app does not use it):
+#   input/sr/study_overrides_example.yaml

@@ -293,9 +293,15 @@ The rest of this guide is for later, when you need it.
              docs/OCR with your exchange rates.
   SOURCE_CODE, scripts, assets   The app itself.
 
-The input, output and reports folders are not in the
-download. The app creates them, with a folder for each
-menu, the first time it starts.
+The output and reports folders are not in the download.
+The input folder holds only two files, for the SR menu
+(menu 6):
+  input/sr/study_overrides.yaml          your corrections
+                                         (starts empty)
+  input/sr/study_overrides_example.yaml  a worked example,
+                                         for reading only
+The app creates the rest, with a folder for each menu, the
+first time it starts.
 
 
 ------------------------------------------------------------
@@ -410,6 +416,9 @@ so output and reports grow over time.
      - the file  .env          (settings and keys)
      - the folder  docs/OCR    (exchange rates)
      - input, output, reports  (only if you want them)
+     - SR menu users: ALWAYS copy
+       input/sr/study_overrides.yaml  (your corrections;
+       the new folder only has a blank copy)
    Do NOT copy  .venv : the new folder makes its own.
 3. Start the app from the new folder (Step 4). The first
    start sets up again and takes a few minutes.
