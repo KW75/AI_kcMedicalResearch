@@ -3,254 +3,315 @@
    For first-time users. No technical knowledge needed.
 ============================================================
 
-You only do this ONCE. It takes about 20-30 minutes, mostly
-waiting for downloads. Follow the steps in order. It works
-the same way on Windows and on a Mac.
+You do this ONCE. It takes about 20-30 minutes, mostly
+waiting for downloads. Do the steps in order. Windows and
+Mac work the same way; where they differ, both are shown.
+
+  Step 1  Install Python 3.11  (ONLY 3.11 works)
+  Step 2  Get the app
+  Step 3  Make your settings file (.env)
+  Step 4  Start the app for the first time
+  Step 5  Choose how the app "thinks" (local or cloud AI)
+  Step 6  Desktop icons (recommended)
 
 
 ------------------------------------------------------------
- STEP 1  -  Install Python 3.11 (the app needs this to run)
+ STEP 1  -  Install Python 3.11  (ONLY 3.11 works)
 ------------------------------------------------------------
 
-1. Go to:
-   https://www.python.org/downloads/release/python-3119/
+  ********************************************************
+   IMPORTANT: the app works ONLY with Python 3.11.
+   Newer Python (3.12, 3.13, 3.14, 3.15 ...) and Anaconda
+   do NOT work. If Python 3.11 is not found, the app
+   STOPS at the first start and installs nothing.
+  ********************************************************
 
-2. Scroll to the bottom of the page to the "Files" list.
+Use the direct link for your computer below. It downloads
+Python 3.11 itself, so you cannot get the wrong version.
 
-   - On Windows:  click "Windows installer (64-bit)".
-   - On a Mac:    click "macOS 64-bit universal2 installer".
+Do NOT use the big "Download Python" button on python.org,
+or the "Python install manager". They install the newest
+Python, which this app cannot use.
 
-3. Open the file you just downloaded.
+Windows
+  1. Open this link (click it, or copy it into your
+     browser):
+     https://www.python.org/ftp/python/3.11.9/python-3.11.9-amd64.exe
+  2. Open the downloaded file  python-3.11.9-amd64.exe
+  3. Click "Install Now".
+     You do not need to tick "Add python.exe to PATH":
+     the app finds Python 3.11 by itself.
+  4. When it says "Setup was successful", click Close.
 
-4. WINDOWS ONLY - IMPORTANT:
-   On the first screen, tick the box that says
-   "Add python.exe to PATH", THEN click "Install Now".
+Mac
+  1. Open this link:
+     https://www.python.org/ftp/python/3.11.9/python-3.11.9-macos11.pkg
+  2. Open the downloaded file  python-3.11.9-macos11.pkg
+     and click through, accepting the defaults.
+  3. When it says it is finished, close the installer.
 
-   MAC: just click through and accept the defaults.
+Already have another Python (for example 3.15)?
+  Keep it. Install 3.11 as well. The two work side by
+  side, and your other Python is not changed.
 
-5. When it says it is finished, close the installer.
-
-Use this python.org installer, not Anaconda: the app does
-not install with Anaconda's Python.
-
-
-------------------------------------------------------------
- STEP 2  -  Download the app
-------------------------------------------------------------
-
-1. Go to:
-   https://github.com/KW75/AI_kcMedicalResearch
-
-2. Look for the green button near the top that says
-   "<> Code" and click it.
-
-3. In the small menu that opens, click "Download ZIP".
-   It is a small download: only what you need to run the
-   app. Developer files are left out, including README.md
-   and HANDOFF.md: the README.md you see on the GitHub page
-   is for developers. This guide is all you need.
-
-4. The download is a compressed folder. Open it (unzip it):
-
-   - On Windows:  find the downloaded ZIP file (usually in
-     your "Downloads" folder), right-click it, and choose
-     "Extract All...", then click "Extract".
-
-   - On a Mac:    double-click the downloaded ZIP file and it
-     will unzip on its own.
-
-5. You now have a folder called "AI_kcMedicalResearch"
-   (it may have "-main" on the end - that is fine).
-   Move it somewhere easy to find, such as your Desktop
-   or Documents.
+Check it worked (optional):
+  Windows: open "Command Prompt", type  py -3.11 --version
+  Mac:     open "Terminal", type  python3.11 --version
+  It should print  Python 3.11.9
 
 
 ------------------------------------------------------------
- STEP 3  -  Start the app
+ STEP 2  -  Get the app
 ------------------------------------------------------------
 
-Open the "AI_kcMedicalResearch" folder, then:
+Pick A or B.
 
-   - On Windows:
-     Go into the  scripts  folder, then the  windows  folder.
-     Double-click:  AI_kcMedicalResearch_CLI
-     Windows may warn: "Windows protected your PC".
-     Click  More info , then  Run anyway . If it asks
-     "Do you want to run this file?", click  Run .
-     It appears because the app was downloaded.
+ A. Someone gave you the file  AI_kcMedicalResearch.zip
+    -----------------------------------------------------
+    1. Move the ZIP file to your Desktop or Documents.
+    2. Unzip it:
+         Windows:  right-click it -> "Extract All..."
+                   -> "Extract".
+         Mac:      double-click it.
+    3. Go to "You know it worked when" below.
 
-   - On a Mac:
-     Open the "Terminal" app, type the word  bash  followed by
-     a space, then drag the file
-        scripts/macos/Mac_kcMedicalResearch_CLI.sh
-     into the Terminal window, and press Enter.
+ B. Download it from GitHub
+    -----------------------
+    1. Go to:  https://github.com/KW75/AI_kcMedicalResearch
+    2. Click the green  "<> Code"  button near the top.
+    3. Click  "Download ZIP".
+    4. Unzip the downloaded file (usually in Downloads):
+         Windows:  right-click it -> "Extract All..."
+                   -> "Extract".
+         Mac:      double-click it.
+    5. The folder may be called "AI_kcMedicalResearch-main".
+       Rename it to  AI_kcMedicalResearch
+    6. Move the folder to your Desktop or Documents.
 
-The FIRST time you run it, the app sets itself up. This takes
-a few minutes.
+    Note: the download only has what you need to run the
+    app. Developer files are left out: the README.md you
+    see on the GitHub page is for developers. You only
+    need this guide.
 
-  >>> The screen may look frozen or stuck. THIS IS NORMAL. <<<
-  >>> Do NOT close the window. Just wait until a menu appears. <<<
-
-If a message tells you to install Python, go back to Step 1.
-After the first time, the app opens straight to the menu.
-
-
-   Make icons on your Desktop (recommended)
-
-   After the app has started once (as above), you can put
-   five icons on your Desktop, so you do not need to open the
-   scripts folder again:
-
-     1. In the app menu, type  10  and press Enter (Setup).
-     2. Type  6  and press Enter: 6 Create desktop shortcuts.
-     3. The app lists the five icons and asks
-            Create them? [Y/n]
-        Press Enter (or type  y  and press Enter).
-
-   The five icons:
-     AI_kcMedicalResearch          starts the app
-     AI_kcMedicalResearch Help     opens the help page
-     AI_kcMedicalResearch input    the folder for your files
-     AI_kcMedicalResearch reports  run logs and steps
-     AI_kcMedicalResearch output   the finished results
-
-   Good to know:
-     - The icons open this copy of the app. If you move or
-       rename the app folder, or download a new version,
-       choose 10 Setup -> 6 again.
-     - Choosing it again replaces only these five icons.
-       Nothing else on your Desktop is changed.
-     - You can delete any of the icons. The app is not
-       affected.
-     - Windows: if an icon still shows an old picture after
-       an update, restart the computer.
-     - Mac: the app icon opens a Terminal window, the same
-       as starting the app as described above. If the folder
-       icons look plain, they still open the right folders.
+You know it worked when: you have a folder called
+AI_kcMedicalResearch with folders inside, such as
+Readme, scripts and SOURCE_CODE.
 
 
 ------------------------------------------------------------
- STEP 4  -  Make your settings file (.env)
+ STEP 3  -  Make your settings file (.env)
 ------------------------------------------------------------
 
 The app keeps your settings in a file called  .env  in the
-app folder. You make it once, from the example file.
+app folder. You make it once, by copying an example file.
 
-1. In the app folder, find the file called  .env.example
+1. Open the AI_kcMedicalResearch folder and find the file
+   .env.example
+     Mac: this file is hidden. In Finder press
+          Cmd + Shift + .  (full stop) to show it.
 
-   - On a Mac the file is hidden. In Finder, open the app
-     folder and press  Cmd + Shift + .  (full stop) to show
-     hidden files.
+2. Make a copy of it.
 
-2. Make a copy of it and rename the copy to just  .env
-   (Windows: if asked about changing the extension, click
-   Yes. Mac: if Finder asks about the dot, choose Use ".")
+3. Then rename the copy to just   .env
+     Windows: if it asks about changing the extension,
+              click Yes.
+     Mac:     if it asks about the dot, choose  Use "."
 
-The example already holds the right default settings, so
-there is nothing to change in it for the free local AI.
-API keys for cloud AI are added in Step 5, Choice B.
+There is nothing to change inside it. The example already
+has the right default settings.
+
+You know it worked when: the folder has BOTH  .env.example
+and  .env
+
+
+------------------------------------------------------------
+ STEP 4  -  Start the app for the first time
+------------------------------------------------------------
+
+Windows:
+  1. Open AI_kcMedicalResearch -> scripts -> windows
+  2. Double-click  AI_kcMedicalResearch_CLI
+  3. If Windows says "Windows protected your PC":
+     click  More info , then  Run anyway .
+     If it asks "Do you want to run this file?", click Run.
+     (This appears because the app was downloaded.)
+
+Mac:
+  1. Open the "Terminal" app.
+  2. Type  bash  and a space. Do not press Enter yet.
+  3. Drag this file into the Terminal window:
+        scripts/macos/Mac_kcMedicalResearch_CLI.sh
+  4. Press Enter.
+
+The window shows which Python it uses, for example
+   Using Python: ...\Python311\python.exe
+Then the FIRST start sets the app up. This takes a few
+minutes.
+
+  >>> The screen may look frozen. THIS IS NORMAL.         <<<
+  >>> Do NOT close the window. Wait until a menu appears. <<<
+
+If the window says  "STOPPED: Python 3.11 was not found":
+  Nothing was installed. If you have another Python, the
+  message names it (for example "Found Python 3.15.2");
+  that one cannot be used. Your browser downloads the
+  Python 3.11 installer. Install it as in Step 1, then
+  start the app again.
+
+If it says  "The app environment was not built with
+Python 3.11":  the app sets itself up again with 3.11.
+Just wait.
+
+You know it worked when: a numbered menu appears. After
+this, the app opens straight to the menu every time.
 
 
 ------------------------------------------------------------
  STEP 5  -  Choose how the app "thinks" (pick ONE)
 ------------------------------------------------------------
 
-Most modes need an AI model. Pick whichever suits you.
-(Data Analysis, menu 7, needs no AI at all.)
+Most menus need an AI model.
+Data Analysis (menu 7) needs NO AI, so you can skip this
+step if that is all you use.
 
+  CHOICE A - Local AI: free, private, on your computer
+  ----------------------------------------------------
+  Best for confidential or patient data: nothing leaves
+  your computer.
 
-  CHOICE A - Free, private, runs on your own computer
-  ---------------------------------------------------
-  Best if you work with confidential or patient data:
-  nothing leaves your computer.
+  1. Install Ollama from:  https://ollama.com/download
+     Open the file and click through. Ollama then runs in
+     the background.
 
-  1. Install "Ollama" from:  https://ollama.com/download
-     Open the file and click through to install it.
-     Ollama then runs in the background.
+  2. Download the main model. Either:
+       - in the app choose  10 Setup -> 2 Local AI
+         (it checks Ollama and downloads models for you), or
+       - open "Command Prompt" (Windows) or "Terminal"
+         (Mac), type this and press Enter:
 
-  2. Download the model the app uses. Either:
-     - in the app, choose  10 Setup -> 2 Local AI
-       (it checks Ollama and can download models for you), or
-     - open "Terminal" (Mac) or "Command Prompt" (Windows),
-       type this line and press Enter:
+           ollama pull gemma4:e4b
 
-         ollama pull gemma4:e4b
+     About 6.6 GB. Needs Ollama 0.30.9 or newer.
+     Older or slower computer? Use  qwen3:4b  instead
+     (about 2.5 GB), and pick it when the app lists your
+     models.
 
-     (About 6.6 GB - allow time. It needs Ollama 0.30.9 or
-      newer. On an older or slower computer use  qwen3:4b
-      instead, about 2.5 GB, and pick it when the app lists
-      your models.)
+  3. ONLY if you use menus 6 SR, 8 OCR or 9 SaMD (they read
+     scanned pages and images), also download:
 
-  3. To read scanned pages and images (menus 6 SR, 8 OCR
-     and 9 SaMD), also download the vision model:
+           ollama pull qwen3-vl:30b-a3b-instruct
 
-         ollama pull qwen3-vl:30b-a3b-instruct
-
-     (About 20 GB, and slow without a strong graphics card.
-      If it is missing, the app warns you and uses
-      gemma4:e4b instead, whose results need more checking.)
+     About 20 GB, and slow without a strong graphics card.
+     If it is missing, the app warns you and uses
+     gemma4:e4b instead. Check those results more
+     carefully.
 
   Nothing to edit: your .env already says
-      OLLAMA_MODEL=gemma4:e4b
-  When you pick Ollama in the app, it lists the models you
-  have downloaded; press Enter for the default.
+  OLLAMA_MODEL=gemma4:e4b. When you pick Ollama in the app,
+  it lists your models. Press Enter for the default.
 
 
   CHOICE B - Cloud AI (needs an account key)
   ------------------------------------------
-  Best if you don't want large downloads. Note: your text is
-  sent to an outside company, so do NOT use this for
-  confidential or patient-identifiable data. Before each
-  cloud job the app lists where your input will go and asks
-  you to type y.
+  No big downloads, BUT your text is sent to an outside
+  company. Do NOT use it for confidential or
+  patient-identifiable data. Before each cloud job the app
+  shows where your input will go and asks you to type  y.
 
-  1. Get an API key from your team lead (or from the
-     provider's website).
-
-  2. In the app, choose  10 Setup -> 1 API keys  and paste
-     the key. It is saved in your .env file and hidden while
-     you type.
+  1. Get an API key from your team lead (or the provider's
+     website).
+  2. In the app choose  10 Setup -> 1 API keys  and paste
+     the key. It is hidden while you type and saved in
+     your .env file.
 
   Menus 6 SR, 8 OCR and 9 SaMD need a provider that reads
   images: Qwen or OpenAI.
 
 
 ------------------------------------------------------------
+ STEP 6  -  Desktop icons (recommended)
+------------------------------------------------------------
+
+Make icons on your Desktop, so you never need to open the
+scripts folder again. Do this after the app has started once
+(Step 4):
+
+  1. In the app menu type  10  and press Enter (Setup).
+  2. Type  6  and press Enter: 6 Create desktop shortcuts.
+  3. It asks  Create them? [Y/n]  - press Enter.
+
+In short: 10 Setup -> 6.
+
+You get five icons:
+  AI_kcMedicalResearch          starts the app
+  AI_kcMedicalResearch Help     opens the help page
+  AI_kcMedicalResearch input    where you put your files
+  AI_kcMedicalResearch reports  run logs and steps
+  AI_kcMedicalResearch output   your finished results
+
+Good to know:
+  - The icons open THIS copy of the app. If you move or
+    rename the folder, or install a new version, do
+    10 Setup -> 6 again.
+  - Doing it again only replaces these five icons.
+    Nothing else on your Desktop is touched.
+  - Deleting an icon does not affect the app.
+  - Windows: if an icon shows an old picture after an
+    update, restart the computer.
+  - Mac: the app icon opens a Terminal window. This is
+    normal. Folder icons may look plain but open the
+    right folders.
+
+
+============================================================
+ YOU ARE DONE
+============================================================
+
+To use the app: double-click the AI_kcMedicalResearch icon
+(or repeat Step 4). For a guide to every menu:
+10 Setup -> 3 Open Help.
+
+The rest of this guide is for later, when you need it.
+
+
+------------------------------------------------------------
  WHAT IS IN THE APP FOLDER
 ------------------------------------------------------------
 
-  input      Put your files here, in the folder for the menu
-             you use (for example input/ocr for OCR).
+  input      Put your files here, in the folder for your
+             menu (for example input/ocr for OCR).
   output     Your results.
   reports    Run logs and the in-between steps of each run.
-  Readme     One guide per menu, plus this guide and the
-             help page (10 Setup -> 3 Open Help).
-  .env       Your settings and API keys (Step 4). Keep it
-             private: do not send it to anyone.
+  Readme     One guide per menu, this guide, and the help
+             page.
+  .env       Your settings and API keys. Keep it private:
+             never send it to anyone.
+  .venv      The app's own copy of its components, made at
+             the first start. Do not change it. If you
+             delete it, the next start makes it again.
   docs       The guidelines each menu gives the AI, and
              docs/OCR with your exchange rates.
-  SOURCE_CODE, scripts and assets: the app itself.
+  SOURCE_CODE, scripts, assets   The app itself.
 
 The input, output and reports folders are not in the
-download. The app makes them, with a folder for each menu
-inside, the first time it starts (Step 3).
+download. The app creates them, with a folder for each
+menu, the first time it starts.
 
 
 ------------------------------------------------------------
  DO NOT CHANGE THE APP'S FILES
 ------------------------------------------------------------
 
-The folders SOURCE_CODE and scripts are the app.
-SOURCE_CODE/prompts holds the instructions each AI role
-follows (menus 1-5). Changing any of these files changes
-what the app does and can make the results wrong, without
-any warning. Leave them as they are.
+SOURCE_CODE and scripts ARE the app. SOURCE_CODE/prompts
+holds the instructions each AI role follows (menus 1-5).
+Changing any of these can make results wrong, with no
+warning. Leave them as they are.
 
-If a file was changed by mistake, download the app again
+Changed something by mistake? Then download the app again
 (see UPDATING THE APP) to get the original back.
 
-Change a guideline in docs only if the guide for that menu
-(in the Readme folder) tells you to.
+Only change a guideline in docs if the guide for that menu
+(in Readme) tells you to.
 
 
 ------------------------------------------------------------
@@ -258,89 +319,107 @@ Change a guideline in docs only if the guide for that menu
 ------------------------------------------------------------
 
 OCR Finance (menu 8, option 3) turns invoices and receipts
-into one table in your local currency. Set your local
-currency and the rates of major currencies once in
+into one table in your local currency. Set your currency
+and the rates for major currencies once, in
 10 Setup -> 5 Set default exchange rate. They are saved on
 your computer only (docs/OCR/). A rate you type during a
 Finance run is used for that run only.
 
 
 ------------------------------------------------------------
- IF THE APP SHOWS "HTTP error" FROM AN AI SERVICE
+ IF YOU SEE "HTTP error" FROM AN AI SERVICE
 ------------------------------------------------------------
 
-  The message shows the service's own reply and a hint.
-  What usually fixes it:
+The message shows the service's reply and a hint. Try:
 
-  - Update the LLM to the latest model.
-      Local AI (Ollama): in the launcher choose
-      10 Setup -> 2 Local AI -> 3 Update pulled models;
-      that downloads the newest version of each model.
-      Cloud AI: download the latest version of the app
-      (see UPDATING THE APP), then choose
-      10 Setup -> 4 Cloud AI models.
-      It checks your model names with each service and
-      offers the name from the new .env.example.
+  1. Update the LLM to the latest model.
+       Local AI:  10 Setup -> 2 Local AI
+                  -> 3 Update pulled models
+       Cloud AI:  download the latest app (see UPDATING THE
+                  APP), then  10 Setup -> 4 Cloud AI models.
+                  It checks your model names and offers the
+                  ones from the new .env.example.
 
-  - For cloud providers, make sure the API account has
-    enough tokens (credit) left. Log in to the
-    provider's website to check.
+  2. Cloud AI: make sure the account has enough tokens
+     (credit) left. Log in to the provider's website.
 
-  - "401" or "403" means the account key is missing or
-    wrong (see STEP 5, CHOICE B).
+  3. "401" or "403" means the key is missing or wrong.
+     See Step 5, Choice B.
 
-  Copy model names from .env.example, not from another
-  company's website: each AI service uses its own names.
+Copy model names from .env.example, not from a company's
+website. Each service uses its own names.
+
+
+------------------------------------------------------------
+ CODE GENERATION: "MAXITER_WARNING"
+------------------------------------------------------------
+
+The app checks its own code over several passes, so on a
+local model this can take a few minutes. A file marked
+"MAXITER_WARNING" did NOT pass every check. Treat it as a
+draft: test it before you use it, or run it again.
+
+To find out why it failed:
+  Open  reports/coding . The report for that run says what
+  the review or test found.
+
+To run it again:
+  1. Start the app, type  1  (Coding) and press Enter.
+  2. Choose  Builder.
+  3. Either
+       - type the same instructions again, adding what the
+         report said was wrong, or
+       - copy the MAXITER_WARNING file into  input/coding
+         first, so the app works on that draft.
+  4. To give it a better chance:
+       - choose a longer time limit (30 or 60 minutes), and
+       - choose a stronger model if you have one: a larger
+         Ollama model, or a cloud provider (only if the
+         code holds no confidential or patient data).
+
+A file ending  _FINAL  in output/coding passed both review
+and test. A MAXITER_WARNING file is never final, however
+many times you run it.
 
 
 ------------------------------------------------------------
  CLEARING OLD RESULTS
 ------------------------------------------------------------
 
-The app never deletes anything. Each run adds new files to
-the output and reports folders, so they grow over time.
+The app never deletes anything. Each run adds new files,
+so output and reports grow over time.
 
-  - You can delete files and folders inside input, output
-    and reports at any time (Explorer on Windows, Finder on
-    a Mac). The app is not affected: it makes the folders
-    again when it needs them.
-  - First copy anything you still need to another place.
-  - Keep input/sr/study_overrides.yaml if you use the SR
+  - You can delete anything inside input, output and
+    reports at any time. The app recreates the folders.
+  - Copy anything you still need somewhere else first.
+  - KEEP  input/sr/study_overrides.yaml  if you use the SR
     menu: it holds the reviewer's corrections.
-  - Keep docs/OCR: it holds your exchange rates.
+  - KEEP  docs/OCR : it holds your exchange rates.
   - OCR, SaMD and SR files can hold personal or patient
     data. Delete them when you no longer need them, then
-    empty the Recycle Bin (Windows) or the Trash (Mac).
+    empty the Recycle Bin (Windows) or Trash (Mac).
 
 
 ------------------------------------------------------------
  UPDATING THE APP
 ------------------------------------------------------------
 
-Download the ZIP again (Step 2) and unzip it to a new
-folder. Copy these from your old folder into the new one:
-
-  - the file  .env  (your settings and keys)
-  - the folder  docs/OCR  (your exchange rates)
-  - input, output and reports, if you want to keep them
-
-Then start the app from the new folder (Step 3). The first
-start sets up again and takes a few minutes.
+1. Download the ZIP again (Step 2) and unzip it to a NEW
+   folder.
+2. Copy these from your old folder into the new one:
+     - the file  .env          (settings and keys)
+     - the folder  docs/OCR    (exchange rates)
+     - input, output, reports  (only if you want them)
+   Do NOT copy  .venv : the new folder makes its own.
+3. Start the app from the new folder (Step 4). The first
+   start sets up again and takes a few minutes.
+4. Make the Desktop icons again: 10 Setup -> 6.
 
 
 ------------------------------------------------------------
- DONE
+ STUCK?
 ------------------------------------------------------------
 
-Start the app again (Step 3) whenever you want to use it.
-For a guide to every menu, choose  10 Setup -> 3 Open Help.
-
-Note on code generation: the app checks its own code over
-several passes, so it can take a few minutes on a local model.
-If you see a file marked "MAXITER_WARNING", the code is still
-there and usually works - it just didn't pass every automatic
-check. This is normal for the local (free) AI.
-
-Stuck? Take a screenshot of what you see and send it to your
-team lead or IT contact.
+Take a screenshot of what you see and send it to your team
+lead or IT contact.
 ============================================================

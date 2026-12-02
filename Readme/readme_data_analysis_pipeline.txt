@@ -1,3 +1,395 @@
+============================================================
+   AI kcMedical Research - Data Analysis (menu 7)
+   User guide
+============================================================
+
+WHAT IT DOES
+------------
+Data Analysis runs statistics on your own table of data
+(a spreadsheet or CSV file) and explains the results in
+plain words.
+
+  - It uses NO AI. No provider, model, API key or time
+    limit is asked.
+  - Everything runs on your computer. Your data NEVER
+    leaves it, so it is safe for confidential and patient
+    data.
+  - You do not need to know statistics. The app chooses
+    the right test, prints the reason, and tells you what
+    the result means.
+  - Your own files are never changed.
+
+
+------------------------------------------------------------
+ QUICK START
+------------------------------------------------------------
+
+1. Put your data file in the folder
+      input\data_analysis
+   (or click the "AI_kcMedicalResearch input" Desktop icon
+   and open data_analysis).
+
+2. Start the app, type  7  and press Enter.
+
+3. Choose your file from the list. The app shows every
+   column with its type and how many values are missing.
+   Look at the Missing column: a column that is almost
+   all missing will cause problems (see IF SOMETHING GOES
+   WRONG).
+
+4. Choose what you want to do (1-8, see below).
+
+5. Answer the questions:
+     - Column: type its number (3), #number (#3) or its
+       name (age).
+     - Several columns: separate them with commas, or give
+       a range such as 5-40.
+     - Enter: takes the default shown in [brackets].
+     - 0: cancels.
+
+6. Read the result. The menu comes back so you can run
+   another option. Press Enter or 0 to finish.
+
+7. Your results are saved in a new folder for each run:
+     output\data_analysis\<run_id>\
+        report.html   opens in your browser (easiest)
+        report.docx   Word
+        report.md     plain text
+     reports\data_analysis\<run_id>\
+        run.log       every step of the run
+
+
+------------------------------------------------------------
+ YOUR DATA FILE
+------------------------------------------------------------
+
+The app reads:
+  .xlsx   Excel
+  .csv    text table, separated by commas, semicolons (;),
+          tabs or bars (|). The app works out which one.
+
+Best layout: one row per person (or item, or
+measurement), one column per measure, and column names in
+the first row.
+
+Special cases the app handles for you:
+
+  - Minitab files (.mwx / .mtw): open them in Minitab and
+    save as .xlsx first.
+
+  - Two files called X.data and X.names (common in public
+    datasets): the app joins them into  X_with_names.csv
+    and uses that.
+
+  - A table of counts (for example rows = groups,
+    columns = answers, cells = how many): the app turns it
+    into one row per count, saves it as  X_long.csv , and
+    offers to switch to it. Choose the _long file for a
+    chi-square test (option 1).
+
+  - A codebook in Word (.docx) in the same folder: the app
+    reads it to get column meanings and code labels (for
+    example 1 = male, 2 = female). If it does not match
+    the table you chose, the app says so and ignores it.
+
+Files the app makes next to your data and reuses
+automatically:
+
+  <data>.study.json   Settings for Trial tables (option 5).
+                      Made only when the app finds group or
+                      visit columns, as in a clinical trial.
+                      Check it once (see option 5).
+  <data>.ranges.json  Your plausible ranges (option 7).
+                      Applied every time you load the file.
+
+
+------------------------------------------------------------
+ THE 8 OPTIONS - WHICH ONE DO I NEED?
+------------------------------------------------------------
+
+  Are my groups different?               -> 1 Comparison
+  How BIG is the difference?             -> 2 Effect size
+  Do two measurements move together?     -> 3 Correlation
+  Which columns best predict an outcome? -> 4 Random forest
+  I ran a randomised trial with visits   -> 5 Trial tables
+  Are there groups of similar rows?      -> 6 Clustering
+  Some values are impossible             -> 7 Plausible
+                                            ranges
+  Something went wrong in some rows.
+  What goes with it?                     -> 8 Possible
+                                            causes
+
+
+ 1  COMPARISON
+ -------------
+ Compares one measurement (or category) across the groups
+ of a category column, for example treatment vs control.
+ The app chooses the test and prints why.
+
+ What you get: the average (or count) for each group and a
+ p-value.
+   p below 0.05 = the difference is unlikely to be chance.
+   p above 0.05 = no clear difference found.
+ Example: umbrella use vs weather type gave p = 0.019, so
+ there is a real link.
+
+
+ 2  EFFECT SIZE
+ --------------
+ A p-value says whether there is a difference. Effect size
+ says how BIG it is: small, medium or large. Use it next
+ to option 1. With a lot of data, even a tiny, unimportant
+ difference can have a small p-value.
+
+
+ 3  CORRELATION
+ --------------
+ Checks if two measurements move together. The result r
+ goes from -1 to +1:
+   near +1  one goes up, the other goes up
+   near  0  no link
+   near -1  one goes up, the other goes down
+ Moving together does NOT prove that one causes the other.
+
+
+ 4  RANDOM FOREST
+ ----------------
+ You choose one outcome column. The app ranks the other
+ columns by how much they help predict it. Useful to find
+ which measures matter most.
+
+
+ 5  TRIAL TABLES
+ ---------------
+ For randomised trials with groups (arms) and visit
+ columns (wk0, wk16 ...). Makes the usual report tables:
+   - baseline table (groups at the start)
+   - results at each visit, adjusted for the starting value
+   - results over all visits together
+   - CONSORT flow (how many people at each stage)
+   - blinding check
+ The app uses <data>.study.json to know which column is
+ the group and which are the visits.
+ IMPORTANT: open the .study.json once and check that the
+ group names are right (which number is treatment, which
+ is control). If they are swapped, every result is the
+ wrong way round.
+
+
+ 6  CLUSTERING
+ -------------
+ Finds groups of similar rows. The app asks:
+
+   1. Columns to use. Enter = all number columns, or type
+      a list or range such as 4-40.
+   2. Cap extreme values? Enter = yes. A few very large
+      values then cannot form a group of their own. Your
+      file is not changed.
+   3. Number of groups (k). Enter = the app tries 2 to 8
+      and suggests one. A number of groups you can
+      describe is often more useful than the suggestion.
+
+ What you get: the size of each group and what stands out
+ in it (which columns are well above or below average),
+ with a score from -1 to 1 for how clear the groups are.
+
+ IMPORTANT - check the line "Rows used". A row with a
+ missing value in ANY chosen column is left out. If only a
+ small part of your rows is used, leave out the columns
+ with many missing values (see the Missing column in the
+ table) and run it again.
+
+ Then: the app adds a column such as cluster_k2 for this
+ session (your file is not changed). It offers to describe
+ the groups by another column straight away, for example
+ gender. You can also choose it as the group in another
+ option, such as 1 Comparison, to see how the groups
+ differ.
+
+
+ 7  PLAUSIBLE RANGES
+ -------------------
+ Set the lowest and highest believable value for a column
+ (for example age 18 to 100). Values outside the range are
+ set to missing for the analysis. Your file itself is not
+ changed. The ranges are saved in <data>.ranges.json and
+ applied every time you load the file. You see a line like
+    [RANGE] age: 120 value(s) outside 18 to 100 set to
+    missing
+   - A range where low is above high is refused.
+   - If more than half the values fall outside, the app
+     warns you. The range or the units are probably wrong.
+   - To change a range, run option 7 again. To remove all
+     ranges, delete <data>.ranges.json.
+
+
+ 8  POSSIBLE CAUSES   (new)
+ --------------------------
+ Use this when some rows have a problem (a complaint, a
+ dropped call, a diagnosis) and others do not.
+
+   1. Choose the outcome column you want to explain.
+   2. The app leaves out ID, time and code columns.
+   3. It lists the top 3 columns that go with the outcome,
+      and whether they are higher or lower when it happens.
+   4. It gives a plain score for how well these columns
+      tell problem rows from normal rows:
+      good / fair / weak / no better than guessing.
+
+ How to read it:
+   - These are POSSIBLE causes to check, not proven ones.
+     A column can change because of the problem, not the
+     other way round.
+   - A score that looks too good to be true usually is.
+     Check how the data was collected: for example, were
+     problem rows recorded at different times, or worked
+     out differently from normal rows? If so, ask the
+     person who supplied the data.
+
+
+------------------------------------------------------------
+ PRIVACY
+------------------------------------------------------------
+
+  - Reports show summaries only, never single rows.
+  - Groups with fewer than 3 values show only their size.
+  - Nothing is sent over the internet.
+
+
+------------------------------------------------------------
+ RECENT UPDATES
+------------------------------------------------------------
+
+  - NEW option 8 Possible causes: finds the top 3 columns
+    that go with a problem, with a plain score.
+  - CSV files separated by semicolons (;), as saved by
+    Excel in many European countries, now open correctly.
+  - In the menu you can type  #1  as well as  1.
+  - Tables of counts are turned into one row per count
+    (X_long.csv), and the app offers to switch to it.
+  - Clustering (option 6) and Plausible ranges (option 7)
+    added, with checks against wrong ranges. The cluster
+    column can be used in other options in the same
+    session.
+  - X.data + X.names files are joined automatically.
+  - .study.json is only made for trial-style data.
+  - Trial tables: all-visits table, CONSORT flow and
+    blinding check added.
+  - Word codebooks are read automatically.
+  - Questions accept number, #number or name; Enter takes
+    the default; 0 cancels.
+
+
+------------------------------------------------------------
+ IF SOMETHING GOES WRONG
+------------------------------------------------------------
+
+  - My file is not listed: check it is in
+    input\data_analysis and is .csv or .xlsx.
+  - All my data is in one column: the separator was not
+    recognised. Save the file as .xlsx and try again.
+  - A Minitab file is not listed: save it as .xlsx in
+    Minitab first.
+  - A column is almost all missing, but my file is full:
+    look for a [RANGE] line when the file loads. A saved
+    range is probably wrong. Fix it with option 7, or
+    delete <data>.ranges.json.
+  - Clustering used only a few rows ("Rows used"): leave
+    out columns with many missing values and run it again.
+  - Group names in the trial tables look swapped: correct
+    them in <data>.study.json.
+  - Still stuck: send a screenshot and the run.log from
+    reports\data_analysis\<run_id>\ to your team lead.
+    run.log contains no single rows of data.
+
+
+============================================================
+ TECHNICAL NOTES (for developers / support)
+============================================================
+
+Version: up to PR #179, main = c0c6a74, 2899 tests pass.
+
+Change log:
+  #160 codebook intake 3a488ef   #161 mixed fddb91c
+  #162 safe codes 5dd5a96        #163 clean 4fc88ff
+  #164 scores 85d7e16            #165 trial tables ccff185
+  #166 study.json 1153c37        #167 Table 4 mixed model
+                                      417c7f4
+  #168 flow + blinding 0834d65   #169 .data+.names 46f9500
+  #170 prompts 217fd8f           #171 no study.json for
+                                      non-trial data ed15cb7
+  #172 wording cb3b91a           #173 clustering + ranges
+                                      abdf40b
+  #174 polish 9a2cc25            #175 groups/range guards
+                                      828bb2c
+  #176 counts tables 0491a70     #177 counts -> _long.csv
+                                      switch 0a49550
+  #178 ;-separated CSV,          #179 8 = Possible causes
+       menu #1 48c3bec                c0c6a74
+
+Methods (user text above avoids these terms):
+  Trial tables: ANCOVA per visit (Table 3), mixed model
+  over visits (Table 4). Clustering: k-means, 10 random
+  starts, fixed seed, z-scores, listwise deletion,
+  optional 99th-percentile capping, k chosen by
+  silhouette. Possible causes: ranked by group difference;
+  score from ROC AUC.
+
+Verified on real data:
+  - Ankle trial: Table 3 matches reference (SEBT
+    posterolateral wk26 +6.56, p 0.004).
+  - WDBC: Comparison, Effect size.
+  - SNS data: clustering + ranges. Cluster column
+    confirmed: "#41 cluster_k2 added for this session",
+    offered as group in Comparison.
+  - Umbrella: chi-square 11.79, df 4, p 0.019.
+  - Complaints data, option 8: top 3 = AGG8 blocking, AGG4
+    blocking, UL PRB usage (all higher with complaints);
+    ROC AUC 0.99 even with whole LCIDs held out.
+
+Known issues / open items:
+  - Saved ranges get no >50% warning at load. snsData:
+    ranges.json age 20 to 23 set 24804 values to missing
+    (age 99.6% missing) without a warning; clustering then
+    used 110 of 30000 rows. Idea: same >50% warning at load
+    as in option 7.
+  - Clustering: no warning when "Rows used" is a small part
+    of the table. Idea: warn below ~50% and name the column
+    that removes most rows.
+  - PR #175 option 7 checks still to paste (reversed range
+    refused, >50% warning).
+  - Correlation (option 3) not yet tested on iris.csv
+    (expect petal length vs width r ~0.96).
+  - Ankle trial arm labels assumed (Group_random_wk52
+    1 = dextrose prolotherapy, 0 = control);
+    arms_confirmed = false in .study.json.
+  - Complaints AUC 0.99 suspicious: complaint rows timed to
+    the minute, others on the hour; no complaint rows
+    13-19 Nov. Ask supplier how complaint-row values were
+    computed. D:\s53_complaints_check.py (SD by group, row
+    vs whole-cell CV) not yet run.
+  - Codebook .docx from another study is checked against
+    every table ("matches no column - not used"); harmless
+    but noisy.
+  - [CODING] / [CLEAN] lines go to screen only, not to
+    run.log.
+  - matplotlib may print pyparsing warnings; harmless.
+
+Ideas (not built):
+  - Adjusted model (logistic/linear, odds ratios, adjust
+    for load).
+  - Option 8 "compare like with like" (same hours only).
+  - "Screen all columns" by effect size.
+  - Leave-out-columns in option 4.
+============================================================
+
+------------------------------------------------------------
+ FULL TECHNICAL REFERENCE (below, unchanged)
+------------------------------------------------------------
+The app reads this part: section 4 "Honest limitations" is
+copied into every report, and the code refers to sections
+3.7 to 3.11. Do not rename or renumber these headings.
+
 ==============================================================================
  AI_kcMedicalResearch - Data analysis mode (statistics, no AI)
  How it works, and why it was built this way

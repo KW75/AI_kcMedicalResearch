@@ -2,40 +2,32 @@
    AI kcMedical Research - START HERE
 ============================================================
 
-First time? Open the  Readme  folder and follow
-    Setup_Instructions_for_Users.txt
-step by step. You do it once; it takes about 20-30 minutes.
+NEW USER?
+  Open the  Readme  folder and follow, in order:
 
-In short:
+      Setup_Instructions_for_Users.txt
 
-  1. Install Python 3.11 from python.org (not Anaconda).
-     Windows: tick "Add python.exe to PATH".
+  You only do this once. It takes about 20-30 minutes,
+  mostly waiting for downloads.
+  IMPORTANT: the app works ONLY with Python 3.11.
 
-  2. Start the app:
-     - Windows: open  scripts , then  windows , and
-       double-click  AI_kcMedicalResearch_CLI
-       If Windows warns "Windows protected your PC",
-       click  More info , then  Run anyway .
-     - Mac: open Terminal, type  bash  and a space, drag in
-         scripts/macos/Mac_kcMedicalResearch_CLI.sh
-       and press Enter.
-     The first start sets the app up and takes a few
-     minutes. The window may look stuck: do not close it.
+START THE APP
+  Windows: open  scripts\windows  and double-click
+           AI_kcMedicalResearch_CLI
+           If Windows says "Windows protected your PC",
+           click  More info , then  Run anyway .
+  Mac:     in Terminal type  bash  and a space, drag in
+           scripts/macos/Mac_kcMedicalResearch_CLI.sh
+           and press Enter.
 
-  3. Make your settings file: copy  .env.example  and
-     name the copy  .env   (guide Step 4).
+  Easier: after the first start, choose  10 Setup -> 6
+  in the app to put icons on your Desktop.
 
-  4. Choose free local AI (Ollama) or cloud AI with an
-     account key (guide Step 5).
+NEED HELP WITH A MENU?
+  In the app choose  10 Setup -> 3 Open Help, or open the
+  guide for that menu in the  Readme  folder.
 
-  5. Recommended: in the app choose  10 Setup -> 6  to put
-     icons for the app, the Help page and your folders on
-     your Desktop.
-
-The folders  input ,  reports  and  output  are not in the
-download. The app makes them the first time it starts:
-  input    put your files here, in the folder for the menu
-  reports  run logs and the steps of each run
-  output   your results
-
-Help for every menu: in the app choose  10 Setup -> 3.
+STUCK?
+  Take a screenshot and send it to your team lead or
+  IT contact.
+============================================================

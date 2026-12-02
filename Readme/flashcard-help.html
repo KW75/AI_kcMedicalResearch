@@ -218,25 +218,58 @@ Both:     python SOURCE_CODE/main.py --mode writing</pre>
 <div class="card" id="card-data_analysis" data-menu="7" onclick="toggle(this)">
 <div class="card-header h-data"><div class="card-icon">&#128202;</div><div><div class="card-title">7 &middot; Data Analysis</div><div class="card-badge">--mode data_analysis</div></div></div>
 <div class="card-body" onclick="event.stopPropagation()">
-  <div class="ok">No AI. No provider, model, API key or time limit is asked, and nothing leaves this computer. The statistics are done in Python.</div>
-  <div class="section-label">Input</div>
+  <div class="ok">No AI. No provider, model, API key or time limit is asked. Everything runs on this computer and your data never leaves it. Safe for confidential and patient data.</div>
+  <!-- PR179-data-analysis-guide -->
+  <div class="section-label">Quick start</div>
+  <ol class="setup">
+    <li>Put your table in <code>input/data_analysis/</code> (.xlsx, or .csv separated by commas, semicolons, tabs or |).</li>
+    <li>Start the app, type <code>7</code> and press Enter.</li>
+    <li>Choose your file and check the columns.</li>
+    <li>Choose an option (1-8, below) and answer the questions. The menu comes back after each result. Press Enter or <code>0</code> to finish.</li>
+    <li>Open <code>report.html</code> in <code>output/data_analysis/&lt;run_id&gt;/</code>.</li>
+  </ol>
+  <div class="section-label">Which option do I need?</div>
   <table>
-    <tr><td><code>input/data_analysis/</code></td><td>.csv and .xlsx files (one table per file)</td></tr>
+    <tr><th>Your question</th><th>Option</th></tr>
+    <tr><td>Are my groups different?</td><td>1 Comparison</td></tr>
+    <tr><td>How big is the difference?</td><td>2 Effect size</td></tr>
+    <tr><td>Do two measurements move together?</td><td>3 Correlation</td></tr>
+    <tr><td>Which columns best predict one outcome?</td><td>4 Random forest</td></tr>
+    <tr><td>I ran a randomised trial with visits (wk0, wk16 ...)</td><td>5 Trial tables</td></tr>
+    <tr><td>Are there groups of similar rows?</td><td>6 Clustering</td></tr>
+    <tr><td>Some values are impossible</td><td>7 Plausible ranges</td></tr>
+    <tr><td>Something went wrong in some rows. What goes with it?</td><td>8 Possible causes</td></tr>
   </table>
-  <div class="section-label">How it works</div>
-  <p>Choose a file and check the columns, then use the Analysis menu (Comparison, Effect size, Correlation and the other analyses listed in the readme). The menu repeats until you press Enter or 0. The test used is chosen by fixed rules, and the reason is printed.</p>
+  <p>The app chooses the right test for you, using fixed rules, and prints the reason.</p>
+  <div class="section-label">8 Possible causes (new)</div>
+  <p>Choose the outcome you want to explain (for example complaints, dropped calls, a diagnosis). The app leaves out ID, time and code columns and lists the <b>top 3 columns</b> that go with the outcome, and whether they are higher or lower. You also get a plain score: good, fair, weak or no better than guessing.</p>
+  <div class="warn">These are <b>possible</b> causes to check, not proven ones. A column can change because of the problem, not the other way round. A score that looks too good to be true usually is: ask how the data was collected.</div>
+  <div class="section-label">Files the app uses</div>
+  <table>
+    <tr><td>.csv, .xlsx</td><td>your table: one row per person or item, column names in the first row</td></tr>
+    <tr><td>.docx codebook</td><td>read automatically for column meanings and code labels (1 = male ...)</td></tr>
+    <tr><td><code>name.data</code> + <code>name.names</code></td><td>joined automatically into <code>name_with_names.csv</code></td></tr>
+    <tr><td>a table of counts</td><td>turned into <code>name_long.csv</code>; choose that file for chi-square</td></tr>
+    <tr><td><code>name.study.json</code></td><td>Trial tables settings, made by the app only for data with group/visit columns. Check the group names once.</td></tr>
+    <tr><td><code>name.ranges.json</code></td><td>your plausible ranges (option 7), reused next time</td></tr>
+    <tr><td>Minitab .mwx / .mtw</td><td>save as .xlsx in Minitab first</td></tr>
+  </table>
+  <p>Your own files are never changed.</p>
+  <div class="section-label">Answering the questions</div>
+  <table>
+    <tr><td>Menu</td><td>the number (<code>#1</code> also works)</td></tr>
+    <tr><td>Columns</td><td>number, <code>#number</code> or name</td></tr>
+    <tr><td>Enter</td><td>takes the default shown in [brackets]</td></tr>
+    <tr><td><code>0</code></td><td>cancels</td></tr>
+  </table>
   <div class="section-label">Output</div>
   <table>
+    <tr><td><code>output/data_analysis/&lt;run_id&gt;/</code></td><td><code>report.html</code> (opens in the browser), <code>report.docx</code>, <code>report.md</code></td></tr>
     <tr><td><code>reports/data_analysis/&lt;run_id&gt;/</code></td><td><code>run.log</code> with every step</td></tr>
-    <tr><td><code>output/data_analysis/&lt;run_id&gt;/</code></td><td><code>report.md</code>, <code>report.html</code> (opens in the browser), <code>report.docx</code></td></tr>
   </table>
   <div class="info">Privacy: reports show summaries only, never single rows. Groups with fewer than 3 values show only their size.</div>
   <div class="section-label">Details</div>
-  <!-- PR179-data-analysis-guide -->
-  <p><b>Which option?</b> 1 Comparison: one measurement (or category) across the groups of a category column; the test is chosen for you. 2 Effect size: how big that difference is. 3 Correlation: do two measurements move together (not cause and effect). 4 Random forest: which columns predict one outcome. 5 Trial tables: randomised trial with visit columns (wk0, wk16 ...). 6 Clustering: groups of similar rows. 7 Plausible ranges: impossible values set to missing. <b>8 Possible causes</b>: pick the outcome you want to explain (e.g. complaints, dropped calls, diagnosis); the app leaves out ID, time and code columns and lists the top 3 columns that go with it, higher or lower, with a plain score (good / fair / weak / no better than guessing). They are possible causes, not proven ones.</p>
-  <p><b>Files in input/data_analysis.</b> Tables: .csv (comma, semicolon, tab or | separated) and .xlsx. Used automatically: name.study.json (Trial tables settings, made by the app), a .docx codebook, name.data + name.names, name.ranges.json; a table of counts gets name_long.csv (choose that one for chi-square). Minitab .mwx/.mtw: save as .xlsx in Minitab first. Your files are never changed.</p>
-  <p><b>Prompts.</b> Menu: the number (#1 also works). Columns: number, #number or name; Enter takes the default in [brackets]; 0 cancels.</p>
-  <p><a href="readme_data_analysis_pipeline.txt">readme_data_analysis_pipeline.txt</a></p>
+  <p><a href="readme_data_analysis_pipeline.txt">readme_data_analysis_pipeline.txt</a>: full guide, recent updates and technical notes.</p>
 </div></div>
 
 <!-- 8 OCR -->
