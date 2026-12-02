@@ -49,7 +49,7 @@ so those catches happen at session open, not mid-work.
 | Component      | Status |
 |----------------|--------|
 | Tests | 2795 passed, 10 deselected (Session 53 (cont. 38): test_s53_data_analysis_trial.py 7) |
-| Branch | PR #177: main = 0a49550. Before it: PR #176 0491a70, PR #175 828bb2c, PR #174 9a2cc25 |
+| Branch | PR #178: main = 48c3bec. Before it: PR #177 0a49550, PR #176 0491a70, PR #175 828bb2c |
 | CI | PR #9: green (2 of 2) at every Session 41 commit checked and at 545af00, 678fadc, 265fe63 and fc3e79e and b56845d and 569fbb8 and b0cd52a, 86d9a9c, 38ea78a (Session 42), 9b5bc25, e6eb7f6, 359d307, 111178c, cc09801, 1f871ab, d318293, 48a306d, 77c0a4f, 62f3fc5, 6f10383, f38c39b, a573c99, 3055352, 6a84f95, 84e8a6b, 431b9cc, d60aa4a, f7fb082, 6d8fd1b, 4e6ec48, c76dc0e, b9b7204, 87f753e, da71fd5, 932b2f1, 8ed5b11, 40e0fce, 769c51b, 2868e90, 8dc7213, fdc59f7, 3c8c4fb, ad97ab8 (Sessions 43-46; 4487f13 failed CI and was reverted by 3055352). Earlier red at 6d61ed2 (CI .env default reached the SR provider check; fixed via ns.provider_explicit). main: green at d5cdb05 (PR #9, 44147187803), 109d971 (44147671111), 34f710f (PR #10, 44200691154), 8ecbdda (PR #11, 44207187118), b0061b8 (PR #12, 44217821419); earlier aa929ec (PR #8, 1282 passed, 10 deselected, both jobs). Runs only on push to main and PRs to main (ci.yml lines 4-7) |
 | Version | 3.0.0 (bumped Session 50 from 2.8.1 at the user's request: OCR -> Finance PR #94-#95, the OCR menu tweaks, and the author's signature 'Dr. Keith KW CHAN' + https://kw75.github.io/Credential/ (link in magenta) in the banners. Tag v3.0.0 on 3e32b98 (PR #96 merge); GitHub release 'v3.0.0 (Session 50)', Latest, published 2026-11-27 by D:\publish_v300.py after main showed VERSION 3.0.0. The user wrote '3.0'; 3.0.0 is the three-part form every version place uses. 2.8.1: tag v2.8.1 on 859834a, release 'v2.8.1 (Session 50)'.) |
 | SR docs | Readme/readme_sr_pipeline.txt = how the SR pipeline works and why (Appendix A worked example); no how-to. How-to = Readme/flashcard-help.html. study_overrides.yaml format = REVIEWER_GUIDE section 5; control-type subgroups = 5.2. docs/sr/REVIEWER_GUIDE.md = what reviewers check by hand (sections 2.2, 3.1, 3.5, 5, 6 are cited by code/tests/README, keep them; 2.2 item 5 covers the quote gate). Readme/RESOLVED_ISSUES.md and HANDOFF_archive_pre_S19.md removed in Session 41 (739b2ce): read with `git show 2923cc3:Readme/<name>`; local copy D:\AI_kcMedicalResearch_backups\2026-11-14\Readme\ |
@@ -5219,3 +5219,15 @@ Branch s53-da-trial.
   arms_confirmed false); PR #175 check on snsData (reversed range refused, >50% warning,
   [Enter = #41 cluster_k5]); Random forest has no way to leave out ID-like columns (PR #179
   idea); [CODING]/[CLEAN] lines are on screen only, not in run.log; matplotlib pyparsing warnings.
+
+## Session 53 cont. - PR #179: menu 8 = Possible causes
+- New SOURCE_CODE/pipelines/data_analysis/causes.py; cli.analysis_menu wrapped at the end of
+  cli.py (input proxy: '8' at the menu runs causes.run, results appended to the report list).
+- Leaves out ID / date-time / code / one-value columns (Enter = OK); yes/no outcome: only days
+  with both answers; repeated code (e.g. LCID): GroupKFold, also shows the random-split score.
+- Top 3 by permutation importance on held-out rows, direction higher/lower, plain verdict
+  (ROC AUC 0.8/0.7/0.6; R squared 0.5/0.25/0.1). Wording: "possible causes", not "KPI".
+- Help page: Data analysis card guide added (marker PR179-data-analysis-guide) if NOTE: made.
+- Complaints data (TrainingData_(finding cause of complaints).csv): no complaint rows 13-19 Nov;
+  complaint times not on the hour (leak via hour_id); option 4 with random rows gave AUC 0.993.
+- Open: Ankle arm labels assumed; PR #175 SNS check; adjusted model (load-adjusted) not built.

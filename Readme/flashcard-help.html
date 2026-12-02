@@ -232,6 +232,10 @@ Both:     python SOURCE_CODE/main.py --mode writing</pre>
   </table>
   <div class="info">Privacy: reports show summaries only, never single rows. Groups with fewer than 3 values show only their size.</div>
   <div class="section-label">Details</div>
+  <!-- PR179-data-analysis-guide -->
+  <p><b>Which option?</b> 1 Comparison: one measurement (or category) across the groups of a category column; the test is chosen for you. 2 Effect size: how big that difference is. 3 Correlation: do two measurements move together (not cause and effect). 4 Random forest: which columns predict one outcome. 5 Trial tables: randomised trial with visit columns (wk0, wk16 ...). 6 Clustering: groups of similar rows. 7 Plausible ranges: impossible values set to missing. <b>8 Possible causes</b>: pick the outcome you want to explain (e.g. complaints, dropped calls, diagnosis); the app leaves out ID, time and code columns and lists the top 3 columns that go with it, higher or lower, with a plain score (good / fair / weak / no better than guessing). They are possible causes, not proven ones.</p>
+  <p><b>Files in input/data_analysis.</b> Tables: .csv (comma, semicolon, tab or | separated) and .xlsx. Used automatically: name.study.json (Trial tables settings, made by the app), a .docx codebook, name.data + name.names, name.ranges.json; a table of counts gets name_long.csv (choose that one for chi-square). Minitab .mwx/.mtw: save as .xlsx in Minitab first. Your files are never changed.</p>
+  <p><b>Prompts.</b> Menu: the number (#1 also works). Columns: number, #number or name; Enter takes the default in [brackets]; 0 cancels.</p>
   <p><a href="readme_data_analysis_pipeline.txt">readme_data_analysis_pipeline.txt</a></p>
 </div></div>
 
