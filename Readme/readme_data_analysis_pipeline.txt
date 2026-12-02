@@ -517,3 +517,28 @@ PR #177:
 - if you answer n, the app reminds you: type 0 at the analysis menu to stop, run the app
   again and choose the _long.csv file (its number is shown).
 Your files are never changed. Minitab .mwx/.mtw must still be saved as .xlsx in Minitab.
+
+== Quick guide (Session 53, up to PR #178) ==
+Which option for which question
+  1 Comparison     one measurement (or category) across the groups of a category column;
+                   the test is chosen for you (t-test / ANOVA / Mann-Whitney / Kruskal-Wallis /
+                   chi-square). Example: area_worst by diagnosis (WDBC); Machine by Shift (umbrella).
+  2 Effect size    how big the difference from Comparison is (Cohen's d, rank-biserial r, Cramer's V).
+  3 Correlation    do two measurements move together (Pearson r / Spearman rho, 95% CI).
+                   It is not cause and effect. Example: uplink vs downlink load (complaints data).
+  4 Random forest  which columns predict one outcome. Every other usable column is a predictor:
+                   an ID / row-number column that follows the outcome order looks like a perfect
+                   predictor - if it tops the importance list, it is a leak, not a finding.
+  5 Trial tables   randomised trial with visit columns (wk0, wk16 ...): baseline table, ANCOVA,
+                   mixed model, participant flow, blinding. Settings in <data>.study.json.
+  6 Clustering     groups of similar rows (k-means on z-scores, optional capping of extremes).
+  7 Plausible ranges  impossible values set to missing; saved in <data>.ranges.json.
+Files in input/data_analysis
+  Tables: .csv and .xlsx. Since PR #178 a .csv may use ; or tab or | between values (the app
+  prints "[CSV] values separated by ';'") and spaces around column names are removed.
+  Used automatically: <data>.study.json (made by the app when group/visit columns are found),
+  a .docx codebook, <name>.data + <name>.names, <data>.ranges.json, and a table of counts
+  gets <name>_long.csv (choose that one). Minitab .mwx/.mtw: save as .xlsx in Minitab first.
+Prompts
+  Analysis menu: the number (1-7); '#1' also works. Column prompts: number, #number or name;
+  Enter = the default in [brackets]; 0 = cancel. Your data files are never changed.

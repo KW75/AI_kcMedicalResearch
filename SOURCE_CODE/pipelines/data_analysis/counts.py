@@ -136,7 +136,7 @@ def prepare_folder(folder, echo=print):
         try:
             if out.exists() and out.stat().st_mtime >= p.stat().st_mtime:
                 msgs.append(f"[COUNTS] {out.name} is up to date (one row per item, from the table of counts "
-                            f"{p.name}) - choose it for Comparison / chi-square")
+                            f"{p.name})")
                 continue
             long = expand(df, label, rest)
             long.to_csv(out, index=False, encoding="utf-8-sig")
