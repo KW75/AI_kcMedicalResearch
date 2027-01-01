@@ -296,7 +296,7 @@ Both:     python SOURCE_CODE/main.py --mode writing</pre>
     <tr><td><code>reports/ocr/&lt;header&gt;/</code></td><td>the OCR text of each file and the AI's reply, for checking</td></tr>
   </table>
   <div class="section-label">Medication</div>
-  <p>All files in <code>input/ocr/</code> (PDF, photos, scans, .docx, .txt) become one drug list. A drug found in two files is listed once. The list is shown first: press Enter to use it, or type numbers to leave drugs out (for example <code>2 5</code> or <code>2,5</code>). For each drug you get the brand and generic name, dosage and indication, route of metabolism, special precautions, use in sports and use in pregnancy, with at most 5 bullets each. With 2 or more drugs, an interaction check follows on a new page.</p>
+  <p>All files in <code>input/ocr/</code> (PDF, photos, scans, .docx, .txt) become one drug list. A drug found in two files is listed once. The list is shown first: press Enter to use it, or type numbers to leave drugs out (for example <code>2 5</code> or <code>2,5</code>). For each drug you get the brand and generic name, dosage and indication, route of metabolism, special precautions, use in sports and use in pregnancy, with at most 5 bullets each. With 2 or more drugs, every pair is checked for interactions (in calls of at most 4 drugs) on a new page; pairs the AI did not answer are listed as NOT checked.</p>
   <table>
     <tr><td><code>output/ocr/</code></td><td><code>&lt;header&gt;_MEDICATION</code> .md .html .docx .pdf</td></tr>
     <tr><td><code>reports/ocr/&lt;header&gt;/</code></td><td>the OCR text and drug list of each file, every AI reply, <code>medication_list.json</code> and <code>run_log.txt</code></td></tr>

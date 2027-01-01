@@ -257,7 +257,11 @@ How to run it:
      indication, route of metabolism, special precautions, use in sports,
      use in pregnancy - at most 5 bullets each (longer answers are cut,
      with a CHECK note).
-  6. With 2 or more drugs, an interaction check is written on a new page.
+  6. With 2 or more drugs, EVERY pair is checked for interactions, in
+     AI calls of at most 4 drugs (10 drugs = 10 calls; slow on CPU).
+     Duplicate therapy (e.g. two statins) is asked for too. Pairs the
+     AI did not answer are listed as NOT checked. If two calls disagree,
+     the most severe answer is shown with a CHECK note.
 
 Output: output/ocr/<header>_MEDICATION.md, .html, .docx and .pdf.
 Process record: reports/ocr/<header>/ - the OCR text and AI drug list of

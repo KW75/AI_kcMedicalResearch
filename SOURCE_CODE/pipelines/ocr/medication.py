@@ -47,12 +47,14 @@ INFO_PROMPT = (
     'If unsure, say "uncertain - check a reference".'
 )
 INTERACTION_PROMPT = (
-    "TASK: drug interactions. For the drugs below, list clinically relevant "
-    "interactions between any two of them. Use the generic names exactly as "
-    'listed. Reply with ONE JSON object and nothing else: {"interactions": '
-    '[ {"drug_a": "...", "drug_b": "...", "severity": "major" | "moderate" | '
-    '"minor", "effect": [max 3 bullets], "advice": [max 3 bullets]} ]}. '
-    'If you know of none, reply {"interactions": []}.'
+    "TASK: drug interactions. Check EVERY pair listed under Pairs. Use the "
+    "generic names exactly as listed. Also report duplicate therapy (two "
+    "drugs of the same class or with the same effect) as an interaction. "
+    'Reply with ONE JSON object and nothing else: {"interactions": [ '
+    '{"drug_a": "...", "drug_b": "...", "severity": "major" | "moderate" | '
+    '"minor" | "none", "effect": [max 3 bullets], "advice": [max 3 bullets]} '
+    ']}, with one entry for EVERY pair; use "none" and empty lists when there '
+    "is no clinically relevant interaction."
 )
 DISCLAIMER = (
     "AI-generated drug information for orientation only. It can be wrong, "
@@ -247,7 +249,10 @@ def drug_info(d, call):
 def check_interactions(drugs, call):
     listed = "\n".join(f"- {d.get('generic') or d['as_written']}"
                        f" ({d.get('strength') or 'strength not stated'})" for d in drugs)
-    reply = call(INTERACTION_PROMPT + "\n\nDrugs:\n" + listed).strip()
+    names = [d.get("generic") or d["as_written"] for d in drugs]
+    pairs = "\n".join(f"- {a} + {b}" for i, a in enumerate(names) for b in names[i + 1:])
+    reply = call(INTERACTION_PROMPT + "\n\nDrugs:\n" + listed
+                 + "\n\nPairs:\n" + pairs).strip()
     data, repaired = parse_json(reply)
     if data is None or not isinstance(data.get("interactions"), list):
         return None, reply, ["AI reply was not a JSON interaction list"]
@@ -269,6 +274,73 @@ def check_interactions(drugs, call):
     return rows, reply, flags
 
 
+GROUP_SIZE = 4  # drugs per interaction call; every pair shares a call
+SEVERITY_ORDER = {"major": 0, "moderate": 1, "minor": 2, "not stated": 3, "none": 4}
+
+
+def _rank(row):
+    return SEVERITY_ORDER.get(row["severity"], 3)
+
+
+def interaction_groups(drugs, size=GROUP_SIZE):
+    """Groups of at most `size` drugs so that every pair shares a group.
+    <= size drugs: one group. More: blocks of size//2, one group per pair of
+    blocks (10 drugs -> 5 blocks -> 10 calls of 4 drugs)."""
+    drugs = list(drugs)
+    if len(drugs) <= size:
+        return [drugs]
+    half = max(1, size // 2)
+    blocks = [drugs[i:i + half] for i in range(0, len(drugs), half)]
+    return [blocks[i] + blocks[j] for i in range(len(blocks))
+            for j in range(i + 1, len(blocks))]
+
+
+def check_all_interactions(drugs, call, log=print):
+    """Session 54 (B): every pair, in calls of at most GROUP_SIZE drugs.
+    Returns {"rows", "unchecked", "replies"}. rows None = no reply could be
+    read; unchecked = pairs no readable reply answered (named in the report)."""
+    label = {_key(d): d.get("generic") or d["as_written"] for d in drugs}
+    keys = list(label)
+    want = [(a, b) for i, a in enumerate(keys) for b in keys[i + 1:]]
+    groups = interaction_groups(drugs)
+    best, sevs, extra, replies, read_any = {}, {}, [], [], False
+    for n, group in enumerate(groups, 1):
+        log(f"Interaction check {n}/{len(groups)}: "
+            + ", ".join(d.get("generic") or d["as_written"] for d in group))
+        rows, reply, flags = check_interactions(group, call)
+        replies.append(f"--- call {n}/{len(groups)} ---\n{reply}")
+        for f in flags:
+            log(f"    CHECK: {f}")
+        if rows is None:
+            continue
+        read_any = True
+        for r in rows:
+            pair = frozenset((_norm(r["drug_a"]), _norm(r["drug_b"])))
+            if len(pair) != 2 or not pair <= set(keys):
+                if r["severity"] != "none":
+                    extra.append(r)
+                continue
+            sevs.setdefault(pair, set()).add(r["severity"])
+            if pair not in best or _rank(r) < _rank(best[pair]):
+                best[pair] = r
+    text = "\n\n".join(replies)
+    if not read_any:
+        return {"rows": None, "unchecked": [], "replies": text}
+    rows = []
+    for pair, r in best.items():
+        if len(sevs[pair]) > 1:
+            r["flags"].append("calls disagreed on severity ("
+                              + ", ".join(sorted(sevs[pair]))
+                              + ") - the most severe is shown")
+        if r["severity"] != "none":
+            rows.append(r)
+    rows.sort(key=_rank)
+    unchecked = [f"{label[a]} + {label[b]}" for a, b in want
+                 if frozenset((a, b)) not in best]
+    log(f"Interaction check: {len(want) - len(unchecked)} of {len(want)} pairs answered")
+    return {"rows": rows + extra, "unchecked": unchecked, "replies": text}
+
+
 # ---- writers ---------------------------------------------------------------
 def _interaction_lines(inter):
     if inter is None:
@@ -278,14 +350,20 @@ def _interaction_lines(inter):
                 "(see INTERACTIONS_reply.txt in the reports folder). Check "
                 "the interactions with a pharmacist or an interaction "
                 "reference."]
-    if not inter["rows"]:
-        return ["The AI listed no interactions. This does NOT prove there are none."]
     out = []
+    if not inter["rows"]:
+        out.append("The AI listed no interactions for the pairs it answered. "
+                   "This does NOT prove there are none.")
     for r in inter["rows"]:
         chk = f" [CHECK: {'; '.join(r['flags'])}]" if r["flags"] else ""
         out.append(f"{r['drug_a']} + {r['drug_b']} - {r['severity']}{chk}")
         out += [f"  Effect: {e}" for e in r["effect"]]
         out += [f"  Advice: {a}" for a in r["advice"]]
+    unchecked = inter.get("unchecked") or []
+    if unchecked:
+        out.append(f"NOT checked - the AI gave no answer for {len(unchecked)} "
+                   "pair(s); check them in an interaction reference: "
+                   + "; ".join(unchecked))
     return out
 
 
@@ -465,12 +543,9 @@ def run_medication(folder, out_dir, name, model, call=None, now=None, log=print,
 
     inter = None
     if len(drugs) >= 2:
-        log(f"Interaction check: {len(drugs)} drugs")
-        rows, reply, flags = check_interactions(drugs, call)
-        (rec_dir / "INTERACTIONS_reply.txt").write_text(reply + "\n", encoding="utf-8")
-        for f in flags:
-            log(f"    CHECK: {f}")
-        inter = {"rows": rows}
+        inter = check_all_interactions(drugs, call, log)
+        (rec_dir / "INTERACTIONS_reply.txt").write_text(inter["replies"] + "\n",
+                                                       encoding="utf-8")
 
     (rec_dir / "medication_list.json").write_text(
         json.dumps(drugs, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

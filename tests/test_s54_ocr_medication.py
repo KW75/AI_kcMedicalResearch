@@ -158,3 +158,62 @@ def test_check_interactions_flags_repair():
     rows, _, flags = medication.check_interactions(
         drugs, lambda p, images=None: BROKEN)
     assert len(rows) == 2 and any("repaired" in f for f in flags)
+
+
+import json
+
+SIX = ["warfarin", "clopidogrel", "aspirin", "omeprazole", "simvastatin", "amlodipine"]
+
+
+def _six():
+    return [{"generic": g, "as_written": g, "brand": "", "strength": "",
+             "directions": "", "sources": ["a.txt"], "flags": []} for g in SIX]
+
+
+def _pair_call(prompt, images=None):
+    drugs = prompt.split("Drugs:")[1]
+    if "warfarin" in drugs and "clopidogrel" in drugs:
+        sev = "major" if "aspirin" in drugs else "minor"
+        return json.dumps({"interactions": [{"drug_a": "warfarin", "drug_b": "clopidogrel",
+                                             "severity": sev, "effect": ["bleeding"],
+                                             "advice": ["monitor"]}]})
+    return '{"interactions": []}'
+
+
+def test_groups_cover_every_pair():
+    for n in range(2, 13):
+        drugs = [{"generic": f"x{i}"} for i in range(n)]
+        groups = medication.interaction_groups(drugs)
+        assert all(len(g) <= medication.GROUP_SIZE for g in groups)
+        seen = {frozenset((a["generic"], b["generic"]))
+                for g in groups for a in g for b in g if a is not b}
+        assert len(seen) == n * (n - 1) // 2
+    assert len(medication.interaction_groups([{"generic": str(i)} for i in range(10)])) == 10
+
+
+def test_every_pair_checked_in_groups_and_merged():
+    inter = medication.check_all_interactions(_six(), _pair_call, log=lambda *_: None)
+    assert [(r["drug_a"], r["drug_b"], r["severity"]) for r in inter["rows"]] == [
+        ("warfarin", "clopidogrel", "major")]
+    assert any("disagreed" in f for f in inter["rows"][0]["flags"])
+    assert len(inter["unchecked"]) == 14
+
+
+def test_unreadable_group_pairs_reported_unchecked():
+    def call(p, images=None):
+        return "not json" if "amlodipine" in p.split("Drugs:")[1] else _pair_call(p)
+    inter = medication.check_all_interactions(_six(), call, log=lambda *_: None)
+    assert inter["rows"][0]["severity"] == "major"
+    assert "simvastatin + amlodipine" in inter["unchecked"]
+
+
+def test_report_names_unchecked_pairs():
+    lines = medication._interaction_lines({"rows": [], "unchecked": ["a + b"]})
+    assert any("NOT checked" in l and "a + b" in l for l in lines)
+
+
+def test_prompt_lists_every_pair():
+    seen = []
+    medication.check_interactions(
+        _six()[:3], lambda p, images=None: seen.append(p) or '{"interactions": []}')
+    assert "warfarin + clopidogrel" in seen[0] and "clopidogrel + aspirin" in seen[0]
