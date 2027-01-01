@@ -72,3 +72,25 @@ def test_numbers_leave_drugs_out(tmp_path):
 def test_menu_offers_medication():
     assert any(l.startswith("4. Medication") for l in cli.KIND_MENU)
     assert cli._ask_kind(lambda _p: "4", lambda *_: None) == "medication"
+
+def test_menu_4_reaches_run_medication(tmp_path, monkeypatch):
+    """Session 54 regression: menu 8 -> 4 crashed with NameError
+    (cli.py called medication.run_medication without importing it)."""
+    monkeypatch.delenv("OLLAMA_MODEL", raising=False)
+    seen = {}
+
+    def fake_run(in_dir, out_dir, name, label, **kw):
+        seen["args"] = (name, label)
+        return {"paths": {}}
+
+    monkeypatch.setattr(medication, "run_medication", fake_run)
+    inp = tmp_path / "input" / "ocr"
+    inp.mkdir(parents=True)
+    (inp / "a.txt").write_text("Metformin 500 mg bd", encoding="utf-8")
+    answers = iter(["4", "Meds", ""])
+    cli.run(tmp_path, input_fn=lambda p="": next(answers),
+            list_fn=lambda host=None: [{"name": "gemma4:e4b", "size_gb": 6.6,
+                                        "params_b": 7.5}],
+            caps_fn=lambda host, name: {"completion", "vision"},
+            log=lambda *a: None, kind="ask")
+    assert seen["args"][0] == "Meds"

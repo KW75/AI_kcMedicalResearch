@@ -26,6 +26,8 @@ import os
 from pathlib import Path
 
 from . import engine, finance, reader
+from . import medication
+
 
 # Session 48: OCR prefers the shared vision model (ollama_models.VISION_MODEL;
 # test_ocr_s48_vision_default.py checks the two names match). gemma4:e4b
