@@ -94,3 +94,67 @@ def test_menu_4_reaches_run_medication(tmp_path, monkeypatch):
             caps_fn=lambda host, name: {"completion", "vision"},
             log=lambda *a: None, kind="ask")
     assert seen["args"][0] == "Meds"
+
+
+def test_leave_out_accepts_commas_and_says_range():
+    drugs = [{"generic": g, "as_written": g, "brand": "", "strength": "",
+              "directions": "", "sources": ["a.txt"], "flags": []}
+             for g in ("a", "b", "c")]
+    prompts, logs = [], []
+    answers = iter(["1,9", "1, 3"])
+
+    def ask(p):
+        prompts.append(p)
+        return next(answers)
+    kept = medication.confirm_list(drugs, ask, logs.append)
+    assert [d["generic"] for d in kept] == ["b"]
+    assert "2,5" in prompts[0]
+    assert any("1-3" in line for line in logs)
+
+
+def test_unreadable_interaction_reply_says_not_done(tmp_path):
+    base = fake_call()
+
+    def call(prompt, images=None):
+        if prompt.startswith("TASK: drug interactions"):
+            return "not json"
+        return base(prompt, images)
+    inp = tmp_path / "input" / "ocr"
+    inp.mkdir(parents=True)
+    (inp / "a.txt").write_text("Metformin 500 mg bd\nLipitor 20 mg", encoding="utf-8")
+    r = medication.run_medication(
+        inp, tmp_path / "output" / "ocr", "meds", "fake", call=call,
+        log=lambda *_: None, records_root=tmp_path / "reports" / "ocr",
+        input_fn=lambda _p: "")
+    md = r["paths"]["md"].read_text(encoding="utf-8")
+    assert "NOT done" in md
+    assert "listed no interactions" not in md
+
+
+BROKEN = ('{"interactions": [{"drug_a": "clarithromycin", "drug_b": "warfarin", '
+          '"severity": "major", "effect": ["e1"], "advice": ["a1", "a2"}, '
+          '{"drug_a": "clopidogrel", "drug_b": "pantoprazole", "severity": "moderate", '
+          '"effect": ["e2"] , "advice": ["a3"}]}]')
+
+
+def test_broken_brackets_repaired():
+    data, repaired = medication.parse_json(BROKEN)
+    assert repaired and len(data["interactions"]) == 2
+    assert data["interactions"][0]["advice"] == ["a1", "a2"]
+
+
+def test_repair_keeps_brackets_inside_strings():
+    data, _ = medication.parse_json('{"a": ["x ] y", "z"}')
+    assert data == {"a": ["x ] y", "z"]}
+
+
+def test_truncated_reply_stays_unreadable():
+    assert medication.parse_json('{"interactions": [{"drug_a": "war')[0] is None
+
+
+def test_check_interactions_flags_repair():
+    drugs = [{"generic": g, "as_written": g}
+             for g in ("clarithromycin", "warfarin", "clopidogrel", "pantoprazole")]
+    rows, _, flags = medication.check_interactions(
+        drugs, lambda p, images=None: BROKEN)
+    assert len(rows) == 2 and any("repaired" in f for f in flags)

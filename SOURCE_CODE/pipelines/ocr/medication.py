@@ -89,6 +89,62 @@ def _bullets(value, limit=MAX_BULLETS):
     return items[:limit], len(items) > limit
 
 
+def repair_json(text):
+    """Fix brackets a model closed wrongly (e.g. '"a"}' where '"a"]}' was
+    meant) and drop stray closers. Text inside quotes is copied unchanged.
+    Returns the repaired text, or None (no object, or cut off in a string)."""
+    start = text.find("{")
+    if start < 0:
+        return None
+    out, stack, in_str, esc = [], [], False, False
+    for ch in text[start:]:
+        if in_str:
+            out.append(ch)
+            if esc:
+                esc = False
+            elif ch == "\\":
+                esc = True
+            elif ch == '"':
+                in_str = False
+            continue
+        if ch == '"':
+            in_str = True
+        elif ch in "{[":
+            stack.append(ch)
+        elif ch in "}]":
+            want = "{" if ch == "}" else "["
+            if want not in stack:
+                continue  # stray closer: drop it
+            while stack[-1] != want:
+                out.append("}" if stack.pop() == "{" else "]")
+            stack.pop()
+            out.append(ch)
+            if not stack:
+                break  # the object is complete; ignore the rest
+            continue
+        out.append(ch)
+    if in_str:
+        return None
+    out.extend("}" if s == "{" else "]" for s in reversed(stack))
+    return "".join(out)
+
+
+def parse_json(reply):
+    """(data, repaired): the normal parse first, then the bracket repair."""
+    data = finance.parse_reply(reply)
+    if data is not None:
+        return data, False
+    fixed = repair_json(reply)
+    if fixed:
+        try:
+            data = json.loads(fixed)
+        except ValueError:
+            return None, False
+        if isinstance(data, dict):
+            return data, True
+    return None, False
+
+
 def name_in_text(item, text):
     low = text.lower()
     return any(w and w.lower() in low
@@ -103,7 +159,7 @@ def extract_drugs(text, call):
         text = text[:budget]
         flags.append("document text cut to fit the model")
     reply = call(LIST_PROMPT + "\n\n" + text).strip()
-    data = finance.parse_reply(reply)
+    data = parse_json(reply)[0]
     if data is None or not isinstance(data.get("drugs"), list):
         return [], reply, flags + ["AI reply was not a JSON drug list"]
     drugs = []
@@ -152,7 +208,7 @@ def confirm_list(drugs, input_fn, log):
     while True:
         try:
             ans = input_fn("Enter = use this list; numbers to leave out "
-                           "(e.g. 2 5): ").strip()
+                           "(e.g. 2 5 or 2,5): ").strip()
         except EOFError:
             log("No keyboard: list used as shown.")
             return drugs
@@ -167,14 +223,15 @@ def confirm_list(drugs, input_fn, log):
             kept = [d for i, d in enumerate(drugs, 1) if i not in drop]
             log(f"Left out {len(drop)}; using {len(kept)}.")
             return kept
-        log(f"  Not understood: {ans!r}")
+        log(f"  Not understood: {ans!r}. Type numbers 1-{len(drugs)}, "
+            f"separated by spaces or commas; Enter = use the list.")
 
 
 def drug_info(d, call):
     prompt = (INFO_PROMPT.replace("<<DRUG>>", _label(d))
               .replace("<<DIR>>", d.get("directions") or "not stated"))
     reply = call(prompt).strip()
-    data = finance.parse_reply(reply)
+    data = parse_json(reply)[0]
     if data is None:
         return {k: [] for k, _ in SECTIONS}, reply, ["AI reply was not a JSON object"]
     info, flags = {}, []
@@ -191,9 +248,11 @@ def check_interactions(drugs, call):
     listed = "\n".join(f"- {d.get('generic') or d['as_written']}"
                        f" ({d.get('strength') or 'strength not stated'})" for d in drugs)
     reply = call(INTERACTION_PROMPT + "\n\nDrugs:\n" + listed).strip()
-    data = finance.parse_reply(reply)
+    data, repaired = parse_json(reply)
     if data is None or not isinstance(data.get("interactions"), list):
-        return [], reply, ["AI reply was not a JSON interaction list"]
+        return None, reply, ["AI reply was not a JSON interaction list"]
+    flags = (["AI reply had broken brackets - repaired; check the rows against "
+              "INTERACTIONS_reply.txt"] if repaired else [])
     keys = {_key(d) for d in drugs}
     rows = []
     for it in data["interactions"]:
@@ -207,13 +266,18 @@ def check_interactions(drugs, call):
         if _norm(a) not in keys or _norm(b) not in keys:
             row["flags"].append("drug not in the list - check")
         rows.append(row)
-    return rows, reply, []
+    return rows, reply, flags
 
 
 # ---- writers ---------------------------------------------------------------
 def _interaction_lines(inter):
     if inter is None:
         return ["Only one drug: no interaction check."]
+    if inter["rows"] is None:
+        return ["Interaction check NOT done: the AI reply could not be read "
+                "(see INTERACTIONS_reply.txt in the reports folder). Check "
+                "the interactions with a pharmacist or an interaction "
+                "reference."]
     if not inter["rows"]:
         return ["The AI listed no interactions. This does NOT prove there are none."]
     out = []

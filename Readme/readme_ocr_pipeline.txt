@@ -251,7 +251,7 @@ How to run it:
      choose the vision model.
   3. Each file is read ([1/N] ...) and its drugs listed.
   4. The combined list is shown. Enter = use it; type numbers to leave
-     drugs out (e.g. 2 5); Ctrl+C = nothing written. A CHECK note means
+     drugs out (e.g. 2 5 or 2,5); Ctrl+C = nothing written. A CHECK note means
      the drug name was not found in the document text.
   5. For each drug: pharmaceutical (brand) name, generic name, dosage and
      indication, route of metabolism, special precautions, use in sports,
