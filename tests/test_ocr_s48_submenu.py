@@ -3,8 +3,9 @@
 1 Papers   - each file is its own paper: run_single per file, header = the
              file's name; own record + own SUMMARY; no SYNOPSIS, no title.
 2 Synopsis - one record each + one SYNOPSIS summarising all papers (as before).
-Enter / no keyboard = Synopsis; bad answer = job not run; one file = no
-question. run() default kind="synopsis" (old tests unchanged); main.py
+Enter / no keyboard = Synopsis; bad answer = job not run. Session 54: one
+file is asked too (Enter = record + SUMMARY). run() default kind="synopsis"
+(old tests unchanged); main.py
 passes kind="ask".
 """
 from pathlib import Path
@@ -120,10 +121,12 @@ def test_bad_answer_does_not_run(tmp_path):
     assert eng.calls == []
 
 
-def test_one_file_asks_no_kind_question(tmp_path):
-    result, eng, asked, _ = _run(tmp_path, "Scan", "", files=("a.pdf",))
+def test_one_file_asks_kind_question_enter_is_single(tmp_path):
+    # Session 54: one file gets the menu too; Enter (= 2 Synopsis) on one
+    # file still gives the old record + SUMMARY (run_single).
+    result, eng, asked, _ = _run(tmp_path, "", "Scan", "", files=("a.pdf",))
     assert eng.calls == [("single", "a.pdf", "Scan")]
-    assert not any("Synopsis" in p for p in asked)
+    assert any("Synopsis" in p for p in asked)
 
 
 def test_menu_says_synopsis_summarises_all_papers(tmp_path):

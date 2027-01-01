@@ -1,0 +1,74 @@
+from pipelines.ocr import cli, medication
+
+KNOWN = {
+    "metformin": {"as_written": "Metformin 500 mg", "generic": "metformin",
+                  "brand": "Glucophage", "strength": "500 mg", "directions": "bd"},
+    "lipitor": {"as_written": "Lipitor 20 mg", "generic": "atorvastatin",
+                "brand": "Lipitor", "strength": "20 mg", "directions": "nocte"},
+    "atorvastatin 20mg": {"as_written": "atorvastatin 20mg", "generic": "atorvastatin",
+                          "brand": "", "strength": "20 mg", "directions": ""},
+}
+
+
+def fake_call(bullets=3):
+    def call(prompt, images=None):
+        if prompt.startswith("TASK: medication list"):
+            doc = prompt.split("\n\n", 1)[1].lower()
+            return '{"drugs": %s}' % __import__("json").dumps(
+                [v for k, v in KNOWN.items() if k in doc])
+        if prompt.startswith("TASK: drug information"):
+            return __import__("json").dumps(
+                {k: [f"point {i}" for i in range(bullets)] for k, _ in medication.SECTIONS})
+        return ('{"interactions": [{"drug_a": "metformin", "drug_b": "atorvastatin",'
+                ' "severity": "minor", "effect": ["e"], "advice": ["a"]}]}')
+    return call
+
+
+def _run(tmp_path, texts, answers=("",), bullets=3):
+    inp = tmp_path / "input" / "ocr"
+    inp.mkdir(parents=True)
+    for n, t in texts.items():
+        (inp / n).write_text(t, encoding="utf-8")
+    it = iter(answers)
+    return medication.run_medication(
+        inp, tmp_path / "output" / "ocr", "meds", "fake", call=fake_call(bullets),
+        log=lambda *_: None, records_root=tmp_path / "reports" / "ocr",
+        input_fn=lambda _p: next(it))
+
+
+def test_two_files_make_one_list(tmp_path):
+    r = _run(tmp_path, {"a.txt": "Metformin 500 mg bd\nLipitor 20 mg",
+                        "b.txt": "atorvastatin 20mg nocte"})
+    assert [d["generic"] for d in r["drugs"]] == ["metformin", "atorvastatin"]
+    assert r["drugs"][1]["sources"] == ["a.txt", "b.txt"]
+
+
+def test_bullets_capped_at_five(tmp_path):
+    info, _, flags = medication.drug_info(KNOWN["metformin"], fake_call(bullets=7))
+    assert all(len(v) == 5 for v in info.values()) and flags
+
+
+def test_one_drug_no_interaction_call(tmp_path):
+    r = _run(tmp_path, {"a.txt": "Metformin 500 mg bd"})
+    rep = tmp_path / "reports" / "ocr" / r["header"]
+    assert not (rep / "INTERACTIONS_reply.txt").exists()
+    assert "no interaction check" in r["paths"]["md"].read_text(encoding="utf-8")
+
+
+def test_outputs_and_process_record(tmp_path):
+    r = _run(tmp_path, {"a.txt": "Metformin 500 mg bd\nLipitor 20 mg"})
+    assert all(p and p.exists() for p in r["paths"].values())
+    rep = tmp_path / "reports" / "ocr" / r["header"]
+    for f in ("a_OCR.txt", "medication_list.json", "run_log.txt",
+              "INTERACTIONS_reply.txt"):
+        assert (rep / f).exists()
+
+
+def test_numbers_leave_drugs_out(tmp_path):
+    r = _run(tmp_path, {"a.txt": "Metformin 500 mg bd\nLipitor 20 mg"}, answers=("2",))
+    assert [d["generic"] for d in r["drugs"]] == ["metformin"]
+
+
+def test_menu_offers_medication():
+    assert any(l.startswith("4. Medication") for l in cli.KIND_MENU)
+    assert cli._ask_kind(lambda _p: "4", lambda *_: None) == "medication"

@@ -15,6 +15,8 @@ files you choose:
     papers in the input folder.
   - Finance: invoices and receipts become one finance table with
     subtotals and a total in the local currency (section 8).
+  - Medication: all files become one drug list, with drug information
+    and an interaction check if there are 2 or more drugs (section 9).
 
 The aim is a faithful copy of what is printed, not an interpretation. The
 main risk with AI reading is a confident error: a number, sign or word
@@ -234,3 +236,37 @@ Checks and totals
   - Check every row against its invoice before using the totals: the AI
     can pick the wrong printed amount (for example a subtotal before tax),
     and that passes the "amount found in the text" check.
+
+
+9. Medication (option 4, one or more files)
+
+Prescriptions, drug charts, discharge letters or labels in input/ocr/ (PDF,
+images, .docx, .txt, .eml; old .doc refused - save as .docx) become ONE
+combined drug list. Several files are merged: a drug in two files appears
+once, with both file names.
+
+How to run it:
+  1. Put the files in input/ocr/. Every file there is read.
+  2. Launcher menu 8 (OCR), then 4 Medication. Type a name for the run and
+     choose the vision model.
+  3. Each file is read ([1/N] ...) and its drugs listed.
+  4. The combined list is shown. Enter = use it; type numbers to leave
+     drugs out (e.g. 2 5); Ctrl+C = nothing written. A CHECK note means
+     the drug name was not found in the document text.
+  5. For each drug: pharmaceutical (brand) name, generic name, dosage and
+     indication, route of metabolism, special precautions, use in sports,
+     use in pregnancy - at most 5 bullets each (longer answers are cut,
+     with a CHECK note).
+  6. With 2 or more drugs, an interaction check is written on a new page.
+
+Output: output/ocr/<header>_MEDICATION.md, .html, .docx and .pdf.
+Process record: reports/ocr/<header>/ - the OCR text and AI drug list of
+each file (<file>_OCR.txt), every AI reply, medication_list.json and
+run_log.txt.
+
+Limits: the drug information and interactions come from the AI's general
+knowledge, not from the documents. They can be wrong or out of date (the
+WADA Prohibited List changes every January). "No interactions listed" does
+not mean the combination is safe. Check against the product information, a
+current formulary and a pharmacist before clinical use. Medication lists are
+patient data: use local Ollama unless consent for cloud is documented.

@@ -122,32 +122,32 @@ KIND_MENU = (
     "in input/ocr",
     "3. Finance  - all invoices sum up to one table with subtotals + total "
     "(CSV/HTML/DOCX/PDF)",
+    "4. Medication - all files -> one drug list, drug information and an "
+    "interaction check (DOCX/MD/HTML/PDF)",
 )
 
 
 def _ask_kind(input_fn, log):
-    """Session 48: several files -> Papers or Synopsis. Enter / no keyboard
-    = Synopsis; Ctrl+C or a bad answer = None (job not run)."""
-    log("")  # Session 50: blank line after the file list
+    """Session 54: asked for 1 file too (Finance and Medication work on one
+    file). Enter / no keyboard = Synopsis; Ctrl+C or a bad answer = None."""
+    log("")
     log("Write them as")
     for line in KIND_MENU:
         log(line)
     try:
-        answer = input_fn("Papers, Synopsis or Finance (number, Enter = 2): ").strip()
+        answer = input_fn("Papers, Synopsis, Finance or Medication "
+                          "(number, Enter = 2): ").strip()
     except EOFError:
         log("No keyboard: Synopsis.")
         return "synopsis"
     except KeyboardInterrupt:
         log("Cancelled. Job not run.")
         return None
-    if answer in ("", "2"):
-        return "synopsis"
-    if answer == "1":
-        return "papers"
-    if answer == "3":
-        return "finance"
-    log("Not a valid number. Job not run.")
-    return None
+    choice = {"": "synopsis", "1": "papers", "2": "synopsis",
+              "3": "finance", "4": "medication"}.get(answer)
+    if choice is None:
+        log("Not a valid number. Job not run.")
+    return choice
 
 
 def _run_papers(files, out_dir, label, log, rep_dir, run_single, extra):
@@ -215,23 +215,21 @@ def run(base_dir, model=None, *, provider="ollama", confirm=None,
                 cloud = True
                 models = None
 
-    if len(files) == 1:
+    if len(files) == 1 and kind != "ask":
         log(f"1 file: {files[0].name} -> record + SUMMARY")
     else:
-        if kind == "ask":  # Session 48: menu 8 asks Papers / Synopsis next
-            log(f"{len(files)} files in {in_dir}")
+        if kind == "ask":  # menu 8 asks next (Session 48; 1 file too since Session 54)
+            log(f"{len(files)} file{'s' if len(files) > 1 else ''} in {in_dir}")
         else:
             log(f"{len(files)} files in {in_dir} -> one record each + SYNOPSIS:")
         for f in files:
             log(f"  {f.name}")
 
-    papers = False
-    if len(files) > 1 and kind != "synopsis":
-        if kind == "ask":
-            kind = _ask_kind(input_fn, log)
-            if kind is None:
-                return None
-        papers = kind == "papers"
+    if kind == "ask":  # Session 54: asked for any number of files
+        kind = _ask_kind(input_fn, log)
+        if kind is None:
+            return None
+    papers = len(files) > 1 and kind == "papers"
 
     name = ""
     if not papers:
@@ -259,6 +257,14 @@ def run(base_dir, model=None, *, provider="ollama", confirm=None,
         for p in (result.get("paths") or {}).values():
             if p:
                 log(f"Finance table: {p}")
+        return result
+    if kind == "medication":  # Session 54
+        result = medication.run_medication(
+            in_dir, out_dir, name, label, log=log, records_root=rep_dir,
+            input_fn=input_fn, **extra)
+        for p in (result.get("paths") or {}).values():
+            if p:
+                log(f"Medication file: {p}")
         return result
     if papers:
         return _run_papers(files, out_dir, label, log, rep_dir, run_single,

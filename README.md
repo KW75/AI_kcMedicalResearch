@@ -6,7 +6,7 @@ A multi-mode assistant for medical research: coding, writing, critical appraisal
 
 
     Version: 3.0.0
-    Tests: 2814 passed, 10 deselected
+    Tests: 2898 passed, 10 deselected
            (reproduce with `python -m pytest -m "not live" --tb=short -q`)
     CI: GitHub Actions - Green
     GitHub: https://github.com/KW75/AI_kcMedicalResearch
@@ -122,7 +122,7 @@ The launcher asks for it after the model (Enter = 15 minutes).
 | 5    | RCT Search    | `--mode rct_search`    | Formulator, Searcher, Validator |
 | 6    | SR            | `--mode sr`            | SR Methodologist; reads page images (vision model) |
 | 7    | Data Analysis | `--mode data_analysis` | No AI: statistics in Python on .csv / .xlsx files; nothing leaves this computer |
-| 8    | OCR           | `--mode ocr`           | Vision model reads PDFs and page images (1 Papers, 2 Synopsis, 3 Finance) |
+| 8    | OCR           | `--mode ocr`           | Vision model reads PDFs and page images (1 Papers, 2 Synopsis, 3 Finance, 4 Medication) |
 | 9    | SaMD          | `--mode samd`          | Decision support for a clinician; not a certified medical device |
 
 Launcher menu 10 is Setup: API keys, local and cloud AI models, the Help page
@@ -141,6 +141,16 @@ OCR Finance (menu 8, option 3) converts invoices with your default
 exchange rates: set them in launcher 10 Setup -> 5 Set default exchange
 rate (saved in `docs/OCR/default_exchange_rates.txt`, never committed). A
 rate typed at the Finance prompt is used for that run only.
+
+OCR Medication (menu 8, option 4) reads every file in `input/ocr/` into one
+combined drug list (you can leave drugs out before it continues), then
+writes for each drug: brand and generic name, dosage and indication, route
+of metabolism, special precautions, use in sports and use in pregnancy (at
+most 5 bullets each). With 2 or more drugs, an interaction check follows on
+a new page. Output: `output/ocr/<name>_MEDICATION.md/.html/.docx/.pdf`;
+process record: `reports/ocr/<name>/`. The drug information comes from the
+AI's general knowledge, not from your documents: check it against the
+product information and a pharmacist before clinical use.
 
 ## Providers
 
