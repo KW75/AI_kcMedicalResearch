@@ -1,3 +1,5 @@
+    <tr><td><code>reports/ocr/&lt;header&gt;/</code></td><td>the OCR text of each file and the AI's reply, for checking</td></tr>
+  </table>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -280,11 +282,12 @@ Both:     python SOURCE_CODE/main.py --mode writing</pre>
   <table>
     <tr><td><code>input/ocr/</code></td><td>PDFs, page images (photos, scans, screenshots), .txt, .docx and .eml e-mail receipts (save old .doc files as .docx)</td></tr>
   </table>
-  <div class="section-label">With several files you choose</div>
+  <div class="section-label">You choose (one or more files)</div>
   <table>
     <tr><td>1 Papers</td><td>each file is its own paper, with its own record and SUMMARY</td></tr>
     <tr><td>2 Synopsis</td><td>one record per file plus one SYNOPSIS of all papers</td></tr>
     <tr><td>3 Finance</td><td>invoices and receipts become one table with subtotals and a total in your local currency</td></tr>
+    <tr><td>4 Medication</td><td>all files become one drug list, with drug information and an interaction check if there are 2 or more drugs</td></tr>
   </table>
   <div class="section-label">Finance and exchange rates</div>
   <p>Finance converts with your default rates from <code>docs/OCR/default_exchange_rates.txt</code>, set in Setup &rarr; Set default exchange rate. At the Finance prompt you can type a different rate: it is used for this run only - not saved. To change the default, use Setup.</p>
@@ -292,6 +295,13 @@ Both:     python SOURCE_CODE/main.py --mode writing</pre>
     <tr><td><code>output/ocr/</code></td><td><code>&lt;header&gt;_FINANCE</code> .csv .html .docx .pdf, each with an "Exchange rates used" table</td></tr>
     <tr><td><code>reports/ocr/&lt;header&gt;/</code></td><td>the OCR text of each file and the AI's reply, for checking</td></tr>
   </table>
+  <div class="section-label">Medication</div>
+  <p>All files in <code>input/ocr/</code> (PDF, photos, scans, .docx, .txt) become one drug list. A drug found in two files is listed once. The list is shown first: press Enter to use it, or type numbers to leave drugs out (for example <code>2 5</code> or <code>2,5</code>). For each drug you get the brand and generic name, dosage and indication, route of metabolism, special precautions, use in sports and use in pregnancy, with at most 5 bullets each. With 2 or more drugs, every pair is checked for interactions (in calls of at most 4 drugs) on a new page; pairs the AI did not answer are listed as NOT checked.</p>
+  <table>
+    <tr><td><code>output/ocr/</code></td><td><code>&lt;header&gt;_MEDICATION</code> .md .html .docx .pdf</td></tr>
+    <tr><td><code>reports/ocr/&lt;header&gt;/</code></td><td>the OCR text and drug list of each file, every AI reply, <code>medication_list.json</code> and <code>run_log.txt</code></td></tr>
+  </table>
+  <div class="warn">The drug information and interactions come from the AI's general knowledge, not from your documents. They can be wrong or out of date. "No interactions listed" does not mean the drugs are safe together. Check against the product information and a pharmacist before clinical use. A CHECK note means the drug name was not found in the document text.</div>
   <div class="section-label">Providers</div>
   <p><span class="pill">ollama (vision model)</span><span class="pill">qwen</span><span class="pill">openai</span> &mdash; local by default with <code>qwen3-vl:30b-a3b-instruct</code>. Cloud models are used only after a warning that page images and text will leave this computer, and only with your consent.</p>
   <div class="section-label">Details</div>
