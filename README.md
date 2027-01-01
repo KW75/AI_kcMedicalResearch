@@ -6,7 +6,7 @@ A multi-mode assistant for medical research: coding, writing, critical appraisal
 
 
     Version: 3.0.0
-    Tests: 2910 passed, 10 deselected
+    Tests: 2913 passed, 10 deselected
            (reproduce with `python -m pytest -m "not live" --tb=short -q`)
     CI: GitHub Actions - Green
     GitHub: https://github.com/KW75/AI_kcMedicalResearch
@@ -176,6 +176,13 @@ only provider that keeps input on your own machine.
 Qwen and vision: `QWEN_MODEL` (default `qwen-plus-latest`) is text-only. SR
 automatically uses `QWEN_VISION_MODEL` (default `qwen3-vl-plus`); no `--model`
 flag needed.
+
+Qwen keys come from the Alibaba Cloud Model Studio console
+(https://modelstudio.console.alibabacloud.com; the old dashscope.aliyuncs.com
+portal is no longer used). A key works only in the region it was made in:
+the default `DASHSCOPE_BASE_URL` is Singapore (international); for another
+region set that region's base URL in `.env`.
+
 
 ## Streaming
 

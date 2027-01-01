@@ -227,6 +227,22 @@ step if that is all you use.
   Menus 6 SR, 8 OCR and 9 SaMD need a provider that reads
   images: Qwen or OpenAI.
 
+  Qwen key (Alibaba Cloud Model Studio):
+  1. Log in at  https://modelstudio.console.alibabacloud.com
+     (the old dashscope.aliyuncs.com page is no longer used).
+  2. Choose your REGION at the top right, e.g. Singapore.
+     A key works ONLY in the region where it was made.
+  3. Open API Key -> Create API Key -> OK. Copy the key AT
+     ONCE: it is shown in full only once.
+  4. In the app: 10 Setup -> 1 API keys -> Qwen, paste the
+     key.
+  5. Singapore keys work with no more setup. For another
+     region, set DASHSCOPE_BASE_URL in .env to that region's
+     address (list:
+     https://www.alibabacloud.com/help/en/model-studio/base-url).
+  6. 10 Setup -> 4 Cloud AI models checks that the Qwen
+     model names work with your key.
+
 
 ------------------------------------------------------------
  STEP 6  -  Desktop icons (recommended)
@@ -350,7 +366,8 @@ The message shows the service's reply and a hint. Try:
      (credit) left. Log in to the provider's website.
 
   3. "401" or "403" means the key is missing or wrong.
-     See Step 5, Choice B.
+     See Step 5, Choice B. Qwen: the key must be from the
+     same region as DASHSCOPE_BASE_URL in .env.
 
 Copy model names from .env.example, not from a company's
 website. Each service uses its own names.
